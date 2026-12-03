@@ -11,21 +11,28 @@ export function OperationScene({
   amount,
   operatorName,
   commission,
+  completed = false,
 }: {
   operation: OperationFeedback | null;
   amount: string;
   operatorName: string;
   commission: string;
+  completed?: boolean;
 }) {
   if (!operation)
     return (
       <div className="operation-scene resting">
         <span className="operation-symbol">◎</span>
         <div>
-          <strong>Her adım sizin kontrolünüzde</strong>
+          <strong>
+            {completed
+              ? "Operatör geliri kaydedildi"
+              : "Her adım sizin kontrolünüzde"}
+          </strong>
           <p>
-            Sonraki kurum işlemini elle başlatın. Başarı, gerçek blok onayından
-            sonra gösterilir.
+            {completed
+              ? "HGS dağıtımı kesinleşti; yeni bir onay işlemi gönderilmeyecek."
+              : "Sonraki kurum işlemini elle başlatın. Başarı, gerçek blok onayından sonra gösterilir."}
           </p>
         </div>
       </div>
@@ -35,7 +42,6 @@ export function OperationScene({
     register: [operatorName, "Ortak zincir", "Geçiş kaydı"],
     collect: ["HGS müşteri hesabı", "Dağıtım bekleyen", "Tahsilat"],
     distribute: ["Dağıtım bekleyen", operatorName, "Gelir dağıtımı"],
-    confirm: [operatorName, "Ortak kayıt", "Alındı onayı"],
   }[operation.action];
   return (
     <div
@@ -66,13 +72,11 @@ export function OperationScene({
         <div className="operation-node">{labels[1]}</div>
       </div>
       <p>
-        {operation.action === "confirm"
-          ? "Operatör alındıyı onaylar; yeni para hareketi oluşmaz."
-          : operation.action === "register"
-            ? "İmzalı geçiş kaydı validator'lara iletilir. Henüz tahsilat yok."
-            : operation.action === "collect"
-              ? `${money(amount)} · müşteri hesabından dağıtım bekleyen hesaba`
-              : `${money(BigInt(amount) - BigInt(commission))} ${operatorName} + ${money(commission)} HGS komisyonu`}
+        {operation.action === "register"
+          ? "İmzalı geçiş kaydı validator'lara iletilir. Henüz tahsilat yok."
+          : operation.action === "collect"
+            ? `${money(amount)} · müşteri hesabından dağıtım bekleyen hesaba`
+            : `${money(BigInt(amount) - BigInt(commission))} ${operatorName} + ${money(commission)} HGS komisyonu`}
       </p>
       {operation.action === "distribute" && (
         <div className="distribution-branches">

@@ -18,7 +18,7 @@ export const stages = [
   "Talep oluşturuldu",
   "Zincire kaydedildi",
   "Tahsil edildi",
-  "Gelir dağıtıldı",
+  "Mutabakat tamamlandı",
   "Mutabakat tamamlandı",
 ];
 export const eventLabels: Record<string, string> = {

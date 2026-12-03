@@ -52,3 +52,9 @@ Web Config.User=root başlangıç içindir; NGINX runtime UID101 ve bütün capa
 - Erken bakiye/taahhüt kabulü tek API instance'ının yönettiği kurum signer akışını korur. Yetkili anahtarla API dışından gönderilen işlemler için sıfır başarısız blok garantisi verilmez. Sözleşme iç muhasebeyi atomik korur.
 - Belirsiz gönderimin süreç çökmesi sonrası kalıcı kurtarılması kullanıcı talebiyle kapsam dışıdır. Yeni kalıcı işlem kuyruğu eklenmedi.
 - İlk kurulum ve açık test koşuları teknik transaction oluşturur; bunlar normal runtime'ın periyodik işlemleri değildir. Boş blok 86400 saniye bekler; tam kapatma veya 24 saat soak sonucu değildir.
+
+## ADR-0015 uyumluluk ve erişilebilirlik sınırı
+
+Mevcut sözleşmenin ABI/source'u geçmişi korumak için değiştirilmedi. DISTRIBUTED=3 uygulamada terminaldir; legacy SETTLED=4/onay event'i okunur. Normal HTTP/gateway confirm yazısını sunmaz. Kurum anahtarını API dışında kullanan yetkili bir istemci eski contract fonksiyonunu çağırabilir; bunu fiziksel olarak kaldırmak yeni sözleşme/migrasyon gerektirir. Bu teslimde yapılmadı.
+
+Sekmelerin semantiği/klavyesi, büyük kontroller, seçili yardımcı metin kontrastları, responsive yerleşim ve 320px reflow iyileştirildi; tam WCAG 2.2 uygunluk veya yardımcı teknoloji sertifikasyonu iddia edilmez. Zoom/küçük ekranlarda doğal dikey kaydırma korunur. Tam kod/JSON alanları sınırlı iç kaydırma kullanır. Test yükseklikleri belirli viewport/veri/sekme durumlarına aittir, her veri boyutunda tek ekran garantisi değildir.

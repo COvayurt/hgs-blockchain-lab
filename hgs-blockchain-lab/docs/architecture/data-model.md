@@ -47,3 +47,7 @@ API hiçbir parasal alanı floating-point JSON number olarak taşımaz. Gösteri
 ## ADR-0014 araç sunum modeli
 
 `infrastructure/demo.json` vehicles: plate, tagId, customerId. Sentetik dört aracın ikisi Ayşe'nin aynı HGS hesabına bağlıdır; Mehmet/Zeynep mevcut sıfır bakiyeleriyle olumsuz senaryolardır. Plaka/etiket on-chain Passage'a eklenmez. Tarayıcı yeni geçişin plate etiketini instance + passageId anahtarıyla yerel tutar; bu veri bağımsız doğrulanmış zincir kaydı değildir. Başka tarayıcı veya eski geçişte plaka kaydı yok gösterilir. Contract ABI, bakiyeler ve constructor finans kuralları değişmez.
+
+## ADR-0015 tamamlanma semantiği
+
+Solidity Passage yapısı/enum/ABI değiştirilmedi. Ham status=3 DISTRIBUTED, normal uygulamanın terminal durumudur; ayrıca confirm HTTP eylemi bulunmaz. Eski status=4 SETTLED ve ReceiptConfirmed geçmişi okunur. Yeni normal geçiş üç transaction taşır. Bu ayrım yalnız bir UI etiketi değildir: API/gateway dördüncü yazıyı sunmaz ve dağıtım receipt'i kesin finansal sonucu verir.

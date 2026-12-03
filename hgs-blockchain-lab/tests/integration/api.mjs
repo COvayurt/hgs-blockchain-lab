@@ -4,7 +4,7 @@ import { id } from "ethers";
 import { loadGateway } from "../../apps/api/dist/gateway.js";
 import { createApp } from "../../apps/api/dist/server.js";
 import { writeEvidence } from "../../scripts/evidence.mjs";
-const instance = "api-integration";
+const instance = "api-three-step";
 let gateway = await loadGateway(instance);
 let app = createApp(gateway);
 const config = gateway.config();
@@ -111,17 +111,12 @@ try {
   assert.equal(again.json().transactionHash, collect.json().transactionHash);
   const distribute = await post(paths.distribute, "ptt");
   assert.equal(distribute.statusCode, 200, distribute.body);
+  const beforeRemovedAction = await gateway.snapshot();
+  assert.equal((await post(paths.confirm, "kgm")).statusCode, 404);
   assert.equal(
-    (
-      await post(
-        `/api/operators/otoyol/passages/${passageId}/confirm`,
-        "otoyol",
-      )
-    ).statusCode,
-    403,
+    (await gateway.snapshot()).blockNumber,
+    beforeRemovedAction.blockNumber,
   );
-  const confirm = await post(paths.confirm, "kgm");
-  assert.equal(confirm.statusCode, 200, confirm.body);
   const snapshot = (await app.inject("/api/snapshot")).json();
   assert.equal(snapshot.customers[0].balanceKurus, "40000");
   assert.equal(snapshot.operators[0].balanceKurus, "9800");
@@ -159,7 +154,7 @@ try {
   const history = (
     await app.inject(`/api/passages/${passageId}/transactions`)
   ).json();
-  assert.equal(history.length, 4);
+  assert.equal(history.length, 3);
   for (const transaction of history) {
     assert.equal(transaction.status, "CONFIRMED");
     assert.equal(transaction.gasPrice, "0");
@@ -190,16 +185,18 @@ try {
   gateway = await loadGateway(instance);
   app = createApp(gateway);
   assert.equal(
-    (await post(paths.confirm, "kgm")).json().transactionHash,
-    confirm.json().transactionHash,
+    (await post(paths.distribute, "ptt")).json().transactionHash,
+    distribute.json().transactionHash,
   );
-  assert.equal((await gateway.passage(passageId)).status, 4);
+  assert.equal((await gateway.passage(passageId)).status, 3);
   const report = {
     timestamp: new Date().toISOString(),
     instance,
     contractAddress: config.contractAddress,
     passageId,
     correctInstitutionSigning: true,
+    distributionIsFinal: true,
+    removedConfirmationEndpointCreatedNoBlock: true,
     invalidVehicleAndInsufficientFundsCreatedNoBlock: true,
     duplicateRequestPreservedHash: true,
     forbiddenOperatorRejected: true,

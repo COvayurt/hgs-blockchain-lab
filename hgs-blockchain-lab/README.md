@@ -43,13 +43,13 @@ npm run verify:all        # Hazır güncel stack üzerinde tüm required suite'l
 npm run reset             # Yalnız DRY RUN; hiçbir veri silmez
 ```
 
-`verify:all`, bütün gerekli suite raporlarının güncel kaynak hash'iyle eşleşmesini ve 70 gereksinim/ADR kabulünü denetler. Idle-block, observer ve contract-inspector dahil 15 zorunlu kanıt raporu vardır. Aktif demo defterini tüketmeden ayrı test sözleşmeleri kullanır; E2E tamamlanınca demo instance'ını geri yükler. Test geçmişi silinmez. Destructive reset ayrı açık onay gerektirir; [reset açıklaması](docs/user-guide/reset.md).
+`verify:all`, bütün gerekli suite raporlarının güncel kaynak hash'iyle eşleşmesini ve 75 gereksinim/ADR kabulünü denetler. Idle-block, observer ve contract-inspector dahil 15 zorunlu kanıt raporu vardır. Aktif demo defterini tüketmeden ayrı test sözleşmeleri kullanır; E2E tamamlanınca demo instance'ını geri yükler. Test geçmişi silinmez. Destructive reset ayrı açık onay gerektirir; [reset açıklaması](docs/user-guide/reset.md).
 
 `verify:unit` kaynak bundle'ını contract test/build'inden sonra otomatik üretir. API testleri tek başına ilk kez çalıştırılacaksa önce `npm run build -w blockchain`, ardından `node scripts/export-contract.mjs` gerekir. Bundle `infrastructure/.generated` altında üretilir; Git'e eklenmez ve Docker içinde yeniden derlenir. Yalnız public source/ABI/code içerir.
 
 ## İşleyiş
 
-Ayşe'nin 500 TL başlangıç bakiyesi KGM 100 TL ve Otoyol A.Ş. 250 TL geçişlerinde kullanılır. Her geçişte operatör kaydı → PTT tahsilatı → PTT dağıtımı → operatör alındı onayı ayrı gerçek transaction'dır. Komisyon eğitim varsayımı olarak %2; tutarlar integer kuruş. Beklenen son durum:
+Ayşe'nin 500 TL başlangıç bakiyesi KGM 100 TL ve Otoyol A.Ş. 250 TL geçişlerinde kullanılır. Her geçişte operatör kaydı → HGS tahsilatı → HGS dağıtımı üç ayrı gerçek transaction'dır. Dağıtım mutabakatı tamamlar; ayrı operatör onay işlemi yoktur. Komisyon eğitim varsayımı olarak %2; tutarlar integer kuruş. Beklenen son durum:
 
 | Hesap            |  TL |
 | ---------------- | --: |
@@ -82,3 +82,9 @@ Son teslim kaydı: [final-verification.json](docs/testing/evidence/final-verific
 Araç/plaka seçimi kişi ve HGS hesabını eşleştirir. Ayşe'nin iki aracı aynı hesabı kullanır; Mehmet/Zeynep'in sıfır bakiyeleri yetersiz bakiye deneyidir. Plaka/etiket çelişkisi ve yetersiz bakiye ilk zincir kaydından önce reddedilir. Dört kurum adımı manuel kalır; plaka okuma ve finansal adımlar kendi animasyonlarını kullanır. Geçiş tablosu ve JSON kanıt indirme vardır. Banka, hesapsız araç, otomatik ilerletme, replay ve kalıcı iş kuyruğu yoktur. [Karar ve sınırlar](docs/decisions/ADR-0014-vehicle-flow-and-feedback.md), [demo rehberi](docs/demo-guide.md).
 
 Plaka tarayıcıdaki yerel sunum etiketidir; zincire yazılmaz. Normal runtime'da kullanıcı HGS işlemi başlatmadan transaction gönderilmez. İlk kurulum/test işlemleri teknik istisnalardır; boş blok beklemesi 24 saattir. Kaynak kodu paneli, ağ izolasyonu ve mevcut zincir geçmişi korunur.
+
+## Sekmeli çalışma alanları
+
+Dashboard Geçiş/Geçmiş/Mutabakat olarak ayrılır. Geçişte araç ve aktif eylem birlikte; Geçmiş'te arama/sayfalama, transaction bağlantıları ve JSON kanıt; Mutabakat'ta kurum gelirleri ve ağ özeti bulunur. Zincir Gözlemcisi Özet/İşlemler/Teknik bölümleriyle çalışır; işlem ve sözleşme kodu aynı içerik alanını kullanır. Mobilde Blok seç kontrolü vardır. Sekmeler ok/Home/End ile kullanılabilir, taslak/bekleyen istek korunur. [ADR-0015](docs/decisions/ADR-0015-tabbed-workspaces-and-three-actions.md).
+
+Korunan sözleşmenin DISTRIBUTED=3 durumu uygulamada terminaldir. Eski SETTLED=4/ReceiptConfirmed kayıtları ve eski ABI okunabilir; normal API confirm işlemi sunmaz. Sözleşme veya geçmişi sıfırlamak gerekmez.

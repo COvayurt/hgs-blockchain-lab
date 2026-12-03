@@ -12,7 +12,6 @@ export function nextAction(
         },
         { action: "collect", label: "Tahsilat Yap", ptt: true },
         { action: "distribute", label: "Geliri Dağıt", ptt: true },
-        { action: "confirm", label: "Alacağı Onayla", ptt: false },
       ] as const
     )[status] ?? null
   );
@@ -41,7 +40,9 @@ export function ActionControls({
         <span>✓</span>
         <div>
           <strong>Mutabakat tamamlandı</strong>
-          <small>Operatör alacağını onayladı. Tüm adımlar zincirde.</small>
+          <small>
+            Operatör geliri zincirde doğrulandı. Ayrı onay işlemi gerekmez.
+          </small>
         </div>
       </div>
     );

@@ -363,3 +363,12 @@ test("registrations from different operators cannot reserve the same balance whi
     assert.equal(outcomes[1].reason.code, "InsufficientBalance");
   assert.equal(f.broadcasts(), 1);
 });
+
+test("removed confirmation cannot be invoked through the gateway", async () => {
+  const f = registrationFixture();
+  await assert.rejects(
+    f.gateway.action("confirm" as any, "kgm", id("old")),
+    (e: any) => e.code === "ACTION_REMOVED",
+  );
+  assert.equal(f.broadcasts(), 0);
+});

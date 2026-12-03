@@ -250,3 +250,24 @@ test("vehicle-aware registration requires a plate before dispatching to the sign
   assert.equal(response.statusCode, 400);
   assert.equal(writes, 0);
 });
+
+test("legacy confirmation route is absent and cannot dispatch a fourth write", async (t) => {
+  let calls = 0;
+  const app = createApp(
+    stub({
+      action: async () => {
+        calls++;
+        throw Error("unexpected write");
+      },
+    }),
+  );
+  t.after(() => app.close());
+  const response = await app.inject({
+    method: "POST",
+    url: `/api/operators/kgm/passages/${hash}/confirm`,
+    headers: { "x-demo-institution": "kgm" },
+    payload: {},
+  });
+  assert.equal(response.statusCode, 404);
+  assert.equal(calls, 0);
+});

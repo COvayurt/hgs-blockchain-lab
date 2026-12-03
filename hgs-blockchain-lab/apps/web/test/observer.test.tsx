@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import {
   cleanup,
+  within,
+  act,
   fireEvent,
   render,
   screen,
@@ -81,13 +83,16 @@ it("opens a direct hash URL and shows actual header roots and block contents", a
   vi.stubGlobal("fetch", mockFetch());
   render(<BlockObserver />);
   await screen.findByRole("heading", { name: "Blok #42" });
+  expect(screen.getByText("21000 / 30000000")).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "Teknik" }));
   expect(screen.getByText(block.stateRoot)).toBeTruthy();
   expect(screen.getByText(block.transactionsRoot)).toBeTruthy();
   expect(screen.getByText(block.receiptsRoot)).toBeTruthy();
-  expect(screen.getByText("21000 / 30000000")).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: /^İşlemler/ }));
   fireEvent.click(screen.getByRole("button", { name: "İşlem 1 incele" }));
   await screen.findByTestId("decoded-call");
   expect(screen.getByText("registerPassage")).toBeTruthy();
+  fireEvent.click(screen.getByText("Çağrı parametreleri"));
   expect(screen.getByText(hash("9"))).toBeTruthy();
   expect(window.location.search).toContain("tx=");
 });
@@ -129,13 +134,15 @@ it("follows parent navigation and browser popstate, including genesis boundaries
   await screen.findByRole("heading", { name: "Blok #41" });
   expect(window.location.search).toContain(block.parentHash);
   window.history.replaceState(null, "", "/explorer?block=0");
-  window.dispatchEvent(new PopStateEvent("popstate"));
+  act(() => window.dispatchEvent(new PopStateEvent("popstate")));
   await screen.findByRole("heading", { name: "Blok #0" });
   expect(
     (screen.getByRole("button", { name: "← Önceki blok" }) as HTMLButtonElement)
       .disabled,
   ).toBe(true);
-  expect(screen.getByText(/Bu blokta işlem yok/)).toBeTruthy();
+  expect(
+    within(screen.getByRole("tabpanel")).getByText(/Bu blokta işlem yok/),
+  ).toBeTruthy();
 });
 
 it("does not let a slow old lookup overwrite a newer selection", async () => {

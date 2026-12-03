@@ -57,3 +57,9 @@ Sürücü yerine araç/plaka seçilir; kişi ve hesap kendiliğinden eşleşir. 
 Aktif aşamanın yanında sıradaki kurum/görev gösterilir. Araç okuma animasyonu ve kayıt receipt'ine bağlı gişeden çıkış ayrı; tahsilat, HGS komisyonu/net dağıtım ve operatör onayı ayrı işlem sahnesidir. Hareket başlangıcı kullanıcı eylemidir, başarı gerçek receipt sonrası gösterilir; tarihsel kayıt seçimi sahneyi yeniden oynatmaz. Mobil geçiş defteri iki sütunlu satırlara dönüşür. İşlem beklerken geçiş seçimini değiştirmek engellenir.
 
 Ağ başlığında sağlıklı/işlem bekleyen durum ayrımı görünür. Bağlantı hatasında son doğrulanmış veri ve blok gösterimi korunur. Geçiş tablosu ve seçili geçişin salt okunur kanıt indirmesi eklenmiştir. Yerel plaka etiketi zincir kanıtı sayılmaz; eski kayıtlara plaka uydurulmaz. Banka/hesapsız araç/otomatik ilerletme/replay arayüzü yoktur.
+
+## ADR-0015 sekmeli yerleşim
+
+Üç iş aşaması kayıt/tahsilat/dağıtım olarak tek durum göstergesidir; ayrı kabul/onay transaction'ı yoktur. Dashboard Geçiş/Geçmiş/Mutabakat sekmeleri tek aktif panel gösterir. Geçişte araç ve ana eylem yan yana; geçmiş ve kurum gelirleri bu panelin altına yığılmaz. Tam explorer yerine gerçek son işlem/blok bağlantısı bulunur. Geçmiş altı satır/sayfa ve arama sunar.
+
+Gözlemci masaüstünde altı blokluk sayfalı liste + seçili içerik; mobilde Blok seç menüsüdür. Özet/İşlemler/Teknik sekmeleri; işlem ve sözleşme ayrıntısı birbirinin yerine açılır. Tam hash kopyalanır, kimlik/ham alanlar gerektiğinde açılır. Kod/JSON sınırlı iç kaydırma alanıdır. Sekme rolleri/roving focus/ok-Home-End ve resize ile ölçülen sticky header korunur. 320px reflow ve reduced-motion sınanır. Tam WCAG uygunluk sertifikasyonu yoktur.

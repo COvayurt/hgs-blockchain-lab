@@ -14,7 +14,6 @@ Durum: ADR-0005 kullanıcı tarafından onaylandı. Path ve DTO isimleri teknik 
 | POST /api/operators/:operatorId/passages | passageId/customerId/routeId/plate kaydı; isteğe bağlı tagId | Route operator'ına sabit signer; role mismatch ret |
 | POST /api/ptt/passages/:id/collect | Tahsilat | Sabit PTT signer |
 | POST /api/ptt/passages/:id/distribute | Gelir dağıtımı | Sabit PTT signer |
-| POST /api/operators/:operatorId/passages/:id/confirm | Alındı onayı | Path operator'ı passage operator'ıyla aynı |
 | GET /api/chain/status | Height/node erişimi/validator kümesi | Allowlisted read RPC |
 | GET /api/blocks | Yakın block'lar ve cursor | Limit varsayılan 10, maksimum 50 |
 | GET /api/blocks/:numberOrHash | Block hash/parent/time/tx | Besu verisi |
@@ -35,3 +34,7 @@ API genel internet için yayınlanmaz. Same-origin proxy, Host/Origin allowlist,
 ## ADR-0014 eki
 
 Kayıt isteğinde plate zorunludur. Backend normalize edilmiş plakayı konfigürasyondaki customerId ile eşleştirir, varsa tagId'yi doğrular; bu iki alan sözleşme çağrısına eklenmez. Kayıt öncesi güncel zincir snapshot'ından bakiye ve REGISTERED geçiş taahhütleri kontrol edilir. Yazılar tek admission sırasındadır; receipt'i beklenen gönderimler geçici rezervasyona katılır. Reddedilen istekte sign/broadcast yoktur. Okuma/sağlık endpoint'leri transaction göndermez. Kalıcı iş kuyruğu yoktur.
+
+## ADR-0015 güncel HTTP akışı
+
+Yalnız register/collect/distribute yazıları vardır. Ayrı operator confirm endpoint'i yoktur (404); gateway de kaldırılan action'ı reddeder. Dağıtım terminaldir. Ham passage.status=3 (DISTRIBUTED) veya eski 4 (SETTLED) değiştirilmeden sunulur. Eski ReceiptConfirmed event'leri history/decoder tarafından okunur. Dashboard yalnız ilgili geçişin kısa kanıtını gösterir; ayrıntı için `/explorer?block=...&tx=...` bağlantısı kullanılır. Gözlemci `tab=technical` ve `tab=transactions` bağlamını URL'de saklayabilir.

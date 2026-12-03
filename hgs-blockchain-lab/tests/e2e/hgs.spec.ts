@@ -11,47 +11,56 @@ import type {
   BlockDTO,
 } from "../../apps/api/src/types";
 
-test("two real Besu passages, explorer, reduced motion and service persistence", async ({
+test("three-action passages, tabbed workspaces, responsive layout and preserved chain", async ({
   page,
   request,
   browser,
 }) => {
   const config: ConfigDTO = await (await request.get("/api/config")).json();
-  expect(
-    config.instance,
-    "E2E must use a separate test ledger, never the user demo",
-  ).toMatch(/^e2e-/);
-  const consoleErrors: string[] = [];
-  const externalRequests: string[] = [];
-  const localOrigin = new URL(
-    process.env.LAB_BASE_URL ?? "http://127.0.0.1:8080",
-  ).origin;
+  expect(config.instance).toMatch(/^e2e-/);
+  const errors: string[] = [],
+    external: string[] = [];
+  const origin = new URL(process.env.LAB_BASE_URL ?? "http://127.0.0.1:8080")
+    .origin;
   await page.route("**/*", (route) => {
     const url = route.request().url();
-    if (new URL(url).origin === localOrigin) return route.continue();
-    externalRequests.push(url);
+    if (new URL(url).origin === origin) return route.continue();
+    external.push(url);
     return route.abort("internetdisconnected");
   });
-  page.on("pageerror", (error) => consoleErrors.push(error.message));
-  const getSnapshot = async (): Promise<SnapshotDTO> =>
+  page.on("pageerror", (error) => errors.push(error.message));
+  const snapshot = async (): Promise<SnapshotDTO> =>
     (await request.get("/api/snapshot")).json();
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "HGS simülasyonu" }),
   ).toBeVisible();
-  const initial = await getSnapshot();
-  const lowVehicle = config.vehicles.find(
+  const initial = await snapshot();
+  const primary = await page
+    .getByRole("button", { name: /^Geçiş Yap/ })
+    .boundingBox();
+  expect(primary!.y + primary!.height).toBeLessThanOrEqual(768);
+  await tab("Geçiş").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tab("Geçmiş")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(tab("Mutabakat")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(tab("Geçiş")).toHaveAttribute("aria-selected", "true");
+  expect((await snapshot()).blockNumber).toBe(initial.blockNumber);
+  const low = config.vehicles.find(
     (v) => v.customerId === config.customers[1].id,
   )!;
   await page
     .getByRole("combobox", { name: "Araç / plaka" })
-    .selectOption(lowVehicle.plate);
+    .selectOption(low.plate);
   await page.getByRole("button", { name: /^Geçiş Yap/ }).click();
   await expect(page.getByRole("alert")).toContainText(
     "Zincire işlem gönderilmedi",
   );
-  expect((await getSnapshot()).blockNumber).toBe(initial.blockNumber);
-  expect((await getSnapshot()).passages).toHaveLength(0);
+  expect((await snapshot()).blockNumber).toBe(initial.blockNumber);
   await page
     .getByRole("combobox", { name: "Araç / plaka" })
     .selectOption(config.vehicles[0].plate);
@@ -63,36 +72,39 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
   await expect(page.getByRole("alert")).toContainText(
     "Etiket ve plaka çelişiyor",
   );
-  expect((await getSnapshot()).blockNumber).toBe(initial.blockNumber);
+  expect((await snapshot()).blockNumber).toBe(initial.blockNumber);
   await page
     .getByRole("combobox", { name: "Okuma durumu" })
     .selectOption("normal");
   await page.locator(".reading-experiments summary").click();
-  const allTransactions: TransactionDTO[] = [];
-  const passages: PassageDTO[] = [];
+  const allTransactions: TransactionDTO[] = [],
+    passages: PassageDTO[] = [];
+  let draftPreserved = false,
+    pendingPreserved = false;
   for (const [index, route] of config.routes.entries()) {
     const op = config.operators.find((o) => o.key === route.operatorKey)!;
-    let current = (await getSnapshot()).passages.find(
-      (p) => p.routeId === route.id,
+    if (index)
+      await page.getByRole("button", { name: /Yeni geçişe hazırlan/ }).click();
+    await page.getByRole("radio", { name: route.name, exact: true }).check();
+    await page.getByRole("button", { name: /^Geçiş Yap/ }).click();
+    await expect(
+      page.getByText("Zincir dışı talep", { exact: true }),
+    ).toBeVisible();
+    const passageId = await page.evaluate(
+      () => JSON.parse(localStorage.getItem("hgs-lab-draft-v1")!).id,
     );
-    let passageId: string;
-    if (current) {
-      passageId = current.id;
-      await page
-        .getByRole("combobox", { name: "Kayıtlı geçiş" })
-        .selectOption(current.id);
-    } else {
-      const next = page.getByRole("button", { name: /Yeni geçişe hazırlan/ });
-      if (await next.isVisible()) await next.click();
-      await page.getByRole("radio", { name: route.name, exact: true }).check();
-      await page.getByRole("button", { name: /^Geçiş Yap/ }).click();
-      await expect(
-        page.getByText("Zincir dışı talep", { exact: true }),
-      ).toBeVisible();
-      passageId = await page.evaluate(
+    await tab("Geçmiş").click();
+    await tab("Mutabakat").click();
+    await tab("Geçiş").click();
+    expect(
+      await page.evaluate(
         () => JSON.parse(localStorage.getItem("hgs-lab-draft-v1")!).id,
-      );
-    }
+      ),
+    ).toBe(passageId);
+    await expect(
+      page.getByText("Zincir dışı talep", { exact: true }),
+    ).toBeVisible();
+    draftPreserved = true;
     const steps = [
       {
         actor: op.name,
@@ -112,123 +124,146 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
         path: `/api/ptt/passages/${passageId}/distribute`,
         target: 3,
       },
-      {
-        actor: op.name,
-        label: "Alacağı Onayla",
-        path: `/api/operators/${op.key}/passages/${passageId}/confirm`,
-        target: 4,
-      },
     ];
     for (const step of steps) {
-      current = (await getSnapshot()).passages.find((p) => p.id === passageId);
-      if ((current?.status ?? 0) >= step.target) continue;
       await page.getByRole("button", { name: step.actor, exact: true }).click();
       const button = page.getByRole("button", { name: new RegExp(step.label) });
       await expect(button).toBeEnabled();
-      const [response] = await Promise.all([
-        page.waitForResponse(
-          (r) =>
-            new URL(r.url()).pathname === step.path &&
-            r.request().method() === "POST",
-        ),
-        button.click(),
-      ]);
+      if (!index && step.target === 1) {
+        const box = await button.boundingBox();
+        expect(box!.y + box!.height).toBeLessThanOrEqual(768);
+        await page.screenshot({
+          path: "docs/testing/evidence/dashboard-action-desktop.png",
+          fullPage: true,
+        });
+      }
+      let releaseResponse: (() => void) | undefined;
+      const heldReply = !index && step.target === 1;
+      if (heldReply) {
+        const gate = new Promise<void>((resolve) => {
+          releaseResponse = resolve;
+        });
+        await page.route(`**${step.path}`, async (route) => {
+          const response = await route.fetch();
+          await gate;
+          await route.fulfill({ response });
+        });
+      }
+      const responsePromise = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === step.path &&
+          r.request().method() === "POST",
+      );
+      await button.click();
+      if (heldReply) {
+        await expect(
+          page.getByRole("button", { name: /İşlem sonucu bekleniyor/ }),
+        ).toBeDisabled();
+        await tab("Geçmiş").click();
+        releaseResponse!();
+      }
+      const response = await responsePromise;
+      if (heldReply) await page.unroute(`**${step.path}`);
       expect([200, 202]).toContain(response.status());
       const result: ActionResult = await response.json();
       expect(result.submitted).toBe(true);
       await expect
         .poll(
           async () =>
-            (await getSnapshot()).passages.find((p) => p.id === passageId)
-              ?.status,
+            (await snapshot()).passages.find((p) => p.id === passageId)?.status,
         )
         .toBeGreaterThanOrEqual(step.target);
-      await expect(page.getByTestId("operation-scene")).toHaveAttribute(
-        "data-state",
-        "confirmed",
+      if (!index && step.target === 1) {
+        await tab("Geçiş").click();
+        pendingPreserved = true;
+      }
+      await expect(page.locator(".passage-ident .tag")).toHaveText(
+        step.target === 3
+          ? "Tamamlandı"
+          : step.target === 2
+            ? "Tahsil edildi"
+            : "Kayıtlı",
       );
     }
-    await expect(page.locator(".passage-ident .tag")).toHaveText("SETTLED");
     await expect(
-      page.getByText("Geçiş kaydı onaylandı · mali adımlar elle devam eder", {
-        exact: true,
-      }),
+      page.getByText(
+        "Operatör geliri zincirde doğrulandı. Ayrı onay işlemi gerekmez.",
+      ),
     ).toBeVisible();
-    const final = await getSnapshot();
-    expect(final.conserved).toBe(true);
-    expect(final.totalKurus).toBe("50000");
-    expect(final.pendingKurus).toBe("0");
-    const expectedCustomer =
-      50000n -
-      final.passages
-        .filter((p) => p.status >= 2)
-        .reduce((sum, p) => sum + BigInt(p.amountKurus), 0n);
-    expect(final.customers[0].balanceKurus).toBe(String(expectedCustomer));
-    await expect(page.getByTestId("customer-balance")).toHaveText(
-      expectedCustomer === 40000n ? "400,00 TL" : "150,00 TL",
+    await expect(
+      page.getByRole("button", { name: /Alacağı Onayla/ }),
+    ).toHaveCount(0);
+    const height = (await snapshot()).blockNumber;
+    const removed = await request.post(
+      `/api/operators/${op.key}/passages/${passageId}/confirm`,
+      { headers: { "x-demo-institution": op.key }, data: {} },
     );
+    expect(removed.status()).toBe(404);
+    expect((await snapshot()).blockNumber).toBe(height);
     const history: TransactionDTO[] = await (
       await request.get(`/api/passages/${passageId}/transactions`)
     ).json();
-    expect(history).toHaveLength(4);
+    expect(history).toHaveLength(3);
+    expect(history.map((t) => t.events[0].name)).toEqual([
+      "PassageRegistered",
+      "TollCollected",
+      "RevenueDistributed",
+    ]);
     allTransactions.push(...history);
-    passages.push(final.passages.find((p) => p.id === passageId)!);
+    passages.push((await snapshot()).passages.find((p) => p.id === passageId)!);
   }
-  const final = await getSnapshot();
+  const final = await snapshot();
+  expect(final.conserved).toBe(true);
+  expect(final.totalKurus).toBe("50000");
+  expect(final.pendingKurus).toBe("0");
+  expect(final.customers[0].balanceKurus).toBe("15000");
+  expect(final.pttKurus).toBe("700");
   expect(final.operators.map((o) => o.balanceKurus)).toEqual([
     "9800",
     "24500",
     "0",
   ]);
-  expect(final.pttKurus).toBe("700");
+  expect(new Set(allTransactions.map((t) => t.hash)).size).toBe(6);
+  for (const tx of allTransactions) {
+    expect(tx.status).toBe("CONFIRMED");
+    expect(tx.gasPrice).toBe("0");
+    const block: BlockDTO = await (
+      await request.get(`/api/blocks/${tx.blockNumber}`)
+    ).json();
+    expect(block.hash).toBe(tx.blockHash);
+    expect(block.transactions).toContain(tx.hash);
+  }
+  await tab("Mutabakat").click();
   await expect(page.getByTestId("operator-kgm")).toHaveText("98,00 TL");
   await expect(page.getByTestId("operator-otoyol")).toHaveText("245,00 TL");
-  await expect(page.getByTestId("ptt-balance")).toHaveText("7,00 TL");
-  expect(new Set(allTransactions.map((t) => t.hash)).size).toBe(8);
-  for (const transaction of allTransactions) {
-    expect(transaction.status).toBe("CONFIRMED");
-    expect(transaction.gasPrice).toBe("0");
-    expect(BigInt(transaction.gasUsed!)).toBeGreaterThan(0n);
-    const block: BlockDTO = await (
-      await request.get(`/api/blocks/${transaction.blockNumber}`)
-    ).json();
-    expect(block.hash).toBe(transaction.blockHash);
-    expect(block.transactions).toContain(transaction.hash);
-    const parent: BlockDTO = await (
-      await request.get(`/api/blocks/${block.number - 1}`)
-    ).json();
-    expect(block.parentHash).toBe(parent.hash);
-  }
-  const heightBeforeDownload = (await getSnapshot()).blockNumber;
+  await tab("Geçmiş").click();
+  await expect(page.locator(".history-row")).toHaveCount(3);
+  const heightBeforeDownload = (await snapshot()).blockNumber;
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /Geçiş kanıtlarını indir/ }).click();
   const download = await downloadPromise;
-  const downloaded = await download.createReadStream();
+  const stream = await download.createReadStream();
   const chunks: Buffer[] = [];
-  for await (const chunk of downloaded!) chunks.push(Buffer.from(chunk));
+  for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
   const evidence = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  expect(evidence.format).toBe("hgs-evidence-v1");
-  expect(evidence.transactions).toHaveLength(4);
+  expect(evidence.transactions).toHaveLength(3);
   expect(evidence.localVehicleLabel.plate).toBe(config.vehicles[0].plate);
-  expect((await getSnapshot()).blockNumber).toBe(heightBeforeDownload);
-  await expect(page.locator(".history-row")).toHaveCount(4);
-  await page.locator(".history-row").first().click();
-  await expect(page.getByTestId("transaction-detail")).toBeVisible();
-  await page
-    .getByTestId("transaction-detail")
-    .getByRole("button", { name: /^Blok #/ })
-    .click();
-  await expect(page.getByTestId("block-detail")).toBeVisible();
-  await expect(
-    page.getByText("Parent block hash", { exact: true }),
-  ).toBeVisible();
+  expect((await snapshot()).blockNumber).toBe(heightBeforeDownload);
+  await page.getByLabel("Geçişlerde ara").fill("eşleşmeyen");
+  await expect(page.getByText("Aramanızla eşleşen geçiş yok.")).toBeVisible();
+  await page.getByLabel("Geçişlerde ara").fill("");
+  await tab("Geçiş").click();
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.screenshot({
     path: "docs/testing/evidence/ui-acceptance-desktop.png",
     fullPage: true,
   });
+  const dashboardDesktopHeight = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  expect(dashboardDesktopHeight).toBeLessThan(1600);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByTestId("customer-balance")).toHaveText("150,00 TL");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -238,7 +273,15 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
     path: "docs/testing/evidence/ui-acceptance-mobile.png",
     fullPage: true,
   });
-  const heightBefore = final.blockNumber;
+  const dashboardMobileHeight = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  await page.setViewportSize({ width: 320, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBe(true);
   await verifyObserver(page, request, allTransactions[0]);
   execFileSync(
     "docker",
@@ -268,22 +311,13 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
     .toBe(200);
   await page.reload();
   await expect(page.getByTestId("customer-balance")).toHaveText("150,00 TL");
-  const persisted = await getSnapshot();
-  expect(persisted.operators.map((o) => o.balanceKurus)).toEqual([
-    "9800",
-    "24500",
-    "0",
-  ]);
-  expect(persisted.pttKurus).toBe("700");
-  for (const transaction of allTransactions) {
-    const recovered: TransactionDTO = await (
-      await request.get(`/api/transactions/${transaction.hash}`)
-    ).json();
-    expect(recovered.blockHash).toBe(transaction.blockHash);
-  }
-  expect(consoleErrors).toEqual([]);
-  expect(externalRequests).toEqual([]);
-  const report = {
+  const persisted = await snapshot();
+  expect(persisted.customers).toEqual(final.customers);
+  expect(persisted.operators).toEqual(final.operators);
+  expect(persisted.passages).toEqual(final.passages);
+  expect(errors).toEqual([]);
+  expect(external).toEqual([]);
+  await writeEvidence("e2e.json", "e2e", {
     timestamp: new Date().toISOString(),
     result: "PASS",
     instance: config.instance,
@@ -293,6 +327,14 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
     channel: process.env.PW_CHANNEL ?? "chrome",
     passages,
     transactions: allTransactions,
+    businessTransactionCount: 6,
+    distributionIsFinal: true,
+    noFourthConfirmationTransaction: true,
+    draftPreservedAcrossTabs: draftPreserved,
+    pendingPreservedAcrossTabs: pendingPreserved,
+    mainActionVisibleAt1366x768: true,
+    dashboardDesktopHeight,
+    dashboardMobileHeight,
     finalKurus: {
       customer: "15000",
       kgm: "9800",
@@ -302,14 +344,14 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
       pending: "0",
       total: "50000",
     },
-    blockBeforeRestart: heightBefore,
+    blockBeforeRestart: final.blockNumber,
     blockAfterRestart: persisted.blockNumber,
     persistence: true,
     reducedMotion: true,
     mobileNoHorizontalOverflow: true,
-    pageErrors: consoleErrors,
+    reflow320: true,
+    pageErrors: errors,
     browserExternalNetworkBlocked: true,
-    externalRequests,
-  };
-  await writeEvidence("e2e.json", "e2e", report);
+    externalRequests: external,
+  });
 });

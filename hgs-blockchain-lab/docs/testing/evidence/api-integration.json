@@ -1,17 +1,19 @@
 {
-  "timestamp": "2026-12-03T08:36:49.845Z",
-  "instance": "api-integration",
-  "contractAddress": "0x748Ba9FB1ddAdC1F0f4D3dC02014910AfFcb2a0C",
+  "timestamp": "2026-12-03T09:49:59.695Z",
+  "instance": "api-three-step",
+  "contractAddress": "0x795bE2A437d812E886f562595CE4B7184125841C",
   "passageId": "0xc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
   "correctInstitutionSigning": true,
+  "distributionIsFinal": true,
+  "removedConfirmationEndpointCreatedNoBlock": true,
   "invalidVehicleAndInsufficientFundsCreatedNoBlock": true,
   "duplicateRequestPreservedHash": true,
   "forbiddenOperatorRejected": true,
   "sameBlockStateConsistent": true,
   "apiRestartRecovered": true,
   "snapshot": {
-    "blockNumber": 31,
-    "blockHash": "0x4122e3cbe7218a5a6fb39eb1a14ed45ee9b95fd656d49eae99174f04a93dbdc7",
+    "blockNumber": 58,
+    "blockHash": "0x1abb0182cd21a58a2aa79bbc3601172cb850094fb4a7ec8234dc5055c019ff9e",
     "customers": [
       {
         "id": "0x93faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156",
@@ -53,20 +55,20 @@
         "operatorId": "0x50ceef578f581d153463f03c4b42b83144de63104d49c0209aa0b8f4b62ade37",
         "amountKurus": "10000",
         "commissionKurus": "200",
-        "status": 4,
-        "registeredAt": 1796236007
+        "status": 3,
+        "registeredAt": 1796291395
       }
     ]
   },
   "transactions": [
     {
-      "hash": "0x0d6fb6d709ddc3742142d15e231a32c4876de9f86ade5cb88ec5db3c011daf5e",
+      "hash": "0xef1f0b969fc8acfaf8d205c18690fc240103ed2e69a4dd1d6dc3dc4c40990238",
       "from": "0x1400b8121ccc156cfa1dc8ec5e398a459c0cf5ed",
-      "to": "0x748ba9fb1ddadc1f0f4d3dc02014910affcb2a0c",
+      "to": "0x795be2a437d812e886f562595ce4b7184125841c",
       "institution": "KGM",
       "status": "CONFIRMED",
-      "blockNumber": 14,
-      "blockHash": "0x668ee4baef728e1cd1c2e6dcdf70261e5e81180693f85ab183006e5c39ab5cc8",
+      "blockNumber": 56,
+      "blockHash": "0xc0ce995a64da3fe68438f12f61de2065e27d87acf32530d5e680327e0a4ce95a",
       "gasUsed": "214659",
       "gasPrice": "0",
       "events": [
@@ -80,14 +82,14 @@
             "routeId": "0xeadc3f3909ca307145b216eb8364e364a5fc2d8848b679b2217fa79206d89c08",
             "amountKurus": "10000"
           },
-          "transactionHash": "0x0d6fb6d709ddc3742142d15e231a32c4876de9f86ade5cb88ec5db3c011daf5e",
-          "blockNumber": 14,
+          "transactionHash": "0xef1f0b969fc8acfaf8d205c18690fc240103ed2e69a4dd1d6dc3dc4c40990238",
+          "blockNumber": 56,
           "logIndex": 0
         }
       ],
       "input": "0x453435cec291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a8793faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156eadc3f3909ca307145b216eb8364e364a5fc2d8848b679b2217fa79206d89c08",
       "valueWei": "0",
-      "nonce": 2,
+      "nonce": 14,
       "contractAddress": null,
       "decodedCall": {
         "name": "registerPassage",
@@ -100,13 +102,13 @@
       }
     },
     {
-      "hash": "0xb569851361777d92badcb7bbd40547c95e48e7abf43649003dc919780619acb0",
+      "hash": "0xb9108455be381c379bcdeaab00acd0a561d47cffaa5b4b6f29300683cfc92c92",
       "from": "0x0a79ea98f17362de318506e26a5dd897c52217fb",
-      "to": "0x748ba9fb1ddadc1f0f4d3dc02014910affcb2a0c",
+      "to": "0x795be2a437d812e886f562595ce4b7184125841c",
       "institution": "PTT / HGS",
       "status": "CONFIRMED",
-      "blockNumber": 15,
-      "blockHash": "0x49d2e30d64955d7183a3b8dc6976fc3d5c9f8a1fb1bed0ea573b8f2706787ddc",
+      "blockNumber": 57,
+      "blockHash": "0x6c7d51f486b0e27d587d68a797daf11ac73b531c1ae983d1c1c89431624d76b7",
       "gasUsed": "69578",
       "gasPrice": "0",
       "events": [
@@ -119,14 +121,14 @@
             "amountKurus": "10000",
             "remainingBalanceKurus": "40000"
           },
-          "transactionHash": "0xb569851361777d92badcb7bbd40547c95e48e7abf43649003dc919780619acb0",
-          "blockNumber": 15,
+          "transactionHash": "0xb9108455be381c379bcdeaab00acd0a561d47cffaa5b4b6f29300683cfc92c92",
+          "blockNumber": 57,
           "logIndex": 0
         }
       ],
       "input": "0xf669d8dcc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
       "valueWei": "0",
-      "nonce": 7,
+      "nonce": 25,
       "contractAddress": null,
       "decodedCall": {
         "name": "collectToll",
@@ -137,13 +139,13 @@
       }
     },
     {
-      "hash": "0x5575cd9f7492ad0381b218f81d144f664318db6f0b6771b137fbe5e08ad879bd",
+      "hash": "0x85376dbbb8172ab505f731bae13acd017758fdaa3451ea63281ecb899bf1d7f2",
       "from": "0x0a79ea98f17362de318506e26a5dd897c52217fb",
-      "to": "0x748ba9fb1ddadc1f0f4d3dc02014910affcb2a0c",
+      "to": "0x795be2a437d812e886f562595ce4b7184125841c",
       "institution": "PTT / HGS",
       "status": "CONFIRMED",
-      "blockNumber": 16,
-      "blockHash": "0x43c2346ae0562925c266105cd0cbe136a92747f231084c280dec80a187d37d4f",
+      "blockNumber": 58,
+      "blockHash": "0x1abb0182cd21a58a2aa79bbc3601172cb850094fb4a7ec8234dc5055c019ff9e",
       "gasUsed": "106067",
       "gasPrice": "0",
       "events": [
@@ -157,14 +159,14 @@
             "commissionKurus": "200",
             "netKurus": "9800"
           },
-          "transactionHash": "0x5575cd9f7492ad0381b218f81d144f664318db6f0b6771b137fbe5e08ad879bd",
-          "blockNumber": 16,
+          "transactionHash": "0x85376dbbb8172ab505f731bae13acd017758fdaa3451ea63281ecb899bf1d7f2",
+          "blockNumber": 58,
           "logIndex": 0
         }
       ],
       "input": "0x3a22945bc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
       "valueWei": "0",
-      "nonce": 8,
+      "nonce": 26,
       "contractAddress": null,
       "decodedCall": {
         "name": "distributeRevenue",
@@ -173,44 +175,9 @@
           "passageId": "0xc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87"
         }
       }
-    },
-    {
-      "hash": "0x6274562f8e0035c66e0a39633f7b57382d2ba4c642fd447f17304a330442c895",
-      "from": "0x1400b8121ccc156cfa1dc8ec5e398a459c0cf5ed",
-      "to": "0x748ba9fb1ddadc1f0f4d3dc02014910affcb2a0c",
-      "institution": "KGM",
-      "status": "CONFIRMED",
-      "blockNumber": 17,
-      "blockHash": "0x7cec452c2f6c06e65e7c34b5d2b762bcd71d5eabf3131a7164d89bf47a2f5862",
-      "gasUsed": "35697",
-      "gasPrice": "0",
-      "events": [
-        {
-          "name": "ReceiptConfirmed",
-          "passageId": "0xc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
-          "args": {
-            "passageId": "0xc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
-            "operatorId": "0x50ceef578f581d153463f03c4b42b83144de63104d49c0209aa0b8f4b62ade37"
-          },
-          "transactionHash": "0x6274562f8e0035c66e0a39633f7b57382d2ba4c642fd447f17304a330442c895",
-          "blockNumber": 17,
-          "logIndex": 0
-        }
-      ],
-      "input": "0x34539694c291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
-      "valueWei": "0",
-      "nonce": 3,
-      "contractAddress": null,
-      "decodedCall": {
-        "name": "confirmReceipt",
-        "signature": "confirmReceipt(bytes32)",
-        "args": {
-          "passageId": "0xc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87"
-        }
-      }
     }
   ],
   "result": "PASS",
   "sourceScope": "integration",
-  "sourceHash": "024f56e915b741e15ee10b186bb75b58eb7d8b605397071b55abafbde1ed9bfe"
+  "sourceHash": "80abc6b25265d913337a34da09b10e86c29e288ec885ccdff5489f6b412cc3bb"
 }

@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { BlockDTO, TransactionDTO } from "../../api/src/types";
 import { api, shortHash } from "./api";
 import { SiteHeader } from "./SiteHeader";
 import { HashValue, TransactionDetails } from "./TransactionDetails";
 import { ContractInspector } from "./ContractInspector";
+import { Tabs, TabPanel } from "./Tabs";
+type ObserverTab = "overview" | "transactions" | "technical";
 
 const isBlockId = (value: string) =>
   /^(0x[0-9a-fA-F]{64}|[0-9]{1,8})$/.test(value);
@@ -13,10 +15,16 @@ const selectionFromURL = () => {
     block: query.get("block") ?? "",
     tx: query.get("tx") ?? "",
     contract: query.get("contract") ?? "",
+    tab: (query.get("tab") === "technical"
+      ? "technical"
+      : query.get("tab") === "transactions" || query.get("tx")
+        ? "transactions"
+        : "overview") as ObserverTab,
   };
 };
 
 export function BlockObserver() {
+  const contentRef = useRef<HTMLElement>(null);
   const [selection, setSelection] = useState(selectionFromURL);
   const [input, setInput] = useState(selection.block);
   const [recent, setRecent] = useState<BlockDTO[]>([]);
@@ -48,7 +56,7 @@ export function BlockObserver() {
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
       try {
-        const data = await api<BlockDTO[]>("/blocks?limit=10", {
+        const data = await api<BlockDTO[]>("/blocks?limit=6", {
           signal: controller.signal,
         });
         if (!controller.signal.aborted) {
@@ -124,15 +132,22 @@ export function BlockObserver() {
     return () => controller.abort();
   }, [selection.tx, block]);
 
-  function navigate(value: string, tx = "", contract = "") {
+  function navigate(
+    value: string,
+    tx = "",
+    contract = "",
+    tab: ObserverTab = tx ? "transactions" : "overview",
+  ) {
     const query = new URLSearchParams();
     if (value) query.set("block", value);
     if (tx) query.set("tx", tx);
     if (contract) query.set("contract", contract);
+    if (tab !== (tx ? "transactions" : "overview")) query.set("tab", tab);
     const url = `/explorer${query.size ? `?${query}` : ""}`;
     if (url !== window.location.pathname + window.location.search)
       window.history.pushState(null, "", url);
-    setSelection({ block: value, tx, contract });
+    setSelection({ block: value, tx, contract, tab });
+    contentRef.current?.focus({ preventScroll: true });
     setFormError("");
   }
   async function loadOlder() {
@@ -141,7 +156,7 @@ export function BlockObserver() {
     setListLoading(true);
     try {
       setOlder(
-        await api<BlockDTO[]>(`/blocks?before=${last.number - 1}&limit=10`),
+        await api<BlockDTO[]>(`/blocks?before=${last.number - 1}&limit=6`),
       );
       setListError("");
     } catch (error) {
@@ -151,32 +166,34 @@ export function BlockObserver() {
     }
   }
 
+  const displayed = older ?? recent;
+  const contractValid =
+    selection.contract &&
+    transaction &&
+    [transaction.to, transaction.contractAddress].some(
+      (address) => address?.toLowerCase() === selection.contract.toLowerCase(),
+    );
   return (
-    <div className="app observer-app">
+    <div className="app observer-app compact-observer">
       <SiteHeader current="observer">
-        <span className="environment-label">Salt okunur gezgin</span>
         <span className="connection">
           <i className={`dot ${recent.length && !listError ? "live" : ""}`} />
-          Yerel Besu ağı
+          {listError ? "Bağlantı doğrulanamıyor" : "Salt okunur · Besu"}
         </span>
       </SiteHeader>
-      <main>
-        <div className="page-title">
+      <main className="compact-main">
+        <div className="workspace-heading">
           <div>
             <p className="eyebrow">GERÇEK BLOKZİNCİR VERİSİ</p>
-            <h1>Block Observer</h1>
-            <p>
-              Bir bloğu bulun; başlığını, işlemlerini ve sözleşme çağrılarını
-              inceleyin.
-            </p>
+            <h1>Zincir Gözlemcisi</h1>
           </div>
-          <div className="chain-badge">
+          <span className="workspace-caption">
             Güncel blok{" "}
             <strong data-testid="observer-height">
               {head == null ? "—" : `#${head}`}
-            </strong>
-            <small>QBFT · 4 validator</small>
-          </div>
+            </strong>{" "}
+            · QBFT
+          </span>
         </div>
         <section className="panel observer-search" aria-label="Blok arama">
           <form
@@ -199,7 +216,7 @@ export function BlockObserver() {
                 id="block-search"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="Örn. 42 veya 0x… tam blok hash’i"
+                placeholder="Örn. 42 veya tam blok hash’i"
                 autoComplete="off"
                 spellCheck={false}
                 maxLength={80}
@@ -224,11 +241,39 @@ export function BlockObserver() {
               {formError}
             </p>
           )}
-          <p className="muted-text">
-            Numara ve hash aynı gerçek bloğa ulaşır. Arama zincire işlem
-            göndermez.
-          </p>
         </section>
+        <div className="mobile-block-picker">
+          <label htmlFor="mobile-block-select">Blok seç</label>
+          <select
+            id="mobile-block-select"
+            value={block?.number ?? ""}
+            onChange={(event) => navigate(event.target.value)}
+          >
+            <option value="" disabled>
+              Blok seçin
+            </option>
+            {block &&
+              !displayed.some((item) => item.number === block.number) && (
+                <option value={block.number}>
+                  #{block.number} · seçili blok
+                </option>
+              )}
+            {displayed.map((item) => (
+              <option value={item.number} key={item.hash}>
+                #{item.number} · {item.transactions.length} işlem
+              </option>
+            ))}
+          </select>
+          <button
+            className="secondary"
+            disabled={
+              listLoading || !displayed.length || displayed.at(-1)?.number === 0
+            }
+            onClick={() => void loadOlder()}
+          >
+            Önceki bloklar
+          </button>
+        </div>
         <div className="observer-workspace">
           <aside className="panel observer-list" aria-label="Blok listesi">
             <div className="panel-heading">
@@ -248,12 +293,13 @@ export function BlockObserver() {
               <p role="status">Blok listesi yükleniyor…</p>
             )}
             <div className="block-list">
-              {(older ?? recent).map((item) => (
+              {displayed.map((item) => (
                 <button
                   key={item.hash}
                   className={`block-row ${block?.hash === item.hash ? "observer-selected" : ""}`}
                   onClick={() => navigate(String(item.number))}
                   aria-label={`Blok ${item.number} aç`}
+                  aria-current={block?.hash === item.hash ? "true" : undefined}
                 >
                   <strong>#{item.number}</strong>
                   <span>
@@ -264,7 +310,9 @@ export function BlockObserver() {
                       )}
                     </small>
                   </span>
-                  <span className="count">{item.transactions.length}</span>
+                  <span className="count">
+                    {item.transactions.length} işlem
+                  </span>
                 </button>
               ))}
             </div>
@@ -272,8 +320,8 @@ export function BlockObserver() {
               className="older-button"
               disabled={
                 listLoading ||
-                !(older ?? recent).length ||
-                (older ?? recent).at(-1)?.number === 0
+                !displayed.length ||
+                displayed.at(-1)?.number === 0
               }
               onClick={() => void loadOlder()}
             >
@@ -281,6 +329,8 @@ export function BlockObserver() {
             </button>
           </aside>
           <section
+            ref={contentRef}
+            tabIndex={-1}
             className="panel observer-detail"
             aria-label="Blok içeriği"
             aria-busy={blockLoading}
@@ -308,11 +358,37 @@ export function BlockObserver() {
             )}
             {block && (
               <div data-testid="observer-block">
+                <nav
+                  className="context-breadcrumb"
+                  aria-label="İnceleme konumu"
+                >
+                  <button onClick={() => navigate(String(block.number))}>
+                    Blok #{block.number}
+                  </button>
+                  {selection.tx && (
+                    <>
+                      <span>›</span>
+                      <button
+                        onClick={() =>
+                          navigate(
+                            selection.block || String(block.number),
+                            selection.tx,
+                          )
+                        }
+                      >
+                        İşlem {shortHash(selection.tx, 4)}
+                      </button>
+                    </>
+                  )}
+                  {selection.contract && (
+                    <>
+                      <span>›</span>
+                      <span>Sözleşme</span>
+                    </>
+                  )}
+                </nav>
                 <div className="detail-title">
-                  <div>
-                    <span className="eyebrow">KESİNLEŞMİŞ BLOK</span>
-                    <h2>Blok #{block.number}</h2>
-                  </div>
+                  <h2>Blok #{block.number}</h2>
                   <span className="tag">{block.transactions.length} işlem</span>
                 </div>
                 <div className="observer-neighbors">
@@ -331,159 +407,238 @@ export function BlockObserver() {
                     Sonraki blok →
                   </button>
                 </div>
-                <dl className="metadata observer-metadata">
-                  <dt>Blok hash’i</dt>
-                  <dd>
-                    <HashValue value={block.hash} />
-                  </dd>
-                  <dt>Parent hash</dt>
-                  <dd>
-                    <HashValue value={block.parentHash} />
-                    {block.number > 0 && (
-                      <button
-                        className="text-button"
-                        onClick={() => navigate(block.parentHash)}
-                      >
-                        Parent bloğu hash ile aç ↗
-                      </button>
+                {selection.contract ? (
+                  <>
+                    {transactionLoading && (
+                      <p role="status">İşlem ve receipt yükleniyor…</p>
                     )}
-                  </dd>
-                  <dt>Zaman</dt>
-                  <dd>
-                    {new Date(block.timestamp * 1000).toLocaleString("tr-TR")}
-                  </dd>
-                  <dt>Tüketilen gas / limit</dt>
-                  <dd>
-                    {block.gasUsed} / {block.gasLimit}
-                  </dd>
-                  <dt>Base fee</dt>
-                  <dd>
-                    {block.baseFeePerGas == null
-                      ? "Bu header'da yok"
-                      : `${block.baseFeePerGas} wei`}
-                  </dd>
-                  <dt>Blok boyutu</dt>
-                  <dd>{block.size} byte</dd>
-                  <dt>Header yararlanıcısı (miner)</dt>
-                  <dd>
-                    <HashValue value={block.miner} />
-                    <small>
-                      Bu alan işlem gönderen kurum veya QBFT proposer kimliği
-                      olarak yorumlanmaz.
-                    </small>
-                  </dd>
-                </dl>
-                <div className="observer-roots">
-                  {(
-                    [
-                      [
-                        "Transactions root",
-                        block.transactionsRoot,
-                        "Bloktaki işlemlerin trie root hash’i.",
-                      ],
-                      [
-                        "State root",
-                        block.stateRoot,
-                        "Blok sonundaki global hesap ve sözleşme durumunun root hash’i.",
-                      ],
-                      [
-                        "Receipts root",
-                        block.receiptsRoot,
-                        "İşlem sonuçları ve logları içeren receipt trie root hash’i.",
-                      ],
-                    ] as const
-                  ).map(([label, value, explanation]) => (
-                    <section className="observer-root" key={label}>
-                      <h3>{label}</h3>
-                      <HashValue value={value} />
-                      <p>{explanation}</p>
-                    </section>
-                  ))}
-                </div>
-                <p className="observer-note">
-                  Bu değerler Besu’dan okunur. Root görüntülemek, ayrıca Merkle
-                  inclusion proof doğruladığımız anlamına gelmez.
-                </p>
-                <h3 className="observer-section-title">Bloktaki işlemler</h3>
-                {!block.transactions.length ? (
-                  <p className="empty-state">
-                    Bu blokta işlem yok. Önceki boş bloklar da zincir geçmişinin
-                    parçasıdır.
-                  </p>
-                ) : (
-                  <div className="observer-transactions">
-                    {block.transactions.map((hash, index) => (
-                      <button
-                        className={`hash-row ${selection.tx === hash ? "observer-selected" : ""}`}
-                        key={hash}
-                        onClick={() =>
+                    {transactionError && (
+                      <p role="alert" className="inline-error">
+                        {transactionError}
+                      </p>
+                    )}
+                    {contractValid ? (
+                      <ContractInspector
+                        address={selection.contract}
+                        onClose={() =>
                           navigate(
                             selection.block || String(block.number),
-                            hash,
+                            selection.tx,
                           )
                         }
-                        aria-label={`İşlem ${index + 1} incele`}
-                      >
-                        <span className="observer-tx-index">{index + 1}</span>
-                        <code>{hash}</code>
-                        <span>İncele ↗</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {transactionLoading && (
-                  <p role="status">İşlem ve receipt yükleniyor…</p>
-                )}
-                {transactionError && (
-                  <p role="alert" className="inline-error">
-                    {transactionError}
-                  </p>
-                )}
-                {transaction && (
-                  <TransactionDetails
-                    transaction={transaction}
-                    openBlock={(number) => navigate(String(number))}
-                    onContract={(address) =>
-                      navigate(
-                        selection.block || String(block.number),
-                        selection.tx,
-                        address,
+                      />
+                    ) : (
+                      transaction && (
+                        <p role="alert" className="inline-error">
+                          Sözleşme adresi seçili işlemin hedefi/oluşturduğu
+                          adres ile uyuşmuyor.
+                        </p>
                       )
-                    }
-                  />
-                )}
-                {selection.contract &&
-                  transaction &&
-                  ([transaction.to, transaction.contractAddress].some(
-                    (address) =>
-                      address?.toLowerCase() ===
-                      selection.contract.toLowerCase(),
-                  ) ? (
-                    <ContractInspector
-                      address={selection.contract}
-                      onClose={() =>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Tabs
+                      id="observer"
+                      label="Blok bölümleri"
+                      tabs={[
+                        { value: "overview", label: "Özet" },
+                        {
+                          value: "transactions",
+                          label: `İşlemler (${block.transactions.length})`,
+                        },
+                        { value: "technical", label: "Teknik" },
+                      ]}
+                      value={selection.tab}
+                      onChange={(tab) =>
                         navigate(
                           selection.block || String(block.number),
                           selection.tx,
+                          "",
+                          tab,
                         )
                       }
                     />
-                  ) : (
-                    <p role="alert" className="inline-error">
-                      Sözleşme adresi seçili işlemin hedefi/oluşturduğu adres
-                      ile uyuşmuyor.
-                    </p>
-                  ))}
-                <details className="observer-json">
-                  <summary>Blok verilerini JSON olarak görüntüle</summary>
-                  <pre>{JSON.stringify(block, null, 2)}</pre>
-                </details>
+                    <TabPanel
+                      id="observer"
+                      value="overview"
+                      active={selection.tab}
+                    >
+                      <div className="block-facts">
+                        <div>
+                          <span>Zaman</span>
+                          <strong>
+                            {new Date(block.timestamp * 1000).toLocaleString(
+                              "tr-TR",
+                            )}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Tüketilen gas / limit</span>
+                          <strong>
+                            {block.gasUsed} / {block.gasLimit}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Blok boyutu</span>
+                          <strong>{block.size} byte</strong>
+                        </div>
+                        <div>
+                          <span>Base fee</span>
+                          <strong>
+                            {block.baseFeePerGas == null
+                              ? "Bu header'da yok"
+                              : `${block.baseFeePerGas} wei`}
+                          </strong>
+                        </div>
+                      </div>
+                      <dl className="metadata compact-metadata">
+                        <dt>Blok hash’i</dt>
+                        <dd>
+                          <HashValue value={block.hash} />
+                        </dd>
+                        <dt>Parent hash</dt>
+                        <dd>
+                          <HashValue value={block.parentHash} />
+                          {block.number > 0 && (
+                            <button
+                              className="text-button"
+                              onClick={() => navigate(block.parentHash)}
+                            >
+                              Parent bloğu hash ile aç ↗
+                            </button>
+                          )}
+                        </dd>
+                      </dl>
+                      <p className="panel-footnote">
+                        Kesinleşmiş blok verisi Besu’dan okunur. Bu ekran
+                        transaction göndermez.
+                      </p>
+                      {!block.transactions.length && (
+                        <p className="empty-state">
+                          Bu blokta işlem yok. Boş bloklar da zincir geçmişinin
+                          parçasıdır.
+                        </p>
+                      )}
+                    </TabPanel>
+                    <TabPanel
+                      id="observer"
+                      value="transactions"
+                      active={selection.tab}
+                    >
+                      {selection.tx ? (
+                        <>
+                          <button
+                            className="text-button back-to-transactions"
+                            onClick={() =>
+                              navigate(
+                                selection.block || String(block.number),
+                                "",
+                                "",
+                                "transactions",
+                              )
+                            }
+                          >
+                            ← İşlem listesine dön
+                          </button>
+                          {transactionLoading && (
+                            <p role="status">İşlem ve receipt yükleniyor…</p>
+                          )}
+                          {transactionError && (
+                            <p role="alert" className="inline-error">
+                              {transactionError}
+                            </p>
+                          )}
+                          {transaction && (
+                            <TransactionDetails
+                              transaction={transaction}
+                              openBlock={(number) => navigate(String(number))}
+                              onContract={(address) =>
+                                navigate(
+                                  selection.block || String(block.number),
+                                  selection.tx,
+                                  address,
+                                )
+                              }
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <h3>Bloktaki işlemler</h3>
+                          {!block.transactions.length ? (
+                            <p className="empty-state">Bu blokta işlem yok.</p>
+                          ) : (
+                            <div className="observer-transactions">
+                              {block.transactions.map((hash, index) => (
+                                <button
+                                  className="hash-row"
+                                  key={hash}
+                                  onClick={() =>
+                                    navigate(
+                                      selection.block || String(block.number),
+                                      hash,
+                                    )
+                                  }
+                                  aria-label={`İşlem ${index + 1} incele`}
+                                >
+                                  <span>{index + 1}</span>
+                                  <code>{hash}</code>
+                                  <span>İncele ↗</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </TabPanel>
+                    <TabPanel
+                      id="observer"
+                      value="technical"
+                      active={selection.tab}
+                    >
+                      <div className="observer-roots">
+                        {[
+                          [
+                            "Transactions root",
+                            block.transactionsRoot,
+                            "İşlem trie root hash’i.",
+                          ],
+                          [
+                            "State root",
+                            block.stateRoot,
+                            "Blok sonundaki global durum root hash’i.",
+                          ],
+                          [
+                            "Receipts root",
+                            block.receiptsRoot,
+                            "Receipt trie root hash’i.",
+                          ],
+                        ].map(([label, value, explanation]) => (
+                          <section className="observer-root" key={label}>
+                            <h3>{label}</h3>
+                            <HashValue value={value} />
+                            <p>{explanation}</p>
+                          </section>
+                        ))}
+                      </div>
+                      <p className="observer-note">
+                        Root görüntülemek, Merkle inclusion proof doğrulaması
+                        değildir.
+                      </p>
+                      <details className="observer-json">
+                        <summary>Blok verilerini JSON olarak görüntüle</summary>
+                        <pre>{JSON.stringify(block, null, 2)}</pre>
+                      </details>
+                    </TabPanel>
+                  </>
+                )}
               </div>
             )}
           </section>
         </div>
         <footer className="site-footer">
-          <span>HGS Blockchain Lab · Salt okunur Block Observer</span>
+          <span>Salt okunur Zincir Gözlemcisi</span>
           <span>Bloklar konsensüsle oluşur; bu sayfa blok üretmez.</span>
         </footer>
       </main>

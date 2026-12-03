@@ -461,6 +461,12 @@ export class BesuGateway implements Gateway {
     passageId: string,
     registration?: Registration,
   ): Promise<ActionResult> {
+    if (!["register", "collect", "distribute"].includes(action))
+      throw new AppError(
+        410,
+        "ACTION_REMOVED",
+        "Dağıtım mutabakatı tamamlar; ayrı onay işlemi yoktur.",
+      );
     if (
       (action === "collect" || action === "distribute") !==
       (institution === "ptt")
@@ -594,14 +600,11 @@ export class BesuGateway implements Gateway {
           "Etiket ve plaka çelişiyor. Zincire işlem gönderilmedi.",
         );
     }
-    const stage = { register: 0, collect: 1, distribute: 2, confirm: 3 }[
-      action
-    ];
+    const stage = { register: 0, collect: 1, distribute: 2 }[action];
     const event = {
       register: "PassageRegistered",
       collect: "TollCollected",
       distribute: "RevenueDistributed",
-      confirm: "ReceiptConfirmed",
     }[action];
     const state = passage?.status ?? 0;
     if (state > stage) {
@@ -682,7 +685,6 @@ export class BesuGateway implements Gateway {
       register: "registerPassage",
       collect: "collectToll",
       distribute: "distributeRevenue",
-      confirm: "confirmReceipt",
     }[action];
     const args =
       action === "register"

@@ -1,6 +1,12 @@
 # HGS Blockchain Lab — kalıcı proje bağlamı
 
-Güncelleme: 2026-12-03. Yeni oturumun geçmiş sohbet olmadan projeye devam edebilmesi için hazırlanmıştır. Bu belge devir özetidir; kapsamın kaynağı [master plan](plans/00-master-plan.md), kararların kaynağı [ADR kayıtları](decisions/), tarihli ilerlemenin kaynağı [progress](progress.md), uygulamanın kanıtı kaynak kod ve [test raporlarıdır](testing/test-results.md). Son uygulama geliştirme kabulü 2026-11-28, ayrıca onaylanan yedek/reset 2026-12-02 tarihlidir; canlı servis sağlığı veya bakiyeler her oturumda yeniden kontrol edilir.
+Güncelleme: 2026-12-03. Yeni oturumun geçmiş sohbet olmadan projeye devam edebilmesi için hazırlanmıştır. Bu belge devir özetidir; kapsamın kaynağı [master plan](plans/00-master-plan.md), kararların kaynağı [ADR kayıtları](decisions/), tarihli ilerlemenin kaynağı [progress](progress.md), uygulamanın kanıtı kaynak kod ve [test raporlarıdır](testing/test-results.md). Son uygulama geliştirme kabulü 2026-12-03 (ADR-0015), ayrıca onaylanan yedek/reset 2026-12-02 tarihlidir; canlı servis sağlığı veya bakiyeler her oturumda yeniden kontrol edilir.
+
+## Güncel teslim — sekmeli çalışma alanları ve üç işlem (ADR-0015)
+
+Kullanıcı onaylı tamamlandı. Normal akış register → collect → distribute; dağıtım uygulamada tamamlanmadır. Solidity/ABI ve kullanıcı defteri değiştirilmedi: ham DISTRIBUTED=3 terminal, eski SETTLED=4/ReceiptConfirmed geçmişi okunur. Ayrı confirm HTTP/gateway yazısı yoktur; eski fonksiyonun ABI'de kalması normal uygulamanın onu çağırdığı anlamına gelmez. Dashboard Geçiş/Geçmiş/Mutabakat, gözlemci Özet/İşlemler/Teknik; işlem ve kod aynı içerik alanını değiştirir. Mobil blok seçici, arama/sayfalama, erişilebilir sekmeler, taslak/bekleyen istek ve browser-back korunumu vardır.
+
+Son kabul: 72 unit (17/28/27), ayrı üç işlemli Besu API integration, Chrome 31.3 saniye iki geçiş/6 business transaction + observer/source/download/320px/klavye/restart ve runtime/no-egress. Dashboard desktop 943px/mobil1545px; önceki2796/3972. Demo contract/muhasebe/geçişler birebir korundu; reset yok. 75 gereksinim/15 zorunlu rapor; [final rapor](testing/evidence/tabbed-layout-verification.json). Açık uygulama işi yok. 24 saat soak/backup restore/tam WCAG sertifikasyonu yapılmadı. Aşağıdaki dört adımlı teslimler tarihsel bağlamdır.
 
 ## Güncel teslim — 2026-12-03
 

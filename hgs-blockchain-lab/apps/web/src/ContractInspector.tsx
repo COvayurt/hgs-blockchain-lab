@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ContractDTO } from "../../api/src/types";
 import { api } from "./api";
 import { HashValue } from "./TransactionDetails";
+import { Tabs, TabPanel } from "./Tabs";
 
 export function ContractInspector({
   address,
@@ -82,7 +83,10 @@ export function ContractInspector({
                   ? "Kod eşleşmesi doğrulanamadı"
                   : "Kaynak doğrulaması yok"}
             </strong>
-            <p>{data.verification.reason}</p>
+            <details>
+              <summary>Doğrulama ayrıntısı</summary>
+              <p>{data.verification.reason}</p>
+            </details>
           </div>
           <p className="contract-context">
             Bytecode gözlem bloğu: <strong>#{data.observedAtBlock}</strong>. Bu
@@ -98,113 +102,115 @@ export function ContractInspector({
               </dd>
             </dl>
           )}
-          <div className="contract-tabs" aria-label="Sözleşme kodu bölümleri">
-            {(
-              [
-                ["source", "Kaynak kod"],
-                ["abi", "ABI"],
-                ["bytecode", "Bytecode"],
-                ["compiler", "Derleme bilgileri"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                aria-pressed={tab === value}
-                onClick={() => setTab(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          {tab === "source" &&
-            (data.source ? (
-              <>
-                <label
-                  className="contract-source-label"
-                  htmlFor="contract-source-file"
-                >
-                  Kaynak dosyası
-                </label>
-                <select
-                  id="contract-source-file"
-                  value={path}
-                  onChange={(event) => setPath(event.target.value)}
-                >
-                  {data.source.files.map((item) => (
-                    <option value={item.path} key={item.path}>
-                      {item.path}
-                    </option>
-                  ))}
-                </select>
-                <p className="contract-context">
-                  Solidity kaynakları ve derlemeye katılan OpenZeppelin
-                  import’ları. Tam kaynak her blokta tekrar saklanmaz; işlem
-                  sözleşme adresine çağrı yapar.
-                </p>
-                <pre className="contract-code" data-testid="contract-source">
-                  <code>{file?.content ?? ""}</code>
-                </pre>
-              </>
-            ) : (
-              <p>
-                Bu adrese ait doğrulanmış yerel kaynak paketi yok. Bytecode
-                bölümünden gerçek ağ kodunu inceleyebilirsiniz.
-              </p>
-            ))}
-          {tab === "abi" &&
-            (data.source ? (
-              <pre className="contract-code" data-testid="contract-abi">
-                <code>{JSON.stringify(data.source.abi, null, 2)}</code>
-              </pre>
-            ) : (
-              <p>Bu adres için doğrulanmış ABI yok.</p>
-            ))}
-          {tab === "bytecode" && (
-            <>
-              <h4>Ağdan okunan runtime bytecode</h4>
-              <HashValue value={data.runtimeBytecodeHash} />
-              <pre className="contract-code" data-testid="contract-bytecode">
-                <code>{data.runtimeBytecode}</code>
-              </pre>
-              {data.source && (
-                <details>
-                  <summary>
-                    Creation bytecode (doğrulanan build çıktısı)
-                  </summary>
-                  <pre className="contract-code">
-                    <code>{data.source.creationBytecode}</code>
+          <Tabs<typeof tab>
+            id="contract"
+            label="Sözleşme kodu bölümleri"
+            tabs={[
+              { value: "source", label: "Kaynak kod" },
+              { value: "abi", label: "ABI" },
+              { value: "bytecode", label: "Bytecode" },
+              { value: "compiler", label: "Derleme bilgileri" },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          <TabPanel id="contract" value="source" active={tab}>
+            {tab === "source" &&
+              (data.source ? (
+                <>
+                  <label
+                    className="contract-source-label"
+                    htmlFor="contract-source-file"
+                  >
+                    Kaynak dosyası
+                  </label>
+                  <select
+                    id="contract-source-file"
+                    value={path}
+                    onChange={(event) => setPath(event.target.value)}
+                  >
+                    {data.source.files.map((item) => (
+                      <option value={item.path} key={item.path}>
+                        {item.path}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="contract-context">
+                    Solidity kaynakları ve derlemeye katılan OpenZeppelin
+                    import’ları. Tam kaynak her blokta tekrar saklanmaz; işlem
+                    sözleşme adresine çağrı yapar.
+                  </p>
+                  <pre className="contract-code" data-testid="contract-source">
+                    <code>{file?.content ?? ""}</code>
                   </pre>
-                </details>
-              )}
-            </>
-          )}
-          {tab === "compiler" &&
-            (data.source ? (
-              <>
-                <dl className="metadata">
-                  <dt>Compiler</dt>
-                  <dd>solc {data.source.compilerVersion}</dd>
-                  <dt>EVM hedefi</dt>
-                  <dd>{data.source.settings.evmVersion}</dd>
-                  <dt>Optimizer</dt>
-                  <dd>
-                    {data.source.settings.optimizer?.enabled
-                      ? "Açık"
-                      : "Kapalı"}{" "}
-                    · {data.source.settings.optimizer?.runs ?? "—"} runs
-                  </dd>
-                  <dt>Kaynak paketi digest</dt>
-                  <dd>
-                    <HashValue value={data.source.digest} />
-                  </dd>
-                </dl>
-                <pre className="contract-code">
-                  <code>{JSON.stringify(data.source.settings, null, 2)}</code>
+                </>
+              ) : (
+                <p>
+                  Bu adrese ait doğrulanmış yerel kaynak paketi yok. Bytecode
+                  bölümünden gerçek ağ kodunu inceleyebilirsiniz.
+                </p>
+              ))}
+          </TabPanel>
+          <TabPanel id="contract" value="abi" active={tab}>
+            {tab === "abi" &&
+              (data.source ? (
+                <pre className="contract-code" data-testid="contract-abi">
+                  <code>{JSON.stringify(data.source.abi, null, 2)}</code>
                 </pre>
+              ) : (
+                <p>Bu adres için doğrulanmış ABI yok.</p>
+              ))}
+          </TabPanel>
+          <TabPanel id="contract" value="bytecode" active={tab}>
+            {tab === "bytecode" && (
+              <>
+                <h4>Ağdan okunan runtime bytecode</h4>
+                <HashValue value={data.runtimeBytecodeHash} />
+                <pre className="contract-code" data-testid="contract-bytecode">
+                  <code>{data.runtimeBytecode}</code>
+                </pre>
+                {data.source && (
+                  <details>
+                    <summary>
+                      Creation bytecode (doğrulanan build çıktısı)
+                    </summary>
+                    <pre className="contract-code">
+                      <code>{data.source.creationBytecode}</code>
+                    </pre>
+                  </details>
+                )}
               </>
-            ) : (
-              <p>Doğrulanmış derleme bilgisi yok.</p>
-            ))}
+            )}
+          </TabPanel>
+          <TabPanel id="contract" value="compiler" active={tab}>
+            {tab === "compiler" &&
+              (data.source ? (
+                <>
+                  <dl className="metadata">
+                    <dt>Compiler</dt>
+                    <dd>solc {data.source.compilerVersion}</dd>
+                    <dt>EVM hedefi</dt>
+                    <dd>{data.source.settings.evmVersion}</dd>
+                    <dt>Optimizer</dt>
+                    <dd>
+                      {data.source.settings.optimizer?.enabled
+                        ? "Açık"
+                        : "Kapalı"}{" "}
+                      · {data.source.settings.optimizer?.runs ?? "—"} runs
+                    </dd>
+                    <dt>Kaynak paketi digest</dt>
+                    <dd>
+                      <HashValue value={data.source.digest} />
+                    </dd>
+                  </dl>
+                  <pre className="contract-code">
+                    <code>{JSON.stringify(data.source.settings, null, 2)}</code>
+                  </pre>
+                </>
+              ) : (
+                <p>Doğrulanmış derleme bilgisi yok.</p>
+              ))}
+          </TabPanel>
         </>
       )}
     </section>

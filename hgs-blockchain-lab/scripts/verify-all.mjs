@@ -18,7 +18,7 @@ compose([
 ]);
 run(process.execPath, ["scripts/verify-operations.mjs"]);
 run(process.execPath, ["scripts/verify-permissioning.mjs"]);
-for (const instance of ["smoke", "api-integration"]) {
+for (const instance of ["smoke", "api-three-step"]) {
   compose([
     "run",
     "--rm",

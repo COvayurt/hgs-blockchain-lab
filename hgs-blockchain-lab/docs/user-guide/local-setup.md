@@ -65,7 +65,7 @@ Network/operations gerçek ücretsiz transaction ve kesinti/restart testi yapar;
 
 E2E ayrı `e2e-<timestamp>` sözleşmesi deploy eder, API'yi geçici bu instance'a yönlendirir; finally ile önceki demo instance'ını geri yükler. Test browser profili kullanıcı profilinden bağımsızdır. `PW_CHANNEL=chrome` varsayılandır; bundled Chromium önceden indirilmişse `PW_CHANNEL=chromium` seçilebilir. Test defterleri disk/zincir history'sinde kalır; tekrar test yeni kayıt ekler.
 
-`verify:plan` doküman/link/70 requirement/artifact/ADR denetler; `--full` için 15 zorunlu rapor vardır. `--full` kaynak içerik hash'i güncel başarılı suite raporlarını zorunlu tutar; eski rapor veya yalnız compilation yeterli değildir. Çalışan image'ın kaynak hash'i de E2E öncesi kontrol edilir. Bir test başarısızsa rapor dosyasının eski PASS kopyası tek başına başarı değildir; komut exit'i ve sourceHash birlikte değerlendirilir.
+`verify:plan` doküman/link/75 requirement/artifact/ADR denetler; `--full` için 15 zorunlu rapor vardır. `--full` kaynak içerik hash'i güncel başarılı suite raporlarını zorunlu tutar; eski rapor veya yalnız compilation yeterli değildir. Çalışan image'ın kaynak hash'i de E2E öncesi kontrol edilir. Bir test başarısızsa rapor dosyasının eski PASS kopyası tek başına başarı değildir; komut exit'i ve sourceHash birlikte değerlendirilir.
 
 ## İnternetsiz çalışma sınırı
 

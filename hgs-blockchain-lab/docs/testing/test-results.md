@@ -1,5 +1,15 @@
 # Test ve doğrulama sonuçları
 
+## ADR-0015 sekmeli alanlar ve üç işlem — 2026-12-03 — final kabul
+
+[Final rapor](evidence/tabbed-layout-verification.json). Son kaynakla 72 unit (17 contract/28 API/27 web), typecheck/build/format geçti. Korunan sözleşmenin legacy fonksiyonları contract testlerinde kalır; normal API yalnız üç action sunar, confirm HTTP 404 ve gateway action 410 verir. Ayrı api-three-step gerçek Besu integration üç işlem, dağıtımda tamamlanma, aynı hash'li tekrar, sıfır bloklu hatalı istekler, source ve restart ile geçti.
+
+Son Chrome 1 test/31.3 saniye: iki geçiş/6 business transaction, dağıtım sonrası dördüncü işlem yok; sekme klavyesi; taslak ve bekleyen gerçek API cevabı boyunca sekme değişimi; ilk ekran ana eylemi (1366x768); 1440x900/390px/320px; salt okunur kanıt indirme; observer/source ve back-forward/reload; restart muhasebe/geçmiş kalıcılığı. Bekleyen istek testi gerçek cevabı sekme değişimine kadar bekletir, veri mock etmez; observer hata testi yalnız açıkça belirlenmiş negatif isteği intercept eder. Browser-back taslak dönüşü unit testi de geçti. İlk 30 saniyelik Chrome koşusu son test/kontrast düzeltmelerinden önceydi.
+
+Görüntüler incelendi. Dashboard desktop 943px (önceki 2796), mobil 1545px (3972); observer JSON 1552/1694px (3200/4337), sözleşme kodu desktop 1504px (3934). Sayılar belirli görüntüleme durumlarına aittir. Tam WCAG sertifikasyonu veya her durumda sıfır kaydırma iddiası yoktur.
+
+Runtime/key/bundle/localhost ve web restart sonrası IPv4/IPv6/DNS no-egress, nginx yetkisiyle firewall değiştirme reddi ve fail-closed geçti. Demo sözleşme kimliği/muhasebe/geçişleri başlangıç snapshot'ıyla birebir korundu. Son 12 saniye idle yükseklik sabit; 24 saat soak değildir. Solidity/genesis değişmedi ve reset yapılmadı; ayrı test işlemleri zincirde kalır. Toplu verify:all yeniden koşulmadı; değişmeyen ağ/contract/deploy raporları kendi tarih/sourceHash kapsamlarında korundu.
+
 ## Araç/plaka geliştirmesi — 2026-12-03 — son kabul
 
 [Final araç akışı raporu](evidence/vehicle-flow-verification.json). Son kaynakla 17 sözleşme + 26 API + 25 web = 68 birim test/typecheck/build geçti. API negatifleri: yetersiz bakiye ve kimlik/etiket çelişkisinde sıfır broadcast; zincirdeki tahsil edilmemiş taahhütler; farklı operatörlerin eşzamanlı taleplerinde aynı bakiyenin tekrar kullanılamaması; plaka zorunluluğu. Web negatifleri: yetersiz bakiye/etiket çelişkisinde taslak ve POST olmaması; receipt bekleme/onay görsellerinin ayrılması.

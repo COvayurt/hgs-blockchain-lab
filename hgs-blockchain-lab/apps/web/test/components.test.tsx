@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cleanup,
+  act,
   fireEvent,
   render,
   screen,
@@ -17,6 +18,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   localStorage.clear();
+  window.history.replaceState(null, "", "/");
 });
 describe("Integer Turkish money formatting", () => {
   for (const [amount, expected] of [
@@ -32,7 +34,6 @@ describe("Business state and institutional buttons", () => {
     [0, "kgm", "Geçişi Onayla ve Blokzincire Kaydet"],
     [1, "ptt", "Tahsilat Yap"],
     [2, "ptt", "Geliri Dağıt"],
-    [3, "kgm", "Alacağı Onayla"],
   ] as const)
     it(`allows only the correct institution in state ${status}`, () => {
       const action = vi.fn();
@@ -86,7 +87,7 @@ describe("Business state and institutional buttons", () => {
   it("does not offer further settlement actions after confirmation", () => {
     render(
       <ActionControls
-        status={4}
+        status={3}
         institution="kgm"
         operator="kgm"
         operatorName="KGM"
@@ -381,11 +382,81 @@ it("uses separate physical crossing and receipt-driven settlement feedback", () 
   expect(screen.queryByText("Zincirde onaylandı")).toBeNull();
   rerender(
     <OperationScene
-      operation={{ action: "confirm", status: "confirmed", sequence: 2 }}
+      operation={{ action: "distribute", status: "confirmed", sequence: 2 }}
       amount="10000"
       commission="200"
       operatorName="KGM"
     />,
   );
-  expect(screen.getByText(/yeni para hareketi oluşmaz/)).toBeTruthy();
+  expect(screen.getByText(/98,00 TL KGM/)).toBeTruthy();
+});
+
+it("preserves a draft when switching history and settlement tabs without issuing a POST", async () => {
+  const fetch = mockData();
+  vi.stubGlobal("fetch", fetch);
+  render(<App />);
+  await waitFor(() =>
+    expect(screen.getByTestId("customer-balance")).toBeTruthy(),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Geçiş Yap" }));
+  await waitFor(
+    () => expect(screen.getByText("Zincir dışı talep")).toBeTruthy(),
+    { timeout: 2000 },
+  );
+  const draft = localStorage.getItem("hgs-lab-draft-v1");
+  fireEvent.click(screen.getByRole("tab", { name: "Geçmiş" }));
+  expect(screen.getByRole("tabpanel").id).toBe("dashboard-panel-history");
+  fireEvent.click(screen.getByRole("tab", { name: "Mutabakat" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Geçiş" }));
+  expect(screen.getByRole("tabpanel").id).toBe("dashboard-panel-live");
+  expect(localStorage.getItem("hgs-lab-draft-v1")).toBe(draft);
+  expect(fetch.mock.calls.every((call) => call[1]?.method !== "POST")).toBe(
+    true,
+  );
+});
+
+it("browser back to live restores the draft after inspecting a historical passage", async () => {
+  const healthy = mockData();
+  const old = {
+    id: id("9"),
+    customerId: id("1"),
+    routeId: id("3"),
+    operatorId: id("2"),
+    amountKurus: "10000",
+    commissionKurus: "200",
+    status: 3,
+    registeredAt: 0,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, options?: RequestInit) => {
+      if (url === "/api/snapshot")
+        return {
+          ok: true,
+          json: async () => ({ ...snapshot, passages: [old] }),
+        };
+      if (url.endsWith("/transactions"))
+        return { ok: true, json: async () => [] };
+      return healthy(url, options);
+    }),
+  );
+  render(<App />);
+  await waitFor(() =>
+    expect(screen.getByTestId("customer-balance")).toBeTruthy(),
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Yeni geçişe hazırlan/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Geçiş Yap" }));
+  await waitFor(
+    () => expect(screen.getByText("Zincir dışı talep")).toBeTruthy(),
+    { timeout: 2000 },
+  );
+  const draft = localStorage.getItem("hgs-lab-draft-v1");
+  fireEvent.click(screen.getByRole("tab", { name: "Geçmiş" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Kayıtlı geçiş" }), {
+    target: { value: old.id },
+  });
+  window.history.replaceState(null, "", "/?tab=live");
+  act(() => window.dispatchEvent(new PopStateEvent("popstate")));
+  expect(screen.getByText("Zincir dışı talep")).toBeTruthy();
+  expect(localStorage.getItem("hgs-lab-draft-v1")).toBe(draft);
 });

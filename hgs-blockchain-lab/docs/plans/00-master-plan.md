@@ -1,5 +1,9 @@
 # HGS Blockchain Lab ana geliştirme planı
 
+## Onaylı sekmeli çalışma alanları ve üç işlem — 2026-12-03
+
+[ADR-0015](../decisions/ADR-0015-tabbed-workspaces-and-three-actions.md): register/collect/distribute; dağıtım uygulamada terminal, ayrı onay yazısı yok. Mevcut sözleşmenin ham DISTRIBUTED=3 / eski SETTLED=4 alanları değiştirilmez. Dashboard ve gözlemci görev sekmeleri, bağlamsal panel değişimi, erişilebilirlik/reflow ve taslak/bekleyen işlem korunumu. REQ-071–075 ile toplam 75 gereksinim/15 zorunlu rapor. Önceki dört adım/sekiz business transaction kayıtları tarihsel kabullerdir. Tamamlandı: 72 unit, gerçek üç işlemli API/Besu, Chrome iki geçiş/6 işlem/sekme/320px/source/restart ve runtime/egress kabulü. [Final rapor](../testing/evidence/tabbed-layout-verification.json).
+
 ## Onaylı araç ve arayüz geliştirmesi — 2026-12-03
 
 [ADR-0014](../decisions/ADR-0014-vehicle-flow-and-feedback.md) kullanıcı tarafından onaylandı. REQ-066–070: plaka/kişi/HGS hesabı eşleştirmesi, ilk zincir kaydından önce bakiye/taahhüt kontrolü, manuel kurum akışını koruyan UI/UX ve receipt temelli animasyonlar, salt okunur kanıt indirme. Banka, hesapsız araç, otomatik ilerletme, kalıcı iş kuyruğu ve replay yoktur. Sözleşme/anahtarlar/geçmiş, 2 saniye işlemli/86400 saniye boş blok ayarı ve ağ izolasyonu korunur. Bu ek önceki tek etkin sürücü kısıtını kaldırır; mevcut sıfır bakiyeli hesaplar olumsuz senaryo için seçilebilir. İlk 65 gereksinim tarihsel kabulü korunur; yeni kaynakla etkilenen raporlar yeniden üretildi. Toplam 70 gereksinim / 15 zorunlu rapor. 68 unit ve gerçek Besu/Chrome/runtime/egress kabulü geçti; [son kabul](../testing/evidence/vehicle-flow-verification.json).

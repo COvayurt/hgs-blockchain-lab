@@ -1,6 +1,6 @@
 export type OperatorKey = "kgm" | "otoyol" | "erg";
 export type InstitutionKey = OperatorKey | "ptt";
-export type Action = "register" | "collect" | "distribute" | "confirm";
+export type Action = "register" | "collect" | "distribute";
 export interface Registration {
   passageId: string;
   customerId: string;

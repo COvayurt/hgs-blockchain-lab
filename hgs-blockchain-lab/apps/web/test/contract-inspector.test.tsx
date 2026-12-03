@@ -57,13 +57,13 @@ it("shows verified source files, imported source, ABI, bytecode and compiler tab
   expect(screen.getByTestId("contract-source").textContent).toContain(
     "abstract contract AccessControl",
   );
-  fireEvent.click(screen.getByRole("button", { name: "ABI" }));
+  fireEvent.click(screen.getByRole("tab", { name: "ABI" }));
   expect(screen.getByTestId("contract-abi").textContent).toContain(
     "collectToll",
   );
-  fireEvent.click(screen.getByRole("button", { name: "Bytecode" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Bytecode" }));
   expect(screen.getByTestId("contract-bytecode").textContent).toBe("0x1234");
-  fireEvent.click(screen.getByRole("button", { name: "Derleme bilgileri" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Derleme bilgileri" }));
   expect(screen.getByText("solc 0.8.39")).toBeTruthy();
   expect(screen.getByText("london")).toBeTruthy();
 });
@@ -83,7 +83,7 @@ it("does not label an unknown or mismatching contract as verified and does not i
   await screen.findByText("Kod eşleşmesi doğrulanamadı");
   expect(screen.queryByText("✓ Yerel build doğrulandı")).toBeNull();
   expect(screen.getByTestId("contract-bytecode").textContent).toBe("0x1234");
-  fireEvent.click(screen.getByRole("button", { name: "Kaynak kod" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Kaynak kod" }));
   expect(screen.queryByTestId("contract-source")).toBeNull();
 });
 it("shows no-code errors and retries a real contract lookup", async () => {

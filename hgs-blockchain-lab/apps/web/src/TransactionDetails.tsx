@@ -116,21 +116,20 @@ export function TransactionDetails({
         <section className="observer-call" data-testid="decoded-call">
           <span className="eyebrow">HGS SÖZLEŞME ÇAĞRISI</span>
           <h4>{t.decodedCall.name}</h4>
-          <code>{t.decodedCall.signature}</code>
-          <dl className="metadata">
-            {Object.entries(t.decodedCall.args).map(([name, value]) => (
-              <div className="observer-argument" key={name}>
-                <dt>{name}</dt>
-                <dd>
-                  <code>{value}</code>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            Fonksiyon ve parametreler transaction input verisinden bilinen HGS
-            ABI’siyle çözülür. Kaynak kod her blokta tekrar saklanmaz.
-          </p>
+          <details>
+            <summary>Çağrı parametreleri</summary>
+            <code>{t.decodedCall.signature}</code>
+            <dl className="metadata">
+              {Object.entries(t.decodedCall.args).map(([name, value]) => (
+                <div className="observer-argument" key={name}>
+                  <dt>{name}</dt>
+                  <dd>
+                    <code>{value}</code>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         </section>
       )}
       {t.input !== undefined && (
@@ -161,29 +160,50 @@ export function TransactionDetails({
           <h4>{eventLabels[event.name] ?? event.name}</h4>
           <code className="event-name">{event.name}</code>
           <dl>
-            {Object.entries(event.args).map(([key, value]) => (
-              <div key={key}>
-                <dt>
-                  {(
-                    {
-                      passageId: "Geçiş ID",
-                      customerId: "Sürücü ID",
-                      operatorId: "Operatör ID",
-                      routeId: "Güzergâh ID",
-                      amountKurus: "Geçiş ücreti",
-                      remainingBalanceKurus: "Kalan bakiye",
-                      grossKurus: "Tahsil edilen",
-                      commissionKurus: "PTT komisyonu",
-                      netKurus: "Operatör net geliri",
-                    } as Record<string, string>
-                  )[key] ?? key}
-                </dt>
-                <dd>
-                  {key.endsWith("Kurus") ? money(value) : <code>{value}</code>}
-                </dd>
-              </div>
-            ))}
+            {Object.entries(event.args)
+              .filter(([key]) => key.endsWith("Kurus"))
+              .map(([key, value]) => (
+                <div key={key}>
+                  <dt>
+                    {(
+                      {
+                        passageId: "Geçiş ID",
+                        customerId: "Sürücü ID",
+                        operatorId: "Operatör ID",
+                        routeId: "Güzergâh ID",
+                        amountKurus: "Geçiş ücreti",
+                        remainingBalanceKurus: "Kalan bakiye",
+                        grossKurus: "Tahsil edilen",
+                        commissionKurus: "HGS komisyonu",
+                        netKurus: "Operatör net geliri",
+                      } as Record<string, string>
+                    )[key] ?? key}
+                  </dt>
+                  <dd>
+                    {key.endsWith("Kurus") ? (
+                      money(value)
+                    ) : (
+                      <code>{value}</code>
+                    )}
+                  </dd>
+                </div>
+              ))}
           </dl>
+          <details>
+            <summary>Olay kimlikleri</summary>
+            <dl>
+              {Object.entries(event.args)
+                .filter(([key]) => !key.endsWith("Kurus"))
+                .map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{key}</dt>
+                    <dd>
+                      <code>{value}</code>
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+          </details>
         </div>
       ))}
     </div>

@@ -2,6 +2,8 @@
 
 Durum: ADR-0003/0004 kullanıcı tarafından onaylandı; contract ve API üzerinde uygulandı. Bu model eğitim amaçlı PTT/HGS tahsilat ve mutabakat varsayımıdır; banka veya gerçek ödeme yoktur.
 
+ADR-0015 güncel normal uygulama akışını üç transaction'a indirdi. Dağıtım operatör gelirini/komisyonu kesinleştirir; ayrıca confirm API çağrısı yoktur. Mevcut Solidity değişmediği için aşağıdaki SETTLED/confirmReceipt açıklamaları eski sözleşme yeteneği ve geçmiş uyumluluğudur; normal uygulamada kullanılmaz. Ham DISTRIBUTED=3 uygulamada terminal, eski SETTLED=4 de tamamlanmıştır.
+
 ## Durum makinesi
 
 Zincir dışında `DRAFT` bir geçiş isteği vardır. `NONE` yalnızca zincirde bulunmayan passage için dahili sentinel'dir; kayıtlı passage sayılmaz.
@@ -12,8 +14,7 @@ stateDiagram-v2
   DRAFT --> REGISTERED: İlgili operatör registerPassage
   REGISTERED --> COLLECTED: PTT collectToll
   COLLECTED --> DISTRIBUTED: PTT distributeRevenue
-  DISTRIBUTED --> SETTLED: Aynı operatör confirmReceipt
-  SETTLED --> [*]
+  DISTRIBUTED --> [*]: Mutabakat tamamlandı (ADR-0015)
 ```
 
 Hiçbir adım atlanmaz veya geriye alınmaz. MVP'de iptal/iade, fiyat değiştirme, top-up, withdrawal veya reset contract fonksiyonu yoktur. İş transaction'ı başarısızsa muhasebe/state atomik olarak değişmez.

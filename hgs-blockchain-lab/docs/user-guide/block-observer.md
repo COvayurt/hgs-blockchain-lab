@@ -1,12 +1,12 @@
 # Block Observer kullanımı
 
-Sayfa: **http://127.0.0.1:8080/explorer**. Üst menüdeki **Block Observer** bağlantısıyla da açılır. Salt okunurdur; transaction göndermez, blok oluşturmaz ve demo bakiyesini değiştirmez.
+Sayfa: **http://127.0.0.1:8080/explorer**. Üst menüdeki **Zincir Gözlemcisi** bağlantısıyla da açılır. Salt okunurdur; transaction göndermez, blok oluşturmaz ve demo bakiyesini değiştirmez.
 
 1. Arama alanına ondalık blok numarası veya `0x` ile başlayan 64 hexadecimal karakterlik tam blok hash'i girin; **Bloğu bul** düğmesine basın. Kısaltılmış hash aranmaz. Numara ve hash aynı gerçek bloğu açar.
-2. Hash, parent hash, zaman, gas tüketimi/limiti, base fee, boyut ve root alanlarını inceleyin. Parent hash bağlantısı veya önceki/sonraki düğmeleriyle gezinilebilir. Genesis'te önceki, güncel tip'te sonraki düğmesi devre dışıdır.
-3. **Transactions root**, **State root**, **Receipts root** değerleri gerçek Besu header verisidir. Root'ları göstermek inclusion proof doğrulaması anlamına gelmez.
-4. Bloktaki işlem satırına tıklayın. Gerçek sender/hedef, receipt, gas, event ve bilinen aktif HGS sözleşmesinde çağrılan fonksiyon/parametreler gösterilir. **İşlem girdisi ve temel veriler** altında ham calldata, native tutar ve nonce görülebilir. Bilinmeyen ABI için fonksiyon adı uydurulmaz.
-5. **Blok verilerini JSON olarak görüntüle** bölümünde API'nin sunduğu blok alanlarını açın. Bu seçilmiş public alanların JSON'udur; genel amaçlı RPC konsolu değildir.
+2. **Özet** sekmesinde hash, parent hash, zaman, gas tüketimi/limiti, base fee ve boyutu inceleyin. Parent hash bağlantısı veya önceki/sonraki düğmeleriyle gezinilebilir. Genesis'te önceki, güncel tip'te sonraki düğmesi devre dışıdır.
+3. **Teknik** sekmesindeki **Transactions root**, **State root**, **Receipts root** değerleri gerçek Besu header verisidir. Root'ları göstermek inclusion proof doğrulaması anlamına gelmez.
+4. **İşlemler** sekmesinde işlem satırına tıklayın. Gerçek sender/hedef, receipt, gas, event ve bilinen aktif HGS sözleşmesinde çağrılan fonksiyon/parametreler gösterilir. **İşlem girdisi ve temel veriler** altında ham calldata, native tutar ve nonce görülebilir. Bilinmeyen ABI için fonksiyon adı uydurulmaz.
+5. **Teknik** sekmesinde **Blok verilerini JSON olarak görüntüle** bölümünde API'nin sunduğu blok alanlarını açın. Bu seçilmiş public alanların JSON'udur; genel amaçlı RPC konsolu değildir.
 
 URL örnekleri:
 
@@ -32,3 +32,7 @@ Geçersiz giriş, bulunamayan blok ve RPC bağlantı hatası ayrı mesajlarla g�
 **Yerel build doğrulandı** etiketi; aynı kaynakların aynı compiler input'uyla build sırasında derlenmesi, gerçek deploy transaction'ındaki creation bytecode ve constructor immutable değerleri uygulanmış tam runtime'ın ağ koduyla eşleşmesi anlamına gelir. Bu harici Blockscout/Sourcify doğrulaması veya güvenlik denetimi değildir. Eşleşmeyen ya da yerel deploy kaydı bulunmayan adrese verified kaynak gösterilmez; gerçek bytecode incelenebilir.
 
 Kaynaklar public build paketinden gelir; kaynak dosyası her blokta tekrar tutulmaz. Runtime kodu panelde yazan güncel gözlem bloğundan okunur; seçilmiş eski bloğun historical state'i olduğu iddia edilmez. `contract` query parametresi seçimi URL'de korur; doğrudan açılışta block/tx ilişkisi de kontrol edilir. UI rol seçimi, finansal hareketler ve imzalama simülasyon sayfasında kalır.
+
+## Sekmeli inceleme ve mobil görünüm
+
+Blok/işlem/sözleşme ayrıntıları aynı sağ panelde birbirinin yerine açılır; sayfanın altına yığılmaz. Breadcrumb seçili blok ve işleme dönmenizi sağlar. `tab=technical` veya `tab=transactions` URL'de saklanabilir; doğrudan transaction URL'si İşlemler'i seçer. Root verileri Teknik'tedir. Mobilde soldaki liste yerine Blok seç menüsü kullanılır; önceki sayfa kontrolüyle daha eski bloklara ulaşılır. Kod panelinin Kaynak/ABI/Bytecode/Derleme sekmeleri ve kaynak dosyası seçimi korunur. Ok tuşları ve Home/End sekme odağını/aktif paneli değiştirir.

@@ -1,5 +1,7 @@
 # Demo kılavuzu
 
+**Güncel kullanım ADR-0015:** Dashboard Geçiş/Geçmiş/Mutabakat sekmeleri; iş sırası kayıt → tahsilat → dağıtım ve tamamlanmadır. Ayrı alındı-onayı düğmesi yoktur. Bu dosyanın önceki teslimlere ait dört adım açıklamaları tarihsel bağlamdır; en alttaki güncel sekmeli kullanım esas alınır.
+
 ## Block Observer gösterimi — 2026-11-28
 
 Üst menüden **Block Observer** veya http://127.0.0.1:8080/explorer açılır. Gerçek bir işlem bloğunun numarası ve ardından hash'i aranır; aynı block hash/root/işlem içeriğine ulaşıldığı gösterilir. Parent bağlantısı, işlem receipt'i ve HGS fonksiyon/input/event çözümlemesi incelenir. Üç root bütünlük taahhüdüdür; bu ekran inclusion proof doğrulaması yapmaz. JSON görünümü açılabilir; browser geri/ileri ve doğrudan URL desteklenir. Ayrıntı [rehberde](user-guide/block-observer.md).
@@ -47,3 +49,11 @@ Yeterli bakiyede araç yaklaşır, plaka okunur, zincir dışı talep oluşur. O
 Geçiş defterinden kayıt seçilebilir. Geçiş kanıtlarını indir, gerçek zincirden işlem/receipt özetlerini ve muhasebe gözlemini JSON olarak alır; yeni işlem göndermez. Plaka tarayıcıdaki yerel etikettir ve bağımsız zincir kanıtı değildir; eski veya başka tarayıcı kayıtlarında plaka kaydı yok yazılır. Dışa aktarma replay veya geri yükleme değildir.
 
 Normal runtime yalnız kullanıcı HGS adımlarını gönderir. Ekran yenileme, plaka animasyonu, explorer ve sağlık kontrolleri blok üretmek için transaction göndermez. İlk deploy ve elle başlatılan test transaction'ları teknik istisnalardır. Boş blok beklemesi 24 saattir; tamamen kapalı değildir.
+
+## Güncel sekmeli kullanım (ADR-0015)
+
+Dashboard Geçiş sekmesinde araç/hesap solda, aktif aşama ve tek ana eylem sağdadır. Geçmiş sekmesinde arama/sayfalama, seçili geçişin gerçek transaction bağlantıları ve JSON kanıt indirme bulunur. Mutabakat sekmesi operatör/HGS gelirleri ile validator özetini gösterir. Sekmeler taslağı veya bekleyen isteği silmez, otomatik işlem başlatmaz. İş aşamaları sekme değildir: kayıt → tahsilat → dağıtım; üçüncü transaction'dan sonra mutabakat tamamdır. Ayrı Alacağı Onayla düğmesi veya confirm HTTP yazısı yoktur.
+
+Mevcut sözleşme korunur: ham DISTRIBUTED=3 uygulamada terminaldir; eski SETTLED=4 ve ReceiptConfirmed geçmişi salt okunur kalır. Yeni sözleşme, reset veya geçmiş silme yapılmaz. Kaynak panelinde eski confirmReceipt fonksiyonunun bulunması normal uygulamanın onu çağırdığı anlamına gelmez.
+
+Zincir kanıtı bağlantısı gözlemciyi ilgili blok/işlem seçili açar. Özet blok bilgilerini, İşlemler liste/seçili transaction'ı, Teknik root/JSON verisini gösterir. Sözleşme kodu aynı alanda açılır; breadcrumb veya Kod görünümünü kapat önceki işleme döndürür. Mobilde blok listesi Blok seç kontrolündedir. Sekmeler sol/sağ ok, Home/End ve Tab ile gezilebilir. Erişilebilirlik iyileştirmeleri tam WCAG uygunluk sertifikasyonu değildir.

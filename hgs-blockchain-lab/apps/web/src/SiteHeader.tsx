@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export function SiteHeader({
   current,
@@ -7,8 +7,27 @@ export function SiteHeader({
   current: "simulation" | "observer";
   children?: ReactNode;
 }) {
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const measure = () =>
+      document.documentElement.style.setProperty(
+        "--site-header-height",
+        `${header.current?.getBoundingClientRect().height || 80}px`,
+      );
+    measure();
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(measure);
+    if (header.current) observer?.observe(header.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
   return (
-    <header className="site-header">
+    <header ref={header} className="site-header">
       <div className="brand">
         <div className="brand-mark" aria-hidden="true">
           H<span>▰</span>
@@ -25,13 +44,13 @@ export function SiteHeader({
           href="/"
           aria-current={current === "simulation" ? "page" : undefined}
         >
-          Simülasyon
+          Dashboard
         </a>
         <a
           href="/explorer"
           aria-current={current === "observer" ? "page" : undefined}
         >
-          Block Observer
+          Zincir Gözlemcisi
         </a>
       </nav>
       <div className="header-controls">{children}</div>

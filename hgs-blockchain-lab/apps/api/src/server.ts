@@ -177,23 +177,6 @@ export function createApp(
           .send(result);
       },
     );
-  app.post<{ Params: { operator: string; id: string } }>(
-    "/api/operators/:operator/passages/:id/confirm",
-    {
-      schema: {
-        params: params({ operator: operators, id: hash }),
-        body: params({}),
-      },
-    },
-    async (request, reply) => {
-      const result = await gateway.action(
-        "confirm",
-        institution(request.headers, request.params.operator),
-        request.params.id,
-      );
-      return reply.code(result.status === "CONFIRMED" ? 200 : 202).send(result);
-    },
-  );
   app.addHook("onClose", async () => gateway.close());
   return app;
 }

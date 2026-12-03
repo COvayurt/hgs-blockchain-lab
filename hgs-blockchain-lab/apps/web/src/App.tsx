@@ -2,18 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   Action,
   ActionResult,
-  BlockDTO,
   ConfigDTO,
   InstitutionKey,
   NetworkDTO,
-  PassageDTO,
   SnapshotDTO,
   TransactionDTO,
 } from "../../api/src/types";
-import { api, eventLabels, money, shortHash, stages } from "./api";
+import { api, eventLabels, money, shortHash } from "./api";
 import { ActionControls } from "./ActionControls";
 import { RoadScene } from "./RoadScene";
-import { Explorer } from "./Explorer";
+import { Tabs, TabPanel } from "./Tabs";
 import { HashValue } from "./TransactionDetails";
 import { SiteHeader } from "./SiteHeader";
 import { VehicleSelector, normalizePlate } from "./VehicleSelector";
@@ -44,11 +42,32 @@ function newId() {
   return `0x${Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
 
+const dashboardTabs = [
+  { value: "live", label: "Geçiş" },
+  { value: "history", label: "Geçmiş" },
+  { value: "settlement", label: "Mutabakat" },
+] as const;
+type DashboardTab = (typeof dashboardTabs)[number]["value"];
+const tabFromURL = (): DashboardTab => {
+  const value = new URLSearchParams(location.search).get("tab");
+  return value === "history" || value === "settlement" ? value : "live";
+};
 export function App() {
+  const [tab, setTab] = useState<DashboardTab>(tabFromURL);
+  const resumeId = useRef("");
+  useEffect(() => {
+    const onPop = () => {
+      const next = tabFromURL();
+      setTab(next);
+      if (next === "live" && resumeId.current)
+        setSelectedPassage(resumeId.current);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const [config, setConfig] = useState<ConfigDTO | null>(null);
   const configRef = useRef<ConfigDTO | null>(null);
   const [snapshot, setSnapshot] = useState<SnapshotDTO | null>(null);
-  const [blocks, setBlocks] = useState<BlockDTO[]>([]);
   const [network, setNetwork] = useState<NetworkDTO | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -81,15 +100,12 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<ActionResult | null>(null);
   const [transaction, setTransaction] = useState<TransactionDTO | null>(null);
-  const [transactionLoading, setTransactionLoading] = useState(false);
   const [history, setHistory] = useState<TransactionDTO[]>([]);
-  const [highlight, setHighlight] = useState<number | null>(null);
   const [motions, setMotions] = useState(true);
   const refresh = useCallback(async () => {
     try {
-      const [state, recent, status, currentConfig] = await Promise.all([
+      const [state, status, currentConfig] = await Promise.all([
         api<SnapshotDTO>("/snapshot"),
-        api<BlockDTO[]>("/blocks"),
         api<NetworkDTO>("/chain/status"),
         configRef.current ?? api<ConfigDTO>("/config"),
       ]);
@@ -103,7 +119,6 @@ export function App() {
         );
       }
       setSnapshot(state);
-      setBlocks(recent);
       setNetwork(status);
       setError("");
       setUpdatedAt(new Date().toLocaleTimeString("tr-TR"));
@@ -187,7 +202,6 @@ export function App() {
             : null,
         );
         setTransaction(tx);
-        setHighlight(tx.blockNumber);
         setMessage(
           tx.status === "CONFIRMED"
             ? "İşlem gerçek bir blokta onaylandı."
@@ -200,19 +214,6 @@ export function App() {
       alive = false;
     };
   }, [pending, snapshot?.blockNumber, refresh]);
-  async function openTransaction(hash: string) {
-    setTransactionLoading(true);
-    setTransaction(null);
-    try {
-      const tx = await api<TransactionDTO>(`/transactions/${hash}`);
-      setTransaction(tx);
-      setHighlight(tx.blockNumber);
-    } catch (e) {
-      setMessage((e as Error).message);
-    } finally {
-      setTransactionLoading(false);
-    }
-  }
   async function createDraft() {
     if (!config || !snapshot || !selectedRoute || scan === "scanning") return;
     setLocalError("");
@@ -277,6 +278,19 @@ export function App() {
       }
       return next;
     });
+  }
+  function changeTab(value: DashboardTab) {
+    if (tab === "live") resumeId.current = activeId;
+    if (value === "live" && tab !== "live")
+      setSelectedPassage(
+        resumeId.current || draft?.id || snapshot?.passages.at(-1)?.id || "new",
+      );
+    const query = new URLSearchParams(window.location.search);
+    query.set("tab", value);
+    window.history.pushState(null, "", `${window.location.pathname}?${query}`);
+    setTab(value);
+    if (!busy && !pending) setOperation(null);
+    if (scan !== "scanning") setScan("idle");
   }
   function selectPassage(value: string) {
     if (busy || pending) return;
@@ -344,9 +358,7 @@ export function App() {
     const path =
       action === "register"
         ? `/operators/${operator.key}/passages`
-        : action === "confirm"
-          ? `/operators/${operator.key}/passages/${activeId}/confirm`
-          : `/ptt/passages/${activeId}/${action}`;
+        : `/ptt/passages/${activeId}/${action}`;
     try {
       const result = await api<ActionResult>(path, {
         method: "POST",
@@ -371,7 +383,6 @@ export function App() {
       if (result.status === "CONFIRMED" && result.transaction) {
         setOperation((o) => (o ? { ...o, status: "confirmed" } : null));
         setTransaction(result.transaction);
-        setHighlight(result.transaction.blockNumber);
         setPending(null);
         setMessage(
           `${eventLabels[result.transaction.events[0]?.name] ?? "İşlem"} blokzincirde onaylandı.`,
@@ -408,18 +419,21 @@ export function App() {
     );
     if (unused) setRouteId(unused.id);
   }
+  const completed = stage >= 3;
   const active = Boolean(activeDraft || passage);
+  const lastProof = transaction ?? history.at(-1);
+  const proofURL = (tx: TransactionDTO) =>
+    `/explorer?block=${tx.blockNumber ?? ""}&tx=${tx.hash}&tab=transactions`;
   return (
-    <div className={`app ${motions ? "" : "motion-off"}`}>
+    <div className={`app dashboard-app ${motions ? "" : "motion-off"}`}>
       <SiteHeader current="simulation">
-        <span className="environment-label">Eğitim ortamı</span>
         <span className={`connection ${error ? "disconnected" : ""}`}>
           <i className="dot live" />
           {error
             ? "Bağlantı doğrulanamıyor"
             : busy || pending
-              ? "Ağ sağlıklı · işlem onayı bekleniyor"
-              : "Ağ sağlıklı · yeni işlem bekleniyor"}
+              ? "İşlem onayı bekleniyor"
+              : "Ağ sağlıklı · işlem bekleniyor"}
         </span>
         <label className="motion-toggle">
           <input
@@ -430,20 +444,15 @@ export function App() {
           Animasyon
         </label>
       </SiteHeader>
-      <main>
-        <div className="page-title">
+      <main className="compact-main">
+        <div className="workspace-heading">
           <div>
             <p className="eyebrow">HGS İŞLEM LABORATUVARI</p>
-            <h1>Her geçişin arkasındaki zinciri keşfedin.</h1>
-            <p>
-              Simüle TL hareketlerini yönetin, gerçek blokzincir kayıtlarını yan
-              yana inceleyin.
-            </p>
+            <h1>Dashboard</h1>
           </div>
-          <div className="chain-badge">
-            QBFT <span>4 validator</span>
-            <small>Chain ID · 6642026</small>
-          </div>
+          <span className="workspace-caption">
+            Simüle TL · gerçek Besu · blok #{snapshot?.blockNumber ?? "—"}
+          </span>
         </div>
         {error && (
           <div role="alert" className="error-banner">
@@ -460,425 +469,442 @@ export function App() {
           </section>
         ) : (
           <>
-            <div className="summary-grid">
-              <div className="metric balance-metric">
-                <span>{selectedCustomer?.name ?? "Ayşe"} · HGS bakiyesi</span>
+            <div className="dashboard-summary" aria-label="HGS özeti">
+              <div>
+                <span>{selectedCustomer?.name ?? "HGS"} · bakiye</span>
                 <strong data-testid="customer-balance">
-                  {money(balance ?? "0")}
+                  {balance == null ? "—" : money(balance)}
                 </strong>
-                <small>Blok #{snapshot.blockNumber} ile doğrulandı</small>
               </div>
-              <div className="metric">
-                <span>Dağıtım bekleyen gelir</span>
+              <div>
+                <span>Dağıtım bekleyen</span>
                 <strong data-testid="pending-balance">
                   {money(snapshot.pendingKurus)}
                 </strong>
-                <small>Tahsil edilmiş, henüz dağıtılmamış</small>
               </div>
-              <div className="metric">
+              <div>
                 <span>HGS komisyonu</span>
                 <strong data-testid="ptt-balance">
                   {money(snapshot.pttKurus)}
                 </strong>
-                <small>Eğitim varsayımı · %2</small>
               </div>
-              <div className="metric conservation">
+              <div>
                 <span>Defter toplamı</span>
                 <strong>{money(snapshot.totalKurus)}</strong>
                 <small className={snapshot.conserved ? "green" : "red"}>
                   {snapshot.conserved
-                    ? "✓ Muhasebe eşitliği korunuyor"
+                    ? "✓ Toplam korunuyor"
                     : "Muhasebe tutarsızlığı"}
                 </small>
               </div>
             </div>
-            <div className="workspace">
-              <section className="simulation panel">
-                <div className="panel-heading">
-                  <div>
-                    <span className="eyebrow">ADIM ADIM SENARYO</span>
-                    <h2>HGS simülasyonu</h2>
+            <Tabs
+              id="dashboard"
+              label="Dashboard bölümleri"
+              tabs={dashboardTabs}
+              value={tab}
+              onChange={changeTab}
+            />
+            <TabPanel id="dashboard" value="live" active={tab}>
+              <div className="dashboard-workspace">
+                <section className="panel vehicle-panel">
+                  <div className="panel-heading">
+                    <h2>Araç ve hesap</h2>
+                    <span className="tag">Sentetik demo</span>
                   </div>
-                  <span className="tag">Simüle TL</span>
-                </div>
-                <VehicleSelector
-                  config={config}
-                  snapshot={snapshot}
-                  customerId={selectedCustomer?.id}
-                  plate={
-                    activeDraft?.plate || (passage ? shownPlate || "" : plate)
-                  }
-                  disabled={active || scan === "scanning"}
-                  onChange={changePlate}
-                  experiment={experiment}
-                  onExperiment={(v) => {
-                    setExperiment(v);
-                    setScan("idle");
-                    setLocalError("");
-                  }}
-                />
-                <fieldset
-                  className="route-picker"
-                  disabled={active || scan === "scanning"}
-                >
-                  <legend>Güzergâh</legend>
-                  {config.routes.map((route) => (
-                    <label
-                      className={`route-option ${selectedRoute?.id === route.id ? "selected" : ""}`}
-                      key={route.id}
-                    >
-                      <input
-                        type="radio"
-                        name="route"
-                        aria-label={route.name}
-                        value={route.id}
-                        checked={selectedRoute?.id === route.id}
-                        onChange={() => {
-                          setRouteId(route.id);
-                          setScan("idle");
-                          setLocalError("");
-                        }}
-                      />
-                      <span>
-                        {
-                          config.operators.find(
-                            (o) => o.key === route.operatorKey,
-                          )?.name
-                        }
-                        <small>{route.name}</small>
-                      </span>
-                      <strong>{money(route.amountKurus)}</strong>
-                    </label>
-                  ))}
-                </fieldset>
-                <RoadScene
-                  phase={
-                    passage
-                      ? "passed"
-                      : scan === "rejected"
-                        ? "rejected"
-                        : activeDraft
-                          ? "ready"
-                          : scan === "scanning"
-                            ? "scanning"
-                            : "idle"
-                  }
-                  plate={shownPlate ?? ""}
-                  animate={scan !== "idle" || operation?.action === "register"}
-                  operatorName={operator?.name ?? "KGM"}
-                  color={operator?.color ?? "#2563eb"}
-                />
-                {localError && (
-                  <div className="validation-error" role="alert">
-                    <strong>İşlem durduruldu</strong>
-                    <p>{localError}</p>
-                  </div>
-                )}
-                {!active ? (
-                  <button
-                    className="primary"
-                    disabled={Boolean(error) || busy || scan === "scanning"}
-                    onClick={() => void createDraft()}
+                  <VehicleSelector
+                    config={config}
+                    snapshot={snapshot}
+                    customerId={selectedCustomer?.id}
+                    plate={
+                      activeDraft?.plate || (passage ? shownPlate || "" : plate)
+                    }
+                    disabled={active || scan === "scanning"}
+                    onChange={changePlate}
+                    experiment={experiment}
+                    onExperiment={(v) => {
+                      setExperiment(v);
+                      setScan("idle");
+                      setLocalError("");
+                    }}
+                  />
+                  <fieldset
+                    className="route-picker"
+                    disabled={active || scan === "scanning"}
                   >
-                    {scan === "scanning" ? "Plaka okunuyor…" : "Geçiş Yap"}{" "}
-                    <span aria-hidden="true">→</span>
-                  </button>
-                ) : (
-                  <>
-                    <div className="passage-ident">
-                      <span>Geçiş kimliği</span>
-                      <code title={activeId}>{shortHash(activeId, 10)}</code>
-                      <span className={`tag ${stage === 4 ? "success" : ""}`}>
-                        {stage === 0
-                          ? "Zincir dışı talep"
-                          : [
-                              "",
-                              "REGISTERED",
-                              "COLLECTED",
-                              "DISTRIBUTED",
-                              "SETTLED",
-                            ][stage]}
-                      </span>
-                    </div>
-                    <ol className="timeline" aria-label="Geçiş aşamaları">
-                      {stages.map((label, i) => (
-                        <li
-                          className={i <= stage ? "complete" : ""}
-                          key={label}
-                        >
-                          <span>{i < stage || stage === 4 ? "✓" : i + 1}</span>
-                          <small>{label}</small>
-                        </li>
-                      ))}
-                    </ol>
-                    <p className="step-explanation">
-                      {
-                        [
-                          "Geçiş isteği hazır. Henüz transaction veya zincir kaydı yok.",
-                          "Operatör geçişi zincire kaydetti. Müşteri bakiyesi henüz değişmedi.",
-                          "HGS tahsilatı tamamladı. Tutar dağıtım bekleyen gelir hesabında.",
-                          "Net gelir ve HGS komisyonu ayrıldı. Operatörün alındı onayı bekleniyor.",
-                          "Operatör alacağını onayladı. Bu onay yeni bir finansal hareket yaratmaz.",
-                        ][stage]
-                      }
-                    </p>
-                    <div className="institution-picker">
-                      <span className="field-label">
-                        Aktif kurum ·{" "}
-                        {institution === "driver"
-                          ? "Sürücü"
-                          : institution === "ptt"
-                            ? "PTT / HGS"
-                            : config.operators.find(
-                                (o) => o.key === institution,
-                              )?.name}
-                      </span>
-                      <div className="institution-buttons">
-                        <button
-                          aria-pressed={institution === "driver"}
-                          onClick={() => setInstitution("driver")}
-                        >
-                          Sürücü
-                        </button>
-                        {config.operators.map((o) => (
-                          <button
-                            key={o.key}
-                            aria-pressed={institution === o.key}
-                            style={
-                              {
-                                "--institution-color": o.color,
-                              } as React.CSSProperties
-                            }
-                            onClick={() => setInstitution(o.key)}
-                          >
-                            {o.name}
-                          </button>
-                        ))}
-                        <button
-                          aria-pressed={institution === "ptt"}
-                          className="ptt"
-                          onClick={() => setInstitution("ptt")}
-                        >
-                          PTT / HGS
-                        </button>
-                      </div>
-                      <small>Rol seçimi yerel eğitim kontrolüdür.</small>
-                    </div>
-                    <div className="next-step-note">
-                      <span>Sıradaki görev</span>
-                      <strong>
-                        {stage === 0
-                          ? `${operator?.name} · geçişi kaydet`
-                          : stage === 1
-                            ? "HGS · tahsilat yap"
-                            : stage === 2
-                              ? "HGS · geliri dağıt"
-                              : stage === 3
-                                ? `${operator?.name} · alındıyı onayla`
-                                : "Mutabakat tamamlandı"}
-                      </strong>
-                    </div>
-                    <ActionControls
-                      status={stage}
-                      institution={institution}
-                      operator={operator?.key ?? "kgm"}
-                      operatorName={operator?.name ?? "KGM"}
-                      busy={busy || Boolean(pending)}
-                      disabled={Boolean(error)}
-                      onAction={act}
-                    />
-                    {stage === 0 && !pending && (
-                      <button
-                        className="secondary cancel-draft"
-                        disabled={busy}
-                        onClick={nextPassage}
+                    <legend>Güzergâh</legend>
+                    {config.routes.map((route) => (
+                      <label
+                        className={`route-option ${selectedRoute?.id === route.id ? "selected" : ""}`}
+                        key={route.id}
                       >
-                        Talebi iptal et
-                      </button>
-                    )}
-                    {stage === 4 && (
-                      <button
-                        className="secondary new-passage"
-                        disabled={busy || Boolean(pending)}
-                        onClick={nextPassage}
-                      >
-                        Yeni geçişe hazırlan →
-                      </button>
-                    )}
-                  </>
-                )}
-                <div className="live-message" aria-live="polite">
-                  {message ||
-                    "İlk adımda yalnızca bir geçiş talebi oluşturulur."}
-                  {pending?.submitted && (
-                    <button
-                      className="text-button"
-                      onClick={() =>
-                        void openTransaction(pending.transactionHash)
-                      }
-                    >
-                      Bekleyen işlemi incele ↗
-                    </button>
-                  )}
-                </div>
-                <OperationScene
-                  operation={operation}
-                  amount={selectedRoute?.amountKurus ?? "0"}
-                  operatorName={operator?.name ?? "Operatör"}
-                  commission={String(
-                    (BigInt(selectedRoute?.amountKurus ?? "0") * 200n) / 10000n,
-                  )}
-                />
-                {selectedRoute && (
-                  <div className={`money-flow phase-${stage}`}>
-                    <div>
-                      <span>Tahsilat</span>
-                      <strong>
-                        {money(stage >= 2 ? selectedRoute.amountKurus : "0")}
-                      </strong>
-                    </div>
-                    <span className="flow-arrow">→</span>
-                    <div>
-                      <span>{operator?.name} net gelir</span>
-                      <strong>
-                        {money(
-                          stage >= 3
-                            ? BigInt(selectedRoute.amountKurus) -
-                                (BigInt(selectedRoute.amountKurus) * 200n) /
-                                  10000n
-                            : "0",
-                        )}
-                      </strong>
-                    </div>
-                    <span className="flow-plus">+</span>
-                    <div>
-                      <span>HGS payı</span>
-                      <strong>
-                        {money(
-                          stage >= 3
-                            ? (BigInt(selectedRoute.amountKurus) * 200n) /
-                                10000n
-                            : "0",
-                        )}
-                      </strong>
-                    </div>
+                        <input
+                          type="radio"
+                          name="route"
+                          aria-label={route.name}
+                          checked={selectedRoute?.id === route.id}
+                          onChange={() => {
+                            setRouteId(route.id);
+                            setScan("idle");
+                            setLocalError("");
+                          }}
+                        />
+                        <span>
+                          {
+                            config.operators.find(
+                              (o) => o.key === route.operatorKey,
+                            )?.name
+                          }
+                          <small>{route.name}</small>
+                        </span>
+                        <strong>{money(route.amountKurus)}</strong>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <p className="panel-footnote">
+                    Plaka uygulamada eşleştirilir; zincirde sentetik müşteri
+                    kimliği bulunur.
+                  </p>
+                </section>
+                <section
+                  className="panel passage-workspace"
+                  aria-labelledby="passage-heading"
+                >
+                  <div className="panel-heading">
+                    <h2 id="passage-heading">HGS simülasyonu</h2>
+                    <span className={`tag ${completed ? "success" : ""}`}>
+                      {completed
+                        ? "Tamamlandı"
+                        : active
+                          ? "Manuel akış"
+                          : "Araç hazır"}
+                    </span>
                   </div>
+                  {active && (
+                    <div className="passage-ident">
+                      <span>Geçiş</span>
+                      <code title={activeId}>{shortHash(activeId, 8)}</code>
+                      <span className={`tag ${completed ? "success" : ""}`}>
+                        {passage
+                          ? completed
+                            ? "Tamamlandı"
+                            : stage === 1
+                              ? "Kayıtlı"
+                              : "Tahsil edildi"
+                          : "Zincir dışı talep"}
+                      </span>
+                    </div>
+                  )}
+                  <ol
+                    className="business-steps"
+                    aria-label="Üç işlemli geçiş aşamaları"
+                  >
+                    {["Kayıt", "Tahsilat", "Dağıtım"].map((label, i) => (
+                      <li
+                        key={label}
+                        className={
+                          stage > i
+                            ? "done"
+                            : stage === i && active
+                              ? "current"
+                              : ""
+                        }
+                      >
+                        <span>{stage > i ? "✓" : i + 1}</span>
+                        {label}
+                      </li>
+                    ))}
+                  </ol>
+                  {localError && (
+                    <div className="validation-error" role="alert">
+                      <strong>İşlem durduruldu</strong>
+                      <p>{localError}</p>
+                    </div>
+                  )}
+                  <div className="primary-task">
+                    {!active ? (
+                      <>
+                        <p>
+                          Plakayı okuyup kişi, güzergâh ve kullanılabilir
+                          bakiyeyi kontrol edin.
+                        </p>
+                        <button
+                          className="primary"
+                          disabled={
+                            Boolean(error) || busy || scan === "scanning"
+                          }
+                          onClick={() => void createDraft()}
+                        >
+                          {scan === "scanning"
+                            ? "Plaka okunuyor…"
+                            : "Geçiş Yap"}{" "}
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {!completed && (
+                          <>
+                            <div className="task-heading">
+                              <span>Sıradaki görev</span>
+                              <strong>
+                                {stage === 0
+                                  ? `${operator?.name} · geçişi kaydet`
+                                  : stage === 1
+                                    ? "HGS · tahsilat yap"
+                                    : "HGS · geliri dağıt ve tamamla"}
+                              </strong>
+                            </div>
+                            <div
+                              className="institution-buttons"
+                              aria-label="Aktif kurum"
+                            >
+                              <button
+                                aria-pressed={institution === "driver"}
+                                onClick={() => setInstitution("driver")}
+                              >
+                                Sürücü
+                              </button>
+                              {config.operators.map((o) => (
+                                <button
+                                  key={o.key}
+                                  aria-pressed={institution === o.key}
+                                  onClick={() => setInstitution(o.key)}
+                                >
+                                  {o.name}
+                                </button>
+                              ))}
+                              <button
+                                aria-pressed={institution === "ptt"}
+                                className="ptt"
+                                onClick={() => setInstitution("ptt")}
+                              >
+                                PTT / HGS
+                              </button>
+                            </div>
+                          </>
+                        )}
+                        <ActionControls
+                          status={stage}
+                          institution={institution}
+                          operator={operator?.key ?? "kgm"}
+                          operatorName={operator?.name ?? "KGM"}
+                          busy={busy || Boolean(pending)}
+                          disabled={Boolean(error)}
+                          onAction={act}
+                        />
+                        {stage === 0 && !pending && (
+                          <button
+                            className="secondary cancel-draft"
+                            disabled={busy}
+                            onClick={nextPassage}
+                          >
+                            Talebi iptal et
+                          </button>
+                        )}
+                        {completed && (
+                          <button
+                            className="primary new-passage"
+                            disabled={busy || Boolean(pending)}
+                            onClick={nextPassage}
+                          >
+                            Yeni geçişe hazırlan →
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <div className="live-message" aria-live="polite">
+                    {message ||
+                      "Her kurum adımı kullanıcı tarafından başlatılır."}
+                    {pending && (
+                      <span>
+                        Bekleyen işlem: {shortHash(pending.transactionHash)}
+                      </span>
+                    )}
+                  </div>
+                  {!passage || operation?.action === "register" ? (
+                    <RoadScene
+                      phase={
+                        passage
+                          ? "passed"
+                          : scan === "rejected"
+                            ? "rejected"
+                            : activeDraft
+                              ? "ready"
+                              : scan === "scanning"
+                                ? "scanning"
+                                : "idle"
+                      }
+                      plate={shownPlate ?? ""}
+                      animate={tab === "live" && scan !== "idle"}
+                      operatorName={operator?.name ?? "KGM"}
+                      color={operator?.color ?? "#2563eb"}
+                    />
+                  ) : (
+                    <OperationScene
+                      completed={completed}
+                      operation={operation}
+                      amount={selectedRoute?.amountKurus ?? "0"}
+                      operatorName={operator?.name ?? "Operatör"}
+                      commission={String(
+                        (BigInt(selectedRoute?.amountKurus ?? "0") * 200n) /
+                          10000n,
+                      )}
+                    />
+                  )}
+                  <div
+                    className="proof-summary"
+                    aria-label="Seçili geçişin zincir kanıtı"
+                  >
+                    <div>
+                      <strong>Zincir kanıtı</strong>
+                      <span>
+                        {lastProof
+                          ? `${lastProof.status === "CONFIRMED" ? "Onaylandı" : "Bekleniyor"} · blok #${lastProof.blockNumber ?? "—"}`
+                          : "Henüz zincir işlemi yok"}
+                      </span>
+                    </div>
+                    {lastProof && (
+                      <a href={proofURL(lastProof)}>
+                        {shortHash(lastProof.hash)} · Gözlemcide aç ↗
+                      </a>
+                    )}
+                  </div>
+                </section>
+              </div>
+            </TabPanel>
+            <TabPanel id="dashboard" value="history" active={tab}>
+              <PassageTable
+                passages={snapshot.passages}
+                config={config}
+                selected={activeId}
+                plateFor={(pid) => vehicleRecords[`${config.instance}:${pid}`]}
+                onSelect={selectPassage}
+              />
+              <section className="panel history">
+                <div className="panel-heading">
+                  <h2>Geçişin işlem geçmişi</h2>
+                  <select
+                    aria-label="Kayıtlı geçiş"
+                    disabled={busy || Boolean(pending)}
+                    value={passage?.id ?? ""}
+                    onChange={(e) => selectPassage(e.target.value)}
+                  >
+                    <option value="">Geçiş seçin</option>
+                    {snapshot.passages.map((p, i) => (
+                      <option key={p.id} value={p.id}>
+                        {i + 1}. geçiş ·{" "}
+                        {
+                          config.customers.find((c) => c.id === p.customerId)
+                            ?.name
+                        }{" "}
+                        · {money(p.amountKurus)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {passage && (
+                  <button
+                    className="secondary evidence-download"
+                    onClick={() => void exportEvidence()}
+                  >
+                    Geçiş kanıtlarını indir ↗
+                  </button>
                 )}
-                <p className="simulation-disclaimer">
-                  TL tutarları sözleşmenin iç muhasebesidir. Gerçek para
-                  transferi yapılmaz.
+                {history.length ? (
+                  <div className="history-list">
+                    {history.map((tx, i) => (
+                      <a
+                        key={tx.hash}
+                        className="history-row"
+                        href={proofURL(tx)}
+                      >
+                        <span className="history-number">{i + 1}</span>
+                        <span>
+                          <strong>
+                            {eventLabels[tx.events[0]?.name] ?? "İşlem"}
+                          </strong>
+                          <small>{tx.institution}</small>
+                        </span>
+                        <code>{shortHash(tx.hash)}</code>
+                        <span>Blok #{tx.blockNumber} ↗</span>
+                        <span className="tag success">Onaylandı</span>
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="empty-state">
+                    İşlem geçmişi için bir geçiş seçin.
+                  </p>
+                )}
+              </section>
+            </TabPanel>
+            <TabPanel id="dashboard" value="settlement" active={tab}>
+              <section className="panel settlement-panel">
+                <div className="panel-heading">
+                  <h2>Mutabakat ve kurum gelirleri</h2>
+                  <span className="tag success">
+                    {snapshot.conserved
+                      ? "Muhasebe eşitliği korunuyor"
+                      : "Muhasebeyi kontrol edin"}
+                  </span>
+                </div>
+                <div className="settlement-grid">
+                  {config.operators.map((op) => (
+                    <div className="settlement-card" key={op.id}>
+                      <span>{op.name}</span>
+                      <strong data-testid={`operator-${op.key}`}>
+                        {money(
+                          snapshot.operators.find((o) => o.id === op.id)
+                            ?.balanceKurus ?? "0",
+                        )}
+                      </strong>
+                    </div>
+                  ))}
+                  <div className="settlement-card">
+                    <span>HGS komisyonu · %2</span>
+                    <strong>{money(snapshot.pttKurus)}</strong>
+                  </div>
+                </div>
+                <p>
+                  HGS dağıtımı operatör gelirini ve komisyonu kesinleştirir.
+                  Operatör için ayrıca onay transaction'ı gönderilmez.
+                </p>
+                <details>
+                  <summary>Zincir durumu ve eski kayıtlar</summary>
+                  <p>
+                    Korunan sözleşmede DISTRIBUTED (3) uygulamanın tamamlanmış
+                    durumudur. SETTLED (4) ve eski alındı-onayı işlemleri geçmiş
+                    kayıtlarda bulunabilir; ham zincir verileri değiştirilmez.
+                  </p>
+                  <HashValue value={config.contractAddress} />
+                </details>
+              </section>
+              <section className="panel network-overview">
+                <h2>Validator ağı</h2>
+                <div className="network-grid">
+                  {network?.nodes.map((n) => (
+                    <div key={n.name}>
+                      <strong>{n.name}</strong>
+                      <span>
+                        {n.reachable
+                          ? `Erişilebilir · blok #${n.height}`
+                          : "Erişilemiyor"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p>
+                  QBFT · {network?.validators.length ?? 0} validator. Ağ durumu
+                  okumadır; yeni transaction oluşturmaz.
                 </p>
               </section>
-              <Explorer
-                blocks={blocks}
-                network={network}
-                transaction={transaction}
-                transactionLoading={transactionLoading}
-                highlight={highlight}
-                onTransaction={(hash) => void openTransaction(hash)}
-              />
-            </div>
-            <section className="operator-balances panel">
-              <div>
-                <span className="eyebrow">KURUMLARIN İÇ DEFTER GELİRLERİ</span>
-                <h2>Operatör gelirleri</h2>
-              </div>
-              {config.operators.map((op) => (
-                <div className="operator-total" key={op.id}>
-                  <span
-                    className="operator-icon"
-                    style={{ background: op.color }}
-                  >
-                    {op.name.charAt(0)}
-                  </span>
-                  <div>
-                    <span>{op.name}</span>
-                    <strong data-testid={`operator-${op.key}`}>
-                      {money(
-                        snapshot.operators.find((o) => o.id === op.id)
-                          ?.balanceKurus ?? "0",
-                      )}
-                    </strong>
-                  </div>
-                </div>
-              ))}
-            </section>
-            <PassageTable
-              passages={snapshot.passages}
-              config={config}
-              selected={activeId}
-              plateFor={(pid) => vehicleRecords[`${config.instance}:${pid}`]}
-              onSelect={selectPassage}
-            />
-            <section className="history panel">
-              <div className="panel-heading">
-                <div>
-                  <span className="eyebrow">GEÇİŞTEN GERÇEK RECEIPT’E</span>
-                  <h2>Geçişin işlem geçmişi</h2>
-                </div>
-                <select
-                  aria-label="Kayıtlı geçiş"
-                  disabled={busy || Boolean(pending)}
-                  value={passage?.id ?? ""}
-                  onChange={(e) => selectPassage(e.target.value)}
-                >
-                  <option value="">Geçiş seçin</option>
-                  {snapshot.passages.map((p, i) => (
-                    <option key={p.id} value={p.id}>
-                      {i + 1}. geçiş ·{" "}
-                      {
-                        config.operators.find((o) => o.id === p.operatorId)
-                          ?.name
-                      }{" "}
-                      · {money(p.amountKurus)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {passage && (
-                <button
-                  className="secondary evidence-download"
-                  onClick={() => void exportEvidence()}
-                >
-                  Geçiş kanıtlarını indir ↗
-                </button>
-              )}
-              {history.length ? (
-                <div className="history-list">
-                  {history.map((tx, i) => (
-                    <button
-                      key={tx.hash}
-                      className="history-row"
-                      onClick={() => void openTransaction(tx.hash)}
-                    >
-                      <span className="history-number">{i + 1}</span>
-                      <span>
-                        <strong>
-                          {eventLabels[tx.events[0]?.name] ?? "İşlem"}
-                        </strong>
-                        <small>{tx.institution}</small>
-                      </span>
-                      <code>{shortHash(tx.hash, 10)}</code>
-                      <span>Blok #{tx.blockNumber} ↗</span>
-                      <span className="tag success">Onaylandı</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="empty-state">
-                  Bu talep için henüz blokzincir işlemi yok. Operatör kaydıyla
-                  başlayın.
-                </p>
-              )}
-              <div className="contract-footer">
-                <span>Sözleşme</span>
-                <HashValue value={config.contractAddress} />
-              </div>
-            </section>
+            </TabPanel>
             <footer className="site-footer">
-              <span>HGS Blockchain Lab · Üniversite eğitim MVP’si</span>
+              <span>Simüle TL · gerçek para transferi yapılmaz</span>
               <span>
-                Son doğrulama {updatedAt} · Blok #{snapshot.blockNumber}
+                Son doğrulama {updatedAt} · blok #{snapshot.blockNumber}
               </span>
             </footer>
           </>

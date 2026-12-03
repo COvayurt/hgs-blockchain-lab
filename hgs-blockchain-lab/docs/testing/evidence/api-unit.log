@@ -14,37 +14,39 @@ $ npm run test:api
 > @hgs/api@0.1.0 test
 > node --import tsx --test test/*.test.ts
 
-✔ recompiled sources match real creation and full runtime including constructor immutables (6.496ms)
-✔ source text mutation cannot receive a verified badge (1.298833ms)
-✔ creation receipt/address mismatch cannot expose verified sources (1.238ms)
-✔ changing immutable bytes is rejected even if manifest code hash is changed to agree (2.530583ms)
-✔ unknown contracts show only real bytecode, and normal accounts have no contract result (0.31875ms)
-✔ block observer preserves real header fields and uses number/hash RPC lookups (45.135458ms)
-✔ decodes calldata only for the bound HGS contract and keeps unknown input raw (46.719584ms)
-✔ checks actual chain ID before allowing contract interaction (10.828209ms)
-✔ checks pinned genesis/code and refuses another deployment (10.620125ms)
-✔ deduplicates simultaneous same-payload requests; conflicts cannot enter submit (27.107166ms)
-✔ serializes different actions using the same institutional signer (32.78675ms)
-✔ signed zero-fee transaction timeout remains pending; receipt revert is a conflict (23.845542ms)
-✔ restart with a pending signer nonce refuses an additional transaction (10.11975ms)
-✔ insufficient balance is rejected before signing/broadcasting a registration (9.998042ms)
-✔ plate/person and tag conflicts never enter broadcast (29.779292ms)
-✔ registered but uncollected commitments are reconstructed from chain state (10.049667ms)
-✔ registrations from different operators cannot reserve the same balance while a receipt is pending (10.838958ms)
-✔ contract inspection accepts only an address and preserves no-code/RPC failure statuses (73.818792ms)
-✔ observer validates block identifiers and preserves not-found versus RPC errors (9.778416ms)
-✔ fixed action endpoints dispatch the matching institution and payload (10.59875ms)
-✔ role selector mismatch cannot select another signer (6.068042ms)
-✔ rejects arbitrary signer/amount fields, invalid IDs and excessive pagination (7.544916ms)
-✔ enforces local Host/Origin and JSON writes (5.76475ms)
-✔ returns pending receipt as 202 without claiming success (6.111125ms)
-✔ wrong-chain readiness fails and RPC errors never expose raw details (5.999459ms)
-✔ vehicle-aware registration requires a plate before dispatching to the signer (6.34425ms)
-ℹ tests 26
+✔ recompiled sources match real creation and full runtime including constructor immutables (7.275958ms)
+✔ source text mutation cannot receive a verified badge (1.340459ms)
+✔ creation receipt/address mismatch cannot expose verified sources (1.134584ms)
+✔ changing immutable bytes is rejected even if manifest code hash is changed to agree (2.662583ms)
+✔ unknown contracts show only real bytecode, and normal accounts have no contract result (0.347625ms)
+✔ block observer preserves real header fields and uses number/hash RPC lookups (46.055959ms)
+✔ decodes calldata only for the bound HGS contract and keeps unknown input raw (48.191833ms)
+✔ checks actual chain ID before allowing contract interaction (10.852584ms)
+✔ checks pinned genesis/code and refuses another deployment (11.192542ms)
+✔ deduplicates simultaneous same-payload requests; conflicts cannot enter submit (26.791625ms)
+✔ serializes different actions using the same institutional signer (32.655958ms)
+✔ signed zero-fee transaction timeout remains pending; receipt revert is a conflict (25.037958ms)
+✔ restart with a pending signer nonce refuses an additional transaction (10.763542ms)
+✔ insufficient balance is rejected before signing/broadcasting a registration (10.399667ms)
+✔ plate/person and tag conflicts never enter broadcast (31.099333ms)
+✔ registered but uncollected commitments are reconstructed from chain state (10.321167ms)
+✔ registrations from different operators cannot reserve the same balance while a receipt is pending (11.005291ms)
+✔ removed confirmation cannot be invoked through the gateway (10.320875ms)
+✔ contract inspection accepts only an address and preserves no-code/RPC failure statuses (84.900792ms)
+✔ observer validates block identifiers and preserves not-found versus RPC errors (10.38ms)
+✔ fixed action endpoints dispatch the matching institution and payload (9.542209ms)
+✔ role selector mismatch cannot select another signer (7.243875ms)
+✔ rejects arbitrary signer/amount fields, invalid IDs and excessive pagination (6.902208ms)
+✔ enforces local Host/Origin and JSON writes (6.246917ms)
+✔ returns pending receipt as 202 without claiming success (6.491875ms)
+✔ wrong-chain readiness fails and RPC errors never expose raw details (5.07175ms)
+✔ vehicle-aware registration requires a plate before dispatching to the signer (6.127083ms)
+✔ legacy confirmation route is absent and cannot dispatch a fourth write (5.834417ms)
+ℹ tests 28
 ℹ suites 0
-ℹ pass 26
+ℹ pass 28
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 446.250375
+ℹ duration_ms 417.411791
