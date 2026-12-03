@@ -37,3 +37,13 @@ Passage history'den bir gerçek transaction aç; from ile contract adresini, rec
 Veri silmeden servisleri restart et; aynı genesis, contract, sekiz business transaction ve final bakiyeleri tekrar oku. Normal restart reset değildir. İlk dependency/image edinimi sonrası internet olmadan başlatmayı ayrıca doğrula. Yanlış chain/RPC error durumunda ekranın açık hata/stale state davranışı gösterilir.
 
 Gerçek deployment/smoke/API transaction kanıtları testing/evidence içinde; iki geçişin sekiz UI transaction hash'i e2e.json içinde kaydedildi. Aktif demo sözleşmesi testler tarafından tüketilmedi; Ayşe 500 TL ile başlıyor. Yerel browser taslağı yalnız geçiş talebidir; tarayıcı kapansa da zincire yazılmış geçmiş explorer üzerinden tekrar okunur.
+
+## Araç/plaka akışı (ADR-0014)
+
+Araç/plaka listesinden sentetik aracı seçin; kişi ve HGS bakiyesi otomatik eşleşir. Ayşe'nin iki aracı aynı hesabı kullanır. Mehmet/Zeynep'in sıfır bakiyeli araçlarında Geçiş Yap, yalnız yerel uyarı üretir; zincire işlem göndermez. Plaka okuma deneyi bölümünde yalnız plaka okuma veya etiket/plaka çelişkisi seçilebilir. Hesapsız araç yoktur.
+
+Yeterli bakiyede araç yaklaşır, plaka okunur, zincir dışı talep oluşur. Operatör → HGS → HGS → operatör sırasıyla kayıt, tahsilat, dağıtım ve alındı onayını elle yürütün. Araç kayıt onayında çıkar; mali mutabakat ayrı animasyonla devam eder. Onaylar gerçek receipt sonrası gösterilir. Eski geçişleri açmak animasyonu tekrar oynatmaz. Animasyon anahtarını veya reduced-motion tercihini kullanabilirsiniz.
+
+Geçiş defterinden kayıt seçilebilir. Geçiş kanıtlarını indir, gerçek zincirden işlem/receipt özetlerini ve muhasebe gözlemini JSON olarak alır; yeni işlem göndermez. Plaka tarayıcıdaki yerel etikettir ve bağımsız zincir kanıtı değildir; eski veya başka tarayıcı kayıtlarında plaka kaydı yok yazılır. Dışa aktarma replay veya geri yükleme değildir.
+
+Normal runtime yalnız kullanıcı HGS adımlarını gönderir. Ekran yenileme, plaka animasyonu, explorer ve sağlık kontrolleri blok üretmek için transaction göndermez. İlk deploy ve elle başlatılan test transaction'ları teknik istisnalardır. Boş blok beklemesi 24 saattir; tamamen kapalı değildir.

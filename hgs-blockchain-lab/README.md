@@ -43,7 +43,7 @@ npm run verify:all        # Hazır güncel stack üzerinde tüm required suite'l
 npm run reset             # Yalnız DRY RUN; hiçbir veri silmez
 ```
 
-`verify:all`, bütün gerekli suite raporlarının güncel kaynak hash'iyle eşleşmesini ve 65 gereksinim/ADR kabulünü denetler. Idle-block, observer ve contract-inspector dahil 15 zorunlu kanıt raporu vardır. Aktif demo defterini tüketmeden ayrı test sözleşmeleri kullanır; E2E tamamlanınca demo instance'ını geri yükler. Test geçmişi silinmez. Destructive reset ayrı açık onay gerektirir; [reset açıklaması](docs/user-guide/reset.md).
+`verify:all`, bütün gerekli suite raporlarının güncel kaynak hash'iyle eşleşmesini ve 70 gereksinim/ADR kabulünü denetler. Idle-block, observer ve contract-inspector dahil 15 zorunlu kanıt raporu vardır. Aktif demo defterini tüketmeden ayrı test sözleşmeleri kullanır; E2E tamamlanınca demo instance'ını geri yükler. Test geçmişi silinmez. Destructive reset ayrı açık onay gerektirir; [reset açıklaması](docs/user-guide/reset.md).
 
 `verify:unit` kaynak bundle'ını contract test/build'inden sonra otomatik üretir. API testleri tek başına ilk kez çalıştırılacaksa önce `npm run build -w blockchain`, ardından `node scripts/export-contract.mjs` gerekir. Bundle `infrastructure/.generated` altında üretilir; Git'e eklenmez ve Docker içinde yeniden derlenir. Yalnız public source/ABI/code içerir.
 
@@ -76,3 +76,9 @@ Kurum seçimi yalnız eğitim kontrolüdür; production authentication değildir
 API runtime npm audit: **0 bulgu**. Geliştirme araç ağacında **9 bulgu (6 high, 3 moderate)** kaldı; [bağımlılık raporu](docs/testing/evidence/dependency-audit.json). Bu sonuç OS image güvenlik taraması veya bağımsız security audit değildir.
 
 Son teslim kaydı: [final-verification.json](docs/testing/evidence/final-verification.json). Başarılı E2E ayrı test sözleşmesinde iki geçişi tamamlar; aktif demo500 TL ve sıfır geçiş ile hazır bırakılır. Genel security audit veya production ödeme sistemi iddiası yoktur.
+
+## Araç/plaka ve manuel HGS akışı
+
+Araç/plaka seçimi kişi ve HGS hesabını eşleştirir. Ayşe'nin iki aracı aynı hesabı kullanır; Mehmet/Zeynep'in sıfır bakiyeleri yetersiz bakiye deneyidir. Plaka/etiket çelişkisi ve yetersiz bakiye ilk zincir kaydından önce reddedilir. Dört kurum adımı manuel kalır; plaka okuma ve finansal adımlar kendi animasyonlarını kullanır. Geçiş tablosu ve JSON kanıt indirme vardır. Banka, hesapsız araç, otomatik ilerletme, replay ve kalıcı iş kuyruğu yoktur. [Karar ve sınırlar](docs/decisions/ADR-0014-vehicle-flow-and-feedback.md), [demo rehberi](docs/demo-guide.md).
+
+Plaka tarayıcıdaki yerel sunum etiketidir; zincire yazılmaz. Normal runtime'da kullanıcı HGS işlemi başlatmadan transaction gönderilmez. İlk kurulum/test işlemleri teknik istisnalardır; boş blok beklemesi 24 saattir. Kaynak kodu paneli, ağ izolasyonu ve mevcut zincir geçmişi korunur.

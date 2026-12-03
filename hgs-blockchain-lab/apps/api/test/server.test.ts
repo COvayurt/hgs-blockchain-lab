@@ -4,7 +4,12 @@ import { createApp } from "../src/server.js";
 import { AppError } from "../src/gateway.js";
 import type { Gateway } from "../src/types.js";
 const hash = `0x${"1".repeat(64)}`;
-const body = { passageId: hash, customerId: hash, routeId: hash };
+const body = {
+  passageId: hash,
+  customerId: hash,
+  routeId: hash,
+  plate: "34 DEM 001",
+};
 function stub(overrides: Partial<Gateway> = {}): Gateway {
   return {
     config: () => ({ chainId: "6642026" }) as any,
@@ -222,4 +227,26 @@ test("wrong-chain readiness fails and RPC errors never expose raw details", asyn
   assert.equal(result.statusCode, 503);
   assert.ok(!result.body.includes("secret"));
   assert.ok(!result.body.includes("stack"));
+});
+
+test("vehicle-aware registration requires a plate before dispatching to the signer", async (t) => {
+  let writes = 0;
+  const app = createApp(
+    stub({
+      action: async () => {
+        writes++;
+        throw new Error("must not dispatch");
+      },
+    }),
+  );
+  t.after(() => app.close());
+  const { plate, ...missingPlate } = body;
+  const response = await app.inject({
+    method: "POST",
+    url: "/api/operators/kgm/passages",
+    headers: { "x-demo-institution": "kgm" },
+    payload: missingPlate,
+  });
+  assert.equal(response.statusCode, 400);
+  assert.equal(writes, 0);
 });

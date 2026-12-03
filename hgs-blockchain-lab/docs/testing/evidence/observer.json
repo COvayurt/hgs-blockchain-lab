@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-02T18:27:23.763Z",
+  "timestamp": "2026-12-03T08:41:36.113Z",
   "result": "PASS",
-  "blockNumber": 20,
-  "blockHash": "0x90c805aaf1e94fa0800d6178f94b8c54d2428bb81d436a0f1147b6953468e2e3",
+  "blockNumber": 43,
+  "blockHash": "0xe1066638367a3d3293d36dd2127a6e426b06bbca3e16654728c428ded6f2bb88",
   "roots": {
-    "state": "0x7057b04deed8cc6f46e23c5dbee18cb74ac7042df1a64ccccaf1bda6c97e661b",
-    "transactions": "0xc850e1c7d11a70d1f981ed907b77cdaefa2309bbda002733343399e6556c42f3",
-    "receipts": "0x73a929d2ac9d31e7a8fb8a9d7a9b965d1cb105289711bde483fbfa81f3f30dbb"
+    "state": "0x86d18d7562b67edeaf39dae6ef1515c660c5a0c92ebdc9f6fbd8f39edf58a86a",
+    "transactions": "0xa5ed5e529f4ccd0726cca8239148df483fbfe3f18b5dad329ddfc447c58e9299",
+    "receipts": "0x0569d4d6ddcaf9c7f44da8cc178a5bd5e0d07cd6be7845ff944418091bbad971"
   },
   "numberAndHashSameBlock": true,
   "directURLAndReload": true,
   "browserBackForward": true,
-  "transactionHash": "0x2b3fb6861d42a5e0c61767a7cedf47c9865cd00889b6c61901091d4f4c0f1cbd",
+  "transactionHash": "0x1aa543dd746e335fed132a969150a4006161c9c3ee97742f8dc80c2dd10e3cd7",
   "contractCallDecoded": true,
   "invalidInputAndNotFound": true,
   "rpcErrorAndRetry": true,
@@ -21,5 +21,5 @@
   "rpcFailureTest": "Only the explicit error-state request was intercepted; block/transaction acceptance data came from real Besu.",
   "blockchainDataDeleted": false,
   "sourceScope": "e2e",
-  "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+  "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
 }

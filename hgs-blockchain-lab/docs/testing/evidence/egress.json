@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T18:27:43.127Z",
+  "timestamp": "2026-12-03T08:42:29.147Z",
   "result": "PASS",
   "localhostHttp": 200,
   "localhostApi": 200,
@@ -32,14 +32,14 @@
       "exitCode": 4
     }
   ],
-  "rejectPacketsBefore": 38,
-  "rejectPacketsAfter": 58,
+  "rejectPacketsBefore": 0,
+  "rejectPacketsAfter": 4,
   "failClosedWithoutNetAdmin": true,
   "failClosedExitCode": 4,
-  "failClosedFixture": "hgs-lab-web-failclosed-1796236062908",
+  "failClosedFixture": "hgs-lab-web-failclosed-1796287348943",
   "fixtureStoppedAndRetained": true,
   "verifiedAfterWebRestart": true,
   "limitation": "Kernel rules and bounded probes; host owner and Docker administrator remain trusted.",
   "sourceScope": "e2e",
-  "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+  "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
 }

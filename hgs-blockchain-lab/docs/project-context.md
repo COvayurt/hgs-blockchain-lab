@@ -1,6 +1,12 @@
 # HGS Blockchain Lab — kalıcı proje bağlamı
 
-Güncelleme: 2026-12-02. Yeni oturumun geçmiş sohbet olmadan projeye devam edebilmesi için hazırlanmıştır. Bu belge devir özetidir; kapsamın kaynağı [master plan](plans/00-master-plan.md), kararların kaynağı [ADR kayıtları](decisions/), tarihli ilerlemenin kaynağı [progress](progress.md), uygulamanın kanıtı kaynak kod ve [test raporlarıdır](testing/test-results.md). Son uygulama geliştirme kabulü 2026-11-28, ayrıca onaylanan yedek/reset 2026-12-02 tarihlidir; canlı servis sağlığı veya bakiyeler her oturumda yeniden kontrol edilir.
+Güncelleme: 2026-12-03. Yeni oturumun geçmiş sohbet olmadan projeye devam edebilmesi için hazırlanmıştır. Bu belge devir özetidir; kapsamın kaynağı [master plan](plans/00-master-plan.md), kararların kaynağı [ADR kayıtları](decisions/), tarihli ilerlemenin kaynağı [progress](progress.md), uygulamanın kanıtı kaynak kod ve [test raporlarıdır](testing/test-results.md). Son uygulama geliştirme kabulü 2026-11-28, ayrıca onaylanan yedek/reset 2026-12-02 tarihlidir; canlı servis sağlığı veya bakiyeler her oturumda yeniden kontrol edilir.
+
+## Güncel teslim — 2026-12-03
+
+ADR-0014 kullanıcı onaylı: temel proje korunarak plaka → kişi/HGS hesabı eşleştirmesi, ilk transaction öncesi bakiye/taahhüt kontrolü ve UI/UX/animasyon/kanıt indirme geliştirmesi tamamlandı. Banka, hesapsız araç, otomatik ilerletme, kalıcı iş kuyruğu ve replay eklenmez. Sözleşme, %2 komisyon ve mevcut demo defteri korunur. Mehmet/Zeynep'in mevcut sıfır bakiyeli hesapları olumsuz senaryo için arayüzden seçilebilir. Plaka yalnız konfigürasyon/tarayıcı etiketi; zincire yazılmaz. Yeni kabul ve açık durum progress'in en üst kaydındadır; aşağıdaki eski “açık talep yok” ifadeleri önceki teslim tarihine aittir.
+
+Son kabul: 68 unit (17/26/25), gerçek Besu integration ve Chrome 31.2 saniye HGS/observer/source/download/mobil/restart, runtime/no-egress geçti. Demo contract/muhasebe/geçişleri geliştirme öncesiyle birebir korundu. 70 gereksinim/15 zorunlu rapor; ayrıntı [araç akışı kabulü](testing/evidence/vehicle-flow-verification.json). Açık uygulama işi yok; 24 saat soak ve backup restore yapılmadı.
 
 ## Neden yaptık?
 

@@ -1,5 +1,16 @@
 # Gereksinim izlenebilirlik matrisi
 
+2026-12-03: ADR-0014 ile 70 gereksinim / 15 zorunlu rapor. Yeni kapsam 68 unit, gerçek API/Besu ve Chrome E2E/runtime/egress ile kabul edildi; [son rapor](testing/evidence/vehicle-flow-verification.json).
+
+| Requirement | Gereksinim | Implementation | Test / kanıt | Milestone | Status |
+| --- | --- | --- | --- | --- | --- |
+| REQ-066 | Sentetik plaka → kişi/HGS hesabı, çok araç, plaka/etiket doğrulaması | ADR-0014, `infrastructure/demo.json`, `apps/api/src/gateway.ts`, `VehicleSelector.tsx` | API/web unit, gerçek API integration ve Chrome E2E | M7 | Pass |
+| REQ-067 | Yetersiz bakiye/taahhüt halinde broadcast/blok yok; sonraki geçerli geçiş devam eder | `apps/api/src/gateway.ts`, `apps/web/src/App.tsx` | API unit, `tests/integration/api.mjs`, `tests/e2e/hgs.spec.ts` | M7 | Pass |
+| REQ-068 | Kullanıcı başlatmadan runtime transaction yok; manuel dört adım ve ağ ayarları korunur | `apps/api/src/server.ts`, `apps/web/src/App.tsx`, ADR-0014 | API/web testleri, gerçek Besu E2E, idle gözlemi | M7 | Pass |
+| REQ-069 | Araç odaklı UI, geçiş tablosu, gerçek receipt temelli ayrı işlem animasyonları ve erişilebilirlik | `VehicleSelector.tsx`, `RoadScene.tsx`, `OperationScene.tsx`, `PassageTable.tsx`, `styles.css` | Web unit, Chrome desktop/mobile/reduced-motion ve restart | M7 | Pass |
+| REQ-070 | Salt okunur geçiş kanıtı JSON indirme; yerel araç etiketi açıkça ayrılır | `apps/web/src/App.tsx` | Chrome download içeriği ve blok yüksekliği kontrolü | M7 | Pass |
+
+
 2026-12-02 reset kabulü: [ADR-0013](decisions/ADR-0013-approved-chain-reset.md), [yeni zincir/yedek/reset kanıtı](testing/evidence/chain-reset.json). 12 canlı ağ raporu yeni genesis üzerinde tekrar üretildi; 3 unit raporu değişmeyen kaynak hash'leriyle korundu. Önceki tarihli belge devri ve zincir kabul kayıtları tarihseldir.
 
 2026-12-02 belge devri: [kalıcı proje bağlamı](project-context.md) ve [agent okuma sırası](../AGENTS.md) eklendi/güncellendi. İşlevsel kapsam ve 65 requirement durumu değişmedi; yeni canlı test sonucu iddia edilmez. Doğrulama kaydı [progress](progress.md) ve [test sonuçlarında](testing/test-results.md) tutulur.

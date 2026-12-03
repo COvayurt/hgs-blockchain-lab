@@ -1,16 +1,17 @@
 {
-  "timestamp": "2026-12-02T18:26:53.659Z",
+  "timestamp": "2026-12-03T08:36:49.845Z",
   "instance": "api-integration",
   "contractAddress": "0x748Ba9FB1ddAdC1F0f4D3dC02014910AfFcb2a0C",
   "passageId": "0xc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
   "correctInstitutionSigning": true,
+  "invalidVehicleAndInsufficientFundsCreatedNoBlock": true,
   "duplicateRequestPreservedHash": true,
   "forbiddenOperatorRejected": true,
   "sameBlockStateConsistent": true,
   "apiRestartRecovered": true,
   "snapshot": {
-    "blockNumber": 17,
-    "blockHash": "0x7cec452c2f6c06e65e7c34b5d2b762bcd71d5eabf3131a7164d89bf47a2f5862",
+    "blockNumber": 31,
+    "blockHash": "0x4122e3cbe7218a5a6fb39eb1a14ed45ee9b95fd656d49eae99174f04a93dbdc7",
     "customers": [
       {
         "id": "0x93faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156",
@@ -211,5 +212,5 @@
   ],
   "result": "PASS",
   "sourceScope": "integration",
-  "sourceHash": "89b7d447205841ad6c15c42c0a2356d83438b18c6aacb488aec91168c3619965"
+  "sourceHash": "024f56e915b741e15ee10b186bb75b58eb7d8b605397071b55abafbde1ed9bfe"
 }

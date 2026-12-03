@@ -18,6 +18,7 @@ const scopes = {
     "apps/api/src",
     "apps/api/test",
     "apps/api/package.json",
+    "infrastructure/demo.json",
     "package-lock.json",
   ],
   web: [

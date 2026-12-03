@@ -1,8 +1,12 @@
 # HGS Blockchain Lab ana geliştirme planı
 
+## Onaylı araç ve arayüz geliştirmesi — 2026-12-03
+
+[ADR-0014](../decisions/ADR-0014-vehicle-flow-and-feedback.md) kullanıcı tarafından onaylandı. REQ-066–070: plaka/kişi/HGS hesabı eşleştirmesi, ilk zincir kaydından önce bakiye/taahhüt kontrolü, manuel kurum akışını koruyan UI/UX ve receipt temelli animasyonlar, salt okunur kanıt indirme. Banka, hesapsız araç, otomatik ilerletme, kalıcı iş kuyruğu ve replay yoktur. Sözleşme/anahtarlar/geçmiş, 2 saniye işlemli/86400 saniye boş blok ayarı ve ağ izolasyonu korunur. Bu ek önceki tek etkin sürücü kısıtını kaldırır; mevcut sıfır bakiyeli hesaplar olumsuz senaryo için seçilebilir. İlk 65 gereksinim tarihsel kabulü korunur; yeni kaynakla etkilenen raporlar yeniden üretildi. Toplam 70 gereksinim / 15 zorunlu rapor. 68 unit ve gerçek Besu/Chrome/runtime/egress kabulü geçti; [son kabul](../testing/evidence/vehicle-flow-verification.json).
+
 ## Kayıtları okuma notu — 2026-12-02
 
-M0–M6 ve sonradan onaylanan ADR-0010/0011/0012 kapsamı tamamlandı. Güncel toplam 65 gereksinim/15 zorunlu rapordur; aşağıdaki 62/63/64 sayıları ve ilk teslim bakiyeleri tarihli aşama kayıtlarıdır. Source viewer artık kapsamdadır. 2026-12-02 tarihinde ayrıca kapsamı gösterilip onaylanan yedek/reset [ADR-0013](../decisions/ADR-0013-approved-chain-reset.md) ile uygulandı; sonraki resetler yine ayrı onay gerektirir. Yeni oturum özeti [project-context.md](../project-context.md), son çalışma ve doğrulama kaydı [progress.md](../progress.md) içindedir. Bunlar canlı servis/bakiye doğrulamasının yerine geçmez.
+M0–M6 ve sonradan onaylanan ADR-0010/0011/0012 kapsamı tamamlandı. 2026-12-02 kabulünde toplam 65 gereksinim/15 zorunlu rapor vardı; aşağıdaki 62/63/64 sayıları ve ilk teslim bakiyeleri tarihli aşama kayıtlarıdır. Source viewer artık kapsamdadır. 2026-12-02 tarihinde ayrıca kapsamı gösterilip onaylanan yedek/reset [ADR-0013](../decisions/ADR-0013-approved-chain-reset.md) ile uygulandı; sonraki resetler yine ayrı onay gerektirir. Yeni oturum özeti [project-context.md](../project-context.md), son çalışma ve doğrulama kaydı [progress.md](../progress.md) içindedir. Bunlar canlı servis/bakiye doğrulamasının yerine geçmez.
 
 ## Onaylı sözleşme kaynak inceleme eki — 2026-11-28
 

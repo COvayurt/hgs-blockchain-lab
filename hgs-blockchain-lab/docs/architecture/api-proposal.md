@@ -11,7 +11,7 @@ Durum: ADR-0005 kullanıcı tarafından onaylandı. Path ve DTO isimleri teknik 
 | GET /api/passages | Bounded kayıt listesi | Event'lerden aday ID, contract'tan state |
 | GET /api/passages/:id | Temel passage state | getPassage |
 | GET /api/passages/:id/transactions | Dört stage event'i ve receipt | Gerçek hash ve log metadata |
-| POST /api/operators/:operatorId/passages | passageId/customerId/routeId kaydı | Route operator'ına sabit signer; role mismatch ret |
+| POST /api/operators/:operatorId/passages | passageId/customerId/routeId/plate kaydı; isteğe bağlı tagId | Route operator'ına sabit signer; role mismatch ret |
 | POST /api/ptt/passages/:id/collect | Tahsilat | Sabit PTT signer |
 | POST /api/ptt/passages/:id/distribute | Gelir dağıtımı | Sabit PTT signer |
 | POST /api/operators/:operatorId/passages/:id/confirm | Alındı onayı | Path operator'ı passage operator'ıyla aynı |
@@ -31,3 +31,7 @@ Tek process/signer için seri nonce gönderimi ve in-flight passage/action kilid
 Transaction hash alınmadan belirsiz bağlantı kesintisi yaşanırsa yeni gönderimden önce signer pending nonce ve passage state/log taraması yapılır; karar verilemiyorsa pending/unknown uyarısı ile durulur. Uygun çözüm bulunmadan ikinci finansal action tetiklenmez. Bu davranış integration testinde kanıtlanmalıdır.
 
 API genel internet için yayınlanmaz. Same-origin proxy, Host/Origin allowlist, JSON content-type, request boyutu/sayfalama sınırı ve secret redaction yerel browser saldırı yüzeyini azaltır. Bunlar üretim kullanıcı kimlik doğrulamasının yerini tutmaz.
+
+## ADR-0014 eki
+
+Kayıt isteğinde plate zorunludur. Backend normalize edilmiş plakayı konfigürasyondaki customerId ile eşleştirir, varsa tagId'yi doğrular; bu iki alan sözleşme çağrısına eklenmez. Kayıt öncesi güncel zincir snapshot'ından bakiye ve REGISTERED geçiş taahhütleri kontrol edilir. Yazılar tek admission sırasındadır; receipt'i beklenen gönderimler geçici rezervasyona katılır. Reddedilen istekte sign/broadcast yoktur. Okuma/sağlık endpoint'leri transaction göndermez. Kalıcı iş kuyruğu yoktur.

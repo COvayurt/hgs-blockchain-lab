@@ -16,17 +16,26 @@ import { RoadScene } from "./RoadScene";
 import { Explorer } from "./Explorer";
 import { HashValue } from "./TransactionDetails";
 import { SiteHeader } from "./SiteHeader";
+import { VehicleSelector, normalizePlate } from "./VehicleSelector";
+import { OperationScene, type OperationFeedback } from "./OperationScene";
+import { PassageTable } from "./PassageTable";
 type Draft = {
   id: string;
   customerId: string;
   routeId: string;
   instance: string;
+  plate: string;
+  tagId?: string;
 };
 const storageKey = "hgs-lab-draft-v1";
 function storedDraft(): Draft | null {
   try {
     const value = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-    return value && /^0x[0-9a-f]{64}$/i.test(value.id) ? value : null;
+    return value &&
+      /^0x[0-9a-f]{64}$/i.test(value.id) &&
+      typeof value.plate === "string"
+      ? value
+      : null;
   } catch {
     return null;
   }
@@ -46,7 +55,25 @@ export function App() {
   const [updatedAt, setUpdatedAt] = useState("");
   const [draft, setDraft] = useState<Draft | null>(storedDraft);
   const [routeId, setRouteId] = useState("");
-  const [customerId, setCustomerId] = useState("");
+  const [plate, setPlate] = useState("");
+  const [experiment, setExperiment] = useState("normal");
+  const [scan, setScan] = useState<"idle" | "scanning" | "ready" | "rejected">(
+    "idle",
+  );
+  const [localError, setLocalError] = useState("");
+  const [operation, setOperation] = useState<OperationFeedback | null>(null);
+  const sequence = useRef(0);
+  const [vehicleRecords, setVehicleRecords] = useState<Record<string, string>>(
+    () => {
+      try {
+        return JSON.parse(
+          localStorage.getItem("hgs-lab-vehicle-records-v1") ?? "{}",
+        );
+      } catch {
+        return {};
+      }
+    },
+  );
   const [institution, setInstitution] = useState<InstitutionKey | "driver">(
     "driver",
   );
@@ -69,7 +96,7 @@ export function App() {
       if (!configRef.current) {
         configRef.current = currentConfig;
         setConfig(currentConfig);
-        setCustomerId(currentConfig.customers[0].id);
+        setPlate(currentConfig.vehicles[0].plate);
         setRouteId(currentConfig.routes[0].id);
         setDraft((d) =>
           d && d.instance !== currentConfig.instance ? null : d,
@@ -111,10 +138,20 @@ export function App() {
   const operator = config?.operators.find(
     (o) => o.key === selectedRoute?.operatorKey,
   );
+  const selectedVehicle = config?.vehicles.find(
+    (v) =>
+      normalizePlate(v.plate) === normalizePlate(activeDraft?.plate || plate),
+  );
   const selectedCustomer = config?.customers.find(
     (c) =>
-      c.id === (passage?.customerId || activeDraft?.customerId || customerId),
+      c.id ===
+      (passage?.customerId ||
+        activeDraft?.customerId ||
+        selectedVehicle?.customerId),
   );
+  const shownPlate = passage
+    ? vehicleRecords[`${config?.instance}:${passage.id}`]
+    : activeDraft?.plate || plate;
   const balance = snapshot?.customers.find(
     (c) => c.id === selectedCustomer?.id,
   )?.balanceKurus;
@@ -141,6 +178,14 @@ export function App() {
       .then((tx) => {
         if (!alive || tx.status === "PENDING") return;
         setPending(null);
+        setOperation((o) =>
+          o
+            ? {
+                ...o,
+                status: tx.status === "CONFIRMED" ? "confirmed" : "error",
+              }
+            : null,
+        );
         setTransaction(tx);
         setHighlight(tx.blockNumber);
         setMessage(
@@ -168,17 +213,120 @@ export function App() {
       setTransactionLoading(false);
     }
   }
-  function createDraft() {
-    const next = {
+  async function createDraft() {
+    if (!config || !snapshot || !selectedRoute || scan === "scanning") return;
+    setLocalError("");
+    setMessage("");
+    setOperation(null);
+    setScan("scanning");
+    await new Promise((resolve) => setTimeout(resolve, motions ? 950 : 0));
+    const vehicle = config.vehicles.find(
+      (v) => normalizePlate(v.plate) === normalizePlate(plate),
+    );
+    let reason = "";
+    if (!vehicle) reason = "Okunan plaka kayıtlı araçla eşleşmiyor.";
+    else if (experiment === "conflict")
+      reason = "Etiket ve plaka çelişiyor; kişi/HGS hesabı doğrulanamadı.";
+    else {
+      const customerBalance = BigInt(
+        snapshot.customers.find((c) => c.id === vehicle.customerId)
+          ?.balanceKurus ?? "0",
+      );
+      const reserved = snapshot.passages
+        .filter((p) => p.customerId === vehicle.customerId && p.status === 1)
+        .reduce((n, p) => n + BigInt(p.amountKurus), 0n);
+      if (customerBalance - reserved < BigInt(selectedRoute.amountKurus))
+        reason = `Kullanılabilir bakiye ${money(customerBalance - reserved)}, gerekli tutar ${money(selectedRoute.amountKurus)}. Geçiş başlatılamadı.`;
+    }
+    if (reason) {
+      setScan("rejected");
+      setLocalError(`${reason} Zincire işlem gönderilmedi.`);
+      return;
+    }
+    const next: Draft = {
       id: newId(),
       routeId,
-      customerId,
-      instance: config!.instance,
+      customerId: vehicle!.customerId,
+      instance: config.instance,
+      plate: vehicle!.plate,
+      ...(experiment === "plate-only" ? {} : { tagId: vehicle!.tagId }),
     };
     setDraft(next);
     setSelectedPassage(next.id);
     setHistory([]);
-    setMessage("Geçiş talebi hazır. Henüz blokzincire gönderilmedi.");
+    setScan("ready");
+    setMessage(
+      "Plaka ve HGS hesabı eşleşti. Talep hazır; henüz zincire gönderilmedi.",
+    );
+  }
+  function changePlate(value: string) {
+    setPlate(value);
+    setScan("idle");
+    setLocalError("");
+  }
+  function rememberVehicle(passageId: string, value: string) {
+    setVehicleRecords((records) => {
+      const next = { ...records, [`${config!.instance}:${passageId}`]: value };
+      try {
+        localStorage.setItem(
+          "hgs-lab-vehicle-records-v1",
+          JSON.stringify(next),
+        );
+      } catch {
+        /* Local label is optional; chain evidence remains intact. */
+      }
+      return next;
+    });
+  }
+  function selectPassage(value: string) {
+    if (busy || pending) return;
+    setSelectedPassage(value);
+    setOperation(null);
+    setTransaction(null);
+    setLocalError("");
+    setScan("idle");
+  }
+  async function exportEvidence() {
+    if (!passage || !config) return;
+    try {
+      const transactions = await api<TransactionDTO[]>(
+        `/passages/${passage.id}/transactions`,
+      );
+      const observed = await api<SnapshotDTO>("/snapshot");
+      const record = {
+        format: "hgs-evidence-v1",
+        recordedAt: new Date().toISOString(),
+        chainId: config.chainId,
+        contractAddress: config.contractAddress,
+        localVehicleLabel: {
+          plate: shownPlate ?? null,
+          customerName: selectedCustomer?.name,
+          source: "browser-local; not on-chain or independently verified",
+        },
+        observedAtBlock: observed.blockNumber,
+        passage: observed.passages.find((p) => p.id === passage.id),
+        transactions,
+        accounting: {
+          totalKurus: observed.totalKurus,
+          conserved: observed.conserved,
+          pendingKurus: observed.pendingKurus,
+          hgsCommissionKurus: observed.pttKurus,
+        },
+      };
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(record, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `hgs-gecis-${passage.id.slice(2, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setMessage("Geçişin zincir kanıtı ve yerel araç etiketi indirildi.");
+    } catch (e) {
+      setLocalError((e as Error).message);
+    }
   }
   async function act(action: Action) {
     if (
@@ -190,6 +338,8 @@ export function App() {
     )
       return;
     setBusy(true);
+    setLocalError("");
+    setOperation({ action, status: "waiting", sequence: ++sequence.current });
     setMessage("İşlem gönderiliyor; validator onayı bekleniyor…");
     const path =
       action === "register"
@@ -210,11 +360,16 @@ export function App() {
                 passageId: activeId,
                 customerId: selectedCustomer.id,
                 routeId: selectedRoute.id,
+                plate: activeDraft?.plate ?? shownPlate,
+                ...(activeDraft?.tagId ? { tagId: activeDraft.tagId } : {}),
               }
             : {},
         ),
       });
+      if (action === "register" && activeDraft)
+        rememberVehicle(activeId, activeDraft.plate);
       if (result.status === "CONFIRMED" && result.transaction) {
+        setOperation((o) => (o ? { ...o, status: "confirmed" } : null));
         setTransaction(result.transaction);
         setHighlight(result.transaction.blockNumber);
         setPending(null);
@@ -231,7 +386,8 @@ export function App() {
       }
       await refresh();
     } catch (e) {
-      setMessage((e as Error).message);
+      setLocalError((e as Error).message);
+      setOperation((o) => (o ? { ...o, status: "error" } : null));
       await refresh();
     } finally {
       setBusy(false);
@@ -239,6 +395,10 @@ export function App() {
   }
   function nextPassage() {
     setDraft(null);
+    setScan("idle");
+    setLocalError("");
+    setOperation(null);
+    setTransaction(null);
     setSelectedPassage("new");
     setHistory([]);
     setInstitution("driver");
@@ -255,7 +415,11 @@ export function App() {
         <span className="environment-label">Eğitim ortamı</span>
         <span className={`connection ${error ? "disconnected" : ""}`}>
           <i className="dot live" />
-          {error ? "Bağlantı doğrulanamıyor" : "Yerel Besu ağı"}
+          {error
+            ? "Bağlantı doğrulanamıyor"
+            : busy || pending
+              ? "Ağ sağlıklı · işlem onayı bekleniyor"
+              : "Ağ sağlıklı · yeni işlem bekleniyor"}
         </span>
         <label className="motion-toggle">
           <input
@@ -312,7 +476,7 @@ export function App() {
                 <small>Tahsil edilmiş, henüz dağıtılmamış</small>
               </div>
               <div className="metric">
-                <span>PTT komisyonu</span>
+                <span>HGS komisyonu</span>
                 <strong data-testid="ptt-balance">
                   {money(snapshot.pttKurus)}
                 </strong>
@@ -337,32 +501,26 @@ export function App() {
                   </div>
                   <span className="tag">Simüle TL</span>
                 </div>
-                <div className="driver-row">
-                  <label>
-                    Sürücü
-                    <select
-                      aria-label="Sürücü"
-                      value={selectedCustomer?.id ?? customerId}
-                      disabled={active}
-                      onChange={(e) => setCustomerId(e.target.value)}
-                    >
-                      {config.customers.map((c) => (
-                        <option key={c.id} value={c.id} disabled={!c.enabled}>
-                          {c.name}
-                          {!c.enabled ? " · sonraki senaryo" : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="driver-avatar" aria-hidden="true">
-                    {selectedCustomer?.name.charAt(0)}
-                  </div>
-                  <div className="driver-note">
-                    <strong>{selectedCustomer?.name}</strong>
-                    <span>Sentetik demo hesabı</span>
-                  </div>
-                </div>
-                <fieldset className="route-picker" disabled={active}>
+                <VehicleSelector
+                  config={config}
+                  snapshot={snapshot}
+                  customerId={selectedCustomer?.id}
+                  plate={
+                    activeDraft?.plate || (passage ? shownPlate || "" : plate)
+                  }
+                  disabled={active || scan === "scanning"}
+                  onChange={changePlate}
+                  experiment={experiment}
+                  onExperiment={(v) => {
+                    setExperiment(v);
+                    setScan("idle");
+                    setLocalError("");
+                  }}
+                />
+                <fieldset
+                  className="route-picker"
+                  disabled={active || scan === "scanning"}
+                >
                   <legend>Güzergâh</legend>
                   {config.routes.map((route) => (
                     <label
@@ -375,7 +533,11 @@ export function App() {
                         aria-label={route.name}
                         value={route.id}
                         checked={selectedRoute?.id === route.id}
-                        onChange={() => setRouteId(route.id)}
+                        onChange={() => {
+                          setRouteId(route.id);
+                          setScan("idle");
+                          setLocalError("");
+                        }}
                       />
                       <span>
                         {
@@ -390,19 +552,36 @@ export function App() {
                   ))}
                 </fieldset>
                 <RoadScene
-                  settled={stage === 4}
-                  key={activeId}
-                  active={active}
+                  phase={
+                    passage
+                      ? "passed"
+                      : scan === "rejected"
+                        ? "rejected"
+                        : activeDraft
+                          ? "ready"
+                          : scan === "scanning"
+                            ? "scanning"
+                            : "idle"
+                  }
+                  plate={shownPlate ?? ""}
+                  animate={scan !== "idle" || operation?.action === "register"}
                   operatorName={operator?.name ?? "KGM"}
                   color={operator?.color ?? "#2563eb"}
                 />
+                {localError && (
+                  <div className="validation-error" role="alert">
+                    <strong>İşlem durduruldu</strong>
+                    <p>{localError}</p>
+                  </div>
+                )}
                 {!active ? (
                   <button
                     className="primary"
-                    disabled={Boolean(error) || busy}
-                    onClick={createDraft}
+                    disabled={Boolean(error) || busy || scan === "scanning"}
+                    onClick={() => void createDraft()}
                   >
-                    Geçiş Yap <span aria-hidden="true">→</span>
+                    {scan === "scanning" ? "Plaka okunuyor…" : "Geçiş Yap"}{" "}
+                    <span aria-hidden="true">→</span>
                   </button>
                 ) : (
                   <>
@@ -437,8 +616,8 @@ export function App() {
                         [
                           "Geçiş isteği hazır. Henüz transaction veya zincir kaydı yok.",
                           "Operatör geçişi zincire kaydetti. Müşteri bakiyesi henüz değişmedi.",
-                          "PTT tahsilatı tamamladı. Tutar dağıtım bekleyen gelir hesabında.",
-                          "Net gelir ve PTT komisyonu ayrıldı. Operatörün alındı onayı bekleniyor.",
+                          "HGS tahsilatı tamamladı. Tutar dağıtım bekleyen gelir hesabında.",
+                          "Net gelir ve HGS komisyonu ayrıldı. Operatörün alındı onayı bekleniyor.",
                           "Operatör alacağını onayladı. Bu onay yeni bir finansal hareket yaratmaz.",
                         ][stage]
                       }
@@ -485,6 +664,20 @@ export function App() {
                       </div>
                       <small>Rol seçimi yerel eğitim kontrolüdür.</small>
                     </div>
+                    <div className="next-step-note">
+                      <span>Sıradaki görev</span>
+                      <strong>
+                        {stage === 0
+                          ? `${operator?.name} · geçişi kaydet`
+                          : stage === 1
+                            ? "HGS · tahsilat yap"
+                            : stage === 2
+                              ? "HGS · geliri dağıt"
+                              : stage === 3
+                                ? `${operator?.name} · alındıyı onayla`
+                                : "Mutabakat tamamlandı"}
+                      </strong>
+                    </div>
                     <ActionControls
                       status={stage}
                       institution={institution}
@@ -494,9 +687,19 @@ export function App() {
                       disabled={Boolean(error)}
                       onAction={act}
                     />
+                    {stage === 0 && !pending && (
+                      <button
+                        className="secondary cancel-draft"
+                        disabled={busy}
+                        onClick={nextPassage}
+                      >
+                        Talebi iptal et
+                      </button>
+                    )}
                     {stage === 4 && (
                       <button
                         className="secondary new-passage"
+                        disabled={busy || Boolean(pending)}
                         onClick={nextPassage}
                       >
                         Yeni geçişe hazırlan →
@@ -518,6 +721,14 @@ export function App() {
                     </button>
                   )}
                 </div>
+                <OperationScene
+                  operation={operation}
+                  amount={selectedRoute?.amountKurus ?? "0"}
+                  operatorName={operator?.name ?? "Operatör"}
+                  commission={String(
+                    (BigInt(selectedRoute?.amountKurus ?? "0") * 200n) / 10000n,
+                  )}
+                />
                 {selectedRoute && (
                   <div className={`money-flow phase-${stage}`}>
                     <div>
@@ -541,7 +752,7 @@ export function App() {
                     </div>
                     <span className="flow-plus">+</span>
                     <div>
-                      <span>PTT payı</span>
+                      <span>HGS payı</span>
                       <strong>
                         {money(
                           stage >= 3
@@ -554,8 +765,8 @@ export function App() {
                   </div>
                 )}
                 <p className="simulation-disclaimer">
-                  TL tutarları sözleşmenin iç muhasebesidir. Gerçek para veya
-                  banka transferi yapılmaz.
+                  TL tutarları sözleşmenin iç muhasebesidir. Gerçek para
+                  transferi yapılmaz.
                 </p>
               </section>
               <Explorer
@@ -592,6 +803,13 @@ export function App() {
                 </div>
               ))}
             </section>
+            <PassageTable
+              passages={snapshot.passages}
+              config={config}
+              selected={activeId}
+              plateFor={(pid) => vehicleRecords[`${config.instance}:${pid}`]}
+              onSelect={selectPassage}
+            />
             <section className="history panel">
               <div className="panel-heading">
                 <div>
@@ -600,8 +818,9 @@ export function App() {
                 </div>
                 <select
                   aria-label="Kayıtlı geçiş"
+                  disabled={busy || Boolean(pending)}
                   value={passage?.id ?? ""}
-                  onChange={(e) => setSelectedPassage(e.target.value)}
+                  onChange={(e) => selectPassage(e.target.value)}
                 >
                   <option value="">Geçiş seçin</option>
                   {snapshot.passages.map((p, i) => (
@@ -616,6 +835,14 @@ export function App() {
                   ))}
                 </select>
               </div>
+              {passage && (
+                <button
+                  className="secondary evidence-download"
+                  onClick={() => void exportEvidence()}
+                >
+                  Geçiş kanıtlarını indir ↗
+                </button>
+              )}
               {history.length ? (
                 <div className="history-list">
                   {history.map((tx, i) => (

@@ -37,9 +37,13 @@ Event adayları: PassageRegistered(passageId indexed, customerId indexed, operat
 ## Zincir dışı modeller
 
 - DemoConfig: isim, kurum rengi/etiketi, route sunum metni; finansal doğruluk zincirdeki tarifeyle karşılaştırılır.
-- DraftPassage: passageId, customerId, routeId, requestedAt; henüz transaction değildir, yeniden başlatmada kaybolabilir.
+- DraftPassage: passageId, customerId, routeId, plate, optional tagId, instance; henüz transaction değildir, yeniden başlatmada kaybolabilir.
 - DeploymentManifest: chainId, genesisHash, contractAddress, deploymentBlock, deploymentTxHash, runtimeBytecodeHash, ABI sürümü; key içermez. Uyumsuz manifest ile yazma kapatılır.
 - TransactionView: gerçek hash, from, to, receipt status, blockNumber/blockHash, gasUsed, effectiveGasPrice, decoded logs ve passageId.
 - AccountingSnapshot: blockNumber/blockHash, bütün kuruş string'leri ve total; aynı blockTag'den okunur.
 
 API hiçbir parasal alanı floating-point JSON number olarak taşımaz. Gösterim 2 basamaklı Türkçe para biçimidir; tam sayıyı bölüp float'a dönüştürmeden string/bigint ile formatlanır.
+
+## ADR-0014 araç sunum modeli
+
+`infrastructure/demo.json` vehicles: plate, tagId, customerId. Sentetik dört aracın ikisi Ayşe'nin aynı HGS hesabına bağlıdır; Mehmet/Zeynep mevcut sıfır bakiyeleriyle olumsuz senaryolardır. Plaka/etiket on-chain Passage'a eklenmez. Tarayıcı yeni geçişin plate etiketini instance + passageId anahtarıyla yerel tutar; bu veri bağımsız doğrulanmış zincir kaydı değildir. Başka tarayıcı veya eski geçişte plaka kaydı yok gösterilir. Contract ABI, bakiyeler ve constructor finans kuralları değişmez.

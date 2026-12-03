@@ -39,6 +39,35 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
   await expect(
     page.getByRole("heading", { name: "HGS simülasyonu" }),
   ).toBeVisible();
+  const initial = await getSnapshot();
+  const lowVehicle = config.vehicles.find(
+    (v) => v.customerId === config.customers[1].id,
+  )!;
+  await page
+    .getByRole("combobox", { name: "Araç / plaka" })
+    .selectOption(lowVehicle.plate);
+  await page.getByRole("button", { name: /^Geçiş Yap/ }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Zincire işlem gönderilmedi",
+  );
+  expect((await getSnapshot()).blockNumber).toBe(initial.blockNumber);
+  expect((await getSnapshot()).passages).toHaveLength(0);
+  await page
+    .getByRole("combobox", { name: "Araç / plaka" })
+    .selectOption(config.vehicles[0].plate);
+  await page.locator(".reading-experiments summary").click();
+  await page
+    .getByRole("combobox", { name: "Okuma durumu" })
+    .selectOption("conflict");
+  await page.getByRole("button", { name: /^Geçiş Yap/ }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Etiket ve plaka çelişiyor",
+  );
+  expect((await getSnapshot()).blockNumber).toBe(initial.blockNumber);
+  await page
+    .getByRole("combobox", { name: "Okuma durumu" })
+    .selectOption("normal");
+  await page.locator(".reading-experiments summary").click();
   const allTransactions: TransactionDTO[] = [];
   const passages: PassageDTO[] = [];
   for (const [index, route] of config.routes.entries()) {
@@ -114,10 +143,14 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
               ?.status,
         )
         .toBeGreaterThanOrEqual(step.target);
+      await expect(page.getByTestId("operation-scene")).toHaveAttribute(
+        "data-state",
+        "confirmed",
+      );
     }
     await expect(page.locator(".passage-ident .tag")).toHaveText("SETTLED");
     await expect(
-      page.getByText("Geçiş ve kurumlar arası mutabakat tamamlandı", {
+      page.getByText("Geçiş kaydı onaylandı · mali adımlar elle devam eder", {
         exact: true,
       }),
     ).toBeVisible();
@@ -166,6 +199,18 @@ test("two real Besu passages, explorer, reduced motion and service persistence",
     ).json();
     expect(block.parentHash).toBe(parent.hash);
   }
+  const heightBeforeDownload = (await getSnapshot()).blockNumber;
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Geçiş kanıtlarını indir/ }).click();
+  const download = await downloadPromise;
+  const downloaded = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of downloaded!) chunks.push(Buffer.from(chunk));
+  const evidence = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  expect(evidence.format).toBe("hgs-evidence-v1");
+  expect(evidence.transactions).toHaveLength(4);
+  expect(evidence.localVehicleLabel.plate).toBe(config.vehicles[0].plate);
+  expect((await getSnapshot()).blockNumber).toBe(heightBeforeDownload);
   await expect(page.locator(".history-row")).toHaveCount(4);
   await page.locator(".history-row").first().click();
   await expect(page.getByTestId("transaction-detail")).toBeVisible();

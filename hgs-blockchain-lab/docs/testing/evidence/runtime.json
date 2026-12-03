@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T18:27:36.064Z",
+  "timestamp": "2026-12-03T08:42:00.710Z",
   "result": "PASS",
   "localhostIngressVerified": true,
   "nonRootReadOnlyServices": [
@@ -27,5 +27,5 @@
     "File-backed development keys are not encrypted at rest."
   ],
   "sourceScope": "e2e",
-  "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+  "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
 }

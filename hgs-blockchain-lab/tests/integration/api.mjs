@@ -13,6 +13,7 @@ const registration = {
   passageId,
   customerId: config.customers[0].id,
   routeId: config.routes[0].id,
+  plate: config.vehicles[0].plate,
 };
 const post = (path, institution, body = {}) =>
   app.inject({
@@ -34,6 +35,47 @@ try {
       .statusCode,
     403,
   );
+  const beforeRejections = await gateway.snapshot();
+  for (const [patch, expectedCode] of [
+    [
+      {
+        customerId: config.customers[1].id,
+        plate: config.vehicles.find(
+          (v) => v.customerId === config.customers[1].id,
+        ).plate,
+      },
+      "InsufficientBalance",
+    ],
+    [{ tagId: "WRONG-TAG" }, "TAG_MISMATCH"],
+    [
+      {
+        plate: config.vehicles.find(
+          (v) => v.customerId === config.customers[1].id,
+        ).plate,
+      },
+      "VEHICLE_MISMATCH",
+    ],
+    [{ routeId: id("UNKNOWN_ROUTE") }, "UnknownRoute"],
+  ]) {
+    const rejected = await post(paths.register, "kgm", {
+      ...registration,
+      passageId: id(`REJECTED_${expectedCode}`),
+      ...patch,
+    });
+    assert.equal(
+      rejected.statusCode,
+      expectedCode === "UnknownRoute" ? 400 : 409,
+      rejected.body,
+    );
+    assert.equal(rejected.json().code, expectedCode);
+  }
+  const afterRejections = await gateway.snapshot();
+  assert.equal(
+    afterRejections.blockNumber,
+    beforeRejections.blockNumber,
+    "Rejected requests must not generate a block",
+  );
+  assert.deepEqual(afterRejections.passages, beforeRejections.passages);
   const register = await post(paths.register, "kgm", registration);
   assert.equal(register.statusCode, 200, register.body);
   assert.equal(
@@ -158,6 +200,7 @@ try {
     contractAddress: config.contractAddress,
     passageId,
     correctInstitutionSigning: true,
+    invalidVehicleAndInsufficientFundsCreatedNoBlock: true,
     duplicateRequestPreservedHash: true,
     forbiddenOperatorRejected: true,
     sameBlockStateConsistent: true,

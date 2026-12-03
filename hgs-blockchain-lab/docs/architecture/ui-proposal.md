@@ -49,3 +49,11 @@ Klavye focus, semantik button/list/dialog, aria-live kısa status, okunabilir ko
 ## Onay konusu
 
 İki panelli görünüm, native CSS/SVG, ek UI/animation framework kullanmama ve polling önerisi. Component library veya maddi yerleşim değişikliği sonraki onaya gider. Uygulama onaydan sonra gerçek verilerle hazırlanıp görsel olarak kontrol edilecektir.
+
+## ADR-0014 uygulanan arayüz eki
+
+Sürücü yerine araç/plaka seçilir; kişi ve hesap kendiliğinden eşleşir. Aynı kişinin birden çok aracı aynı bakiye kartını kullanır. Okuma deneyleri daraltılabilir paneldedir. Tahsilat başlamadan yetersiz bakiye/kimlik çelişkisi yerel uyarıyla sonlanır; backend kayıt öncesi yeniden kontrol eder.
+
+Aktif aşamanın yanında sıradaki kurum/görev gösterilir. Araç okuma animasyonu ve kayıt receipt'ine bağlı gişeden çıkış ayrı; tahsilat, HGS komisyonu/net dağıtım ve operatör onayı ayrı işlem sahnesidir. Hareket başlangıcı kullanıcı eylemidir, başarı gerçek receipt sonrası gösterilir; tarihsel kayıt seçimi sahneyi yeniden oynatmaz. Mobil geçiş defteri iki sütunlu satırlara dönüşür. İşlem beklerken geçiş seçimini değiştirmek engellenir.
+
+Ağ başlığında sağlıklı/işlem bekleyen durum ayrımı görünür. Bağlantı hatasında son doğrulanmış veri ve blok gösterimi korunur. Geçiş tablosu ve seçili geçişin salt okunur kanıt indirmesi eklenmiştir. Yerel plaka etiketi zincir kanıtı sayılmaz; eski kayıtlara plaka uydurulmaz. Banka/hesapsız araç/otomatik ilerletme/replay arayüzü yoktur.

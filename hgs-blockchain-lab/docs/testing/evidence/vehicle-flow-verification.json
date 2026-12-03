@@ -1,0 +1,131 @@
+{
+  "timestamp": "2026-12-03T08:43:41.457Z",
+  "result": "PASS",
+  "decision": "ADR-0014",
+  "unitTests": {
+    "contracts": 17,
+    "api": 26,
+    "web": 25,
+    "total": 68
+  },
+  "reports": {
+    "api-unit.json": {
+      "timestamp": "2026-12-03T08:39:24.313Z",
+      "sourceHash": "322346cd528fb61ca6ab482e6b4a41e9b815a6d46e62ba325de654fc48625a81"
+    },
+    "web-unit.json": {
+      "timestamp": "2026-12-03T08:39:31.264Z",
+      "sourceHash": "83c3d2473593b498972a5113824fbfe4a335e1e84254359a34f8d4a608d11420"
+    },
+    "api-integration.json": {
+      "timestamp": "2026-12-03T08:36:49.845Z",
+      "sourceHash": "024f56e915b741e15ee10b186bb75b58eb7d8b605397071b55abafbde1ed9bfe"
+    },
+    "e2e.json": {
+      "timestamp": "2026-12-03T08:41:41.012Z",
+      "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
+    },
+    "observer.json": {
+      "timestamp": "2026-12-03T08:41:36.113Z",
+      "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
+    },
+    "contract-inspector.json": {
+      "timestamp": "2026-12-03T08:41:35.594Z",
+      "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
+    },
+    "runtime.json": {
+      "timestamp": "2026-12-03T08:42:00.710Z",
+      "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
+    },
+    "egress.json": {
+      "timestamp": "2026-12-03T08:42:29.147Z",
+      "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25"
+    },
+    "deployment.json": {
+      "timestamp": "2026-12-03T08:40:45.828Z",
+      "sourceHash": "0318edb0f544e855e5620e08d626463baa9b9f5bbcba2c0366643370f6383059"
+    }
+  },
+  "realBesuAndChrome": true,
+  "twoManualPassagesEightTransactions": true,
+  "rejectedInsufficientFundsAndPlateTagConflictsCreatedNoBlock": true,
+  "subsequentValidPassageSucceeded": true,
+  "readOnlyEvidenceDownload": true,
+  "desktopMobileScreenshotsInspected": true,
+  "mobileNoHorizontalOverflow": true,
+  "demoInstancePreserved": "demo",
+  "demoContractPreserved": "0xd38e51522B605FEd79857D8Cb8144c744A300703",
+  "demoAccountingAndPassagesPreserved": true,
+  "demoSnapshot": {
+    "blockNumber": 50,
+    "blockHash": "0x7e3f4d3452977d92d8eb9b2228a9b25f74491a125e98af5ea584be162db43824",
+    "customers": [
+      {
+        "id": "0x93faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156",
+        "balanceKurus": "40000"
+      },
+      {
+        "id": "0xeae7c0d372ba03ffe6269614044e34d3e441dbc21fa8061937258477f2b7b884",
+        "balanceKurus": "0"
+      },
+      {
+        "id": "0xbbe6e916b2c24c4eeaf8c7b95e0b8c7fb3013cf2e9b70e7da39c58442e947e5e",
+        "balanceKurus": "0"
+      }
+    ],
+    "operators": [
+      {
+        "id": "0x50ceef578f581d153463f03c4b42b83144de63104d49c0209aa0b8f4b62ade37",
+        "balanceKurus": "9800"
+      },
+      {
+        "id": "0x482533f7883dc3882cf1cb23179136839d48ce438ff63f4996b62303d8489d3a",
+        "balanceKurus": "0"
+      },
+      {
+        "id": "0xa67ef4561360fe6702fae29c7be684921484d10b58564417cf35c6121b4aee8e",
+        "balanceKurus": "0"
+      }
+    ],
+    "initialTotalKurus": "50000",
+    "pendingKurus": "0",
+    "pttKurus": "200",
+    "totalKurus": "50000",
+    "conserved": true,
+    "passages": [
+      {
+        "id": "0x7d92afa554f6be18a47c7f902f80e361237a19b0f2b911d4ddb183078e3376a7",
+        "customerId": "0x93faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156",
+        "routeId": "0xeadc3f3909ca307145b216eb8364e364a5fc2d8848b679b2217fa79206d89c08",
+        "operatorId": "0x50ceef578f581d153463f03c4b42b83144de63104d49c0209aa0b8f4b62ade37",
+        "amountKurus": "10000",
+        "commissionKurus": "200",
+        "status": 4,
+        "registeredAt": 1796237968
+      }
+    ]
+  },
+  "idleObservationSeconds": 12,
+  "idleHeight": 50,
+  "idleHeightStable": true,
+  "allSixServicesHealthy": true,
+  "chainReset": false,
+  "contractSourceChanged": false,
+  "blockPeriodsUnchanged": true,
+  "fullVerifyAllRerun": false,
+  "limitations": [
+    "Plates are synthetic and browser-local passage labels, not on-chain evidence.",
+    "No camera/OCR, bank, accountless vehicles, automatic progression, replay or durable transaction queue.",
+    "Twelve-second idle observation is not a 24-hour soak.",
+    "Validation tests deploy separate instances; test transactions remain on the same chain."
+  ],
+  "sourceScope": "e2e",
+  "sourceHash": "31430b27f48297d540644824af1b7b4ed2d62fec0da99763d4c59c644e042f25",
+  "planGate": {
+    "command": "npm run verify:plan -- --full",
+    "exitCode": 0,
+    "requirementCount": 70,
+    "requiredReportCount": 15
+  },
+  "formatAndWhitespaceChecks": "PASS"
+}

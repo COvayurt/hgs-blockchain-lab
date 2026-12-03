@@ -5,6 +5,8 @@ export interface Registration {
   passageId: string;
   customerId: string;
   routeId: string;
+  plate: string;
+  tagId?: string;
 }
 export interface PassageDTO {
   id: string;
@@ -75,6 +77,7 @@ export interface ConfigDTO {
   contractAddress: string;
   instance: string;
   customers: { id: string; name: string; enabled: boolean }[];
+  vehicles: { plate: string; tagId: string; customerId: string }[];
   operators: {
     id: string;
     key: OperatorKey;

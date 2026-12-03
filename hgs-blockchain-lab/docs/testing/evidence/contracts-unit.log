@@ -32,7 +32,7 @@ Running Mocha tests
     ✔ extends the demo with a funded second customer and an ERG route using configuration alone
 
 
-  17 passing (173ms)
+  17 passing (149ms)
 
 
 $ npm run typecheck -w blockchain

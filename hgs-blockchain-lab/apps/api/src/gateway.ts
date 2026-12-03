@@ -51,6 +51,7 @@ interface Manifest {
 }
 interface Demo {
   customers: { id: string; name: string; enabled: boolean }[];
+  vehicles: { plate: string; tagId: string; customerId: string }[];
   operators: { id: string; key: OperatorKey; name: string; color: string }[];
   routes: {
     id: string;
@@ -72,6 +73,10 @@ export class BesuGateway implements Gateway {
   private logs: EventDTO[] = [];
   private indexing?: Promise<void>;
   private signerLocks = new Map<string, Promise<void>>();
+  private reservations = new Map<
+    string,
+    { customerId: string; amount: bigint }
+  >();
   private pending = new Map<
     string,
     { fingerprint: string; promise: Promise<ActionResult> }
@@ -97,6 +102,10 @@ export class BesuGateway implements Gateway {
       contractAddress: manifest.contractAddress,
       instance: manifest.instance,
       customers: demo.customers.map((c) => ({ ...c, id: id(c.id) })),
+      vehicles: demo.vehicles.map((v) => ({
+        ...v,
+        customerId: id(v.customerId),
+      })),
       operators: demo.operators.map((o) => ({
         ...o,
         id: id(o.id),
@@ -497,7 +506,8 @@ export class BesuGateway implements Gateway {
         "BUSY",
         "Bekleyen işlemlerin tamamlanmasını bekleyin.",
       );
-    const previous = this.signerLocks.get(institution) ?? Promise.resolve();
+    // A single admission queue makes balance commitments atomic across operators.
+    const previous = this.signerLocks.get("ledger") ?? Promise.resolve();
     const promise = previous.then(() =>
       this.submit(action, institution, passageId, registration),
     );
@@ -505,18 +515,24 @@ export class BesuGateway implements Gateway {
       () => {},
       () => {},
     );
-    this.signerLocks.set(institution, tail);
+    this.signerLocks.set("ledger", tail);
     this.pending.set(key, { fingerprint, promise });
     try {
       const result = await promise;
-      if (result.status === "CONFIRMED") this.pending.delete(key);
+      if (result.status === "CONFIRMED") {
+        this.pending.delete(key);
+        this.reservations.delete(passageId.toLowerCase());
+      }
       return result;
     } catch (error) {
       this.pending.delete(key);
-      throw normalizeError(error, this.ledger);
+      const normalized = normalizeError(error, this.ledger);
+      if (normalized.code === "TRANSACTION_REVERTED")
+        this.reservations.delete(passageId.toLowerCase());
+      throw normalized;
     } finally {
-      if (this.signerLocks.get(institution) === tail)
-        this.signerLocks.delete(institution);
+      if (this.signerLocks.get("ledger") === tail)
+        this.signerLocks.delete("ledger");
     }
   }
 
@@ -559,6 +575,25 @@ export class BesuGateway implements Gateway {
         "DUPLICATE_PAYLOAD",
         "Geçiş kimliği farklı içerikle zaten kayıtlı.",
       );
+    if (action === "register") {
+      const normalizePlate = (plate: string) =>
+        plate.replace(/\s+/g, "").toUpperCase();
+      const vehicle = this.publicConfig.vehicles.find(
+        (v) => normalizePlate(v.plate) === normalizePlate(registration!.plate),
+      );
+      if (!vehicle || !same(vehicle.customerId, registration!.customerId))
+        throw new AppError(
+          409,
+          "VEHICLE_MISMATCH",
+          "Okunan plaka ile kişi/HGS hesabı eşleşmiyor. Zincire işlem gönderilmedi.",
+        );
+      if (registration!.tagId && registration!.tagId !== vehicle.tagId)
+        throw new AppError(
+          409,
+          "TAG_MISMATCH",
+          "Etiket ve plaka çelişiyor. Zincire işlem gönderilmedi.",
+        );
+    }
     const stage = { register: 0, collect: 1, distribute: 2, confirm: 3 }[
       action
     ];
@@ -592,6 +627,44 @@ export class BesuGateway implements Gateway {
         409,
         "InvalidState",
         "Önceki iş adımı henüz tamamlanmadı.",
+      );
+    if (action === "register") {
+      const snapshot = await this.snapshot();
+      const customer = snapshot.customers.find((c) =>
+        same(c.id, registration!.customerId),
+      );
+      if (!customer)
+        throw new AppError(404, "UnknownCustomer", "HGS hesabı bulunamadı.");
+      const registered = snapshot.passages.filter(
+        (p) => p.status === 1 && same(p.customerId, customer.id),
+      );
+      let reserved = registered.reduce(
+        (sum, p) => sum + BigInt(p.amountKurus),
+        0n,
+      );
+      for (const [pid, reservation] of this.reservations)
+        if (
+          same(reservation.customerId, customer.id) &&
+          !snapshot.passages.some((p) => same(p.id, pid))
+        )
+          reserved += reservation.amount;
+      const available = BigInt(customer.balanceKurus) - reserved;
+      if (available < BigInt(route.amountKurus))
+        throw new AppError(
+          409,
+          "InsufficientBalance",
+          `Kullanılabilir HGS bakiyesi yetersiz${reserved > 0n ? "; önceki geçişlerin tahsilatı bekleniyor" : ""}. Zincire işlem gönderilmedi.`,
+        );
+    }
+    if (
+      action === "collect" &&
+      BigInt(await this.ledger.getCustomerBalance(passage!.customerId)) <
+        BigInt(passage!.amountKurus)
+    )
+      throw new AppError(
+        409,
+        "InsufficientBalance",
+        "HGS bakiyesi yetersiz. Zincire işlem gönderilmedi.",
       );
     const signer = this.signers[institution];
     const [latest, pending] = await Promise.all(
@@ -632,6 +705,11 @@ export class BesuGateway implements Gateway {
       gasLimit: (gas * 12n) / 10n,
     });
     const hash = keccak256(signed);
+    if (action === "register")
+      this.reservations.set(passageId.toLowerCase(), {
+        customerId: registration!.customerId,
+        amount: BigInt(route.amountKurus),
+      });
     try {
       await this.provider.broadcastTransaction(signed);
     } catch {

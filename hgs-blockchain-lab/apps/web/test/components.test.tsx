@@ -10,6 +10,8 @@ import { ActionControls } from "../src/ActionControls";
 import { TransactionDetails } from "../src/TransactionDetails";
 import { App } from "../src/App";
 import { money } from "../src/api";
+import { RoadScene } from "../src/RoadScene";
+import { OperationScene } from "../src/OperationScene";
 import type { TransactionDTO } from "../../api/src/types";
 afterEach(() => {
   cleanup();
@@ -133,6 +135,7 @@ const config = {
   instance: "unit",
   contractAddress: "0x" + "4".repeat(40),
   customers: [{ id: id("1"), name: "Ayşe", enabled: true }],
+  vehicles: [{ plate: "34 DEM 001", customerId: id("1"), tagId: "TAG-001" }],
   operators: [
     {
       id: id("2"),
@@ -194,7 +197,9 @@ it("creates only an off-chain draft on the driver step", async () => {
     ),
   );
   fireEvent.click(screen.getByRole("button", { name: "Geçiş Yap" }));
-  expect(screen.getByText("Zincir dışı talep")).toBeTruthy();
+  await waitFor(() =>
+    expect(screen.getByText("Zincir dışı talep")).toBeTruthy(),
+  );
   expect(screen.queryByText("Transaction hash")).toBeNull();
   expect(fetch.mock.calls.every((call) => call[1]?.method !== "POST")).toBe(
     true,
@@ -203,6 +208,9 @@ it("creates only an off-chain draft on the driver step", async () => {
     (screen.getByRole("button", { name: /Geçişi Onayla/ }) as HTMLButtonElement)
       .disabled,
   ).toBe(true);
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /^KGM$/ })).toBeTruthy(),
+  );
   fireEvent.click(screen.getByRole("button", { name: /^KGM$/ }));
   expect(
     (screen.getByRole("button", { name: /Geçişi Onayla/ }) as HTMLButtonElement)
@@ -264,6 +272,9 @@ it("keeps the last block snapshot visible and disables writes during RPC failure
     expect(screen.getByTestId("customer-balance")).toBeTruthy(),
   );
   fireEvent.click(screen.getByRole("button", { name: "Geçiş Yap" }));
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /^KGM$/ })).toBeTruthy(),
+  );
   fireEvent.click(screen.getByRole("button", { name: /^KGM$/ }));
   expect(
     (screen.getByRole("button", { name: /Geçişi Onayla/ }) as HTMLButtonElement)
@@ -282,4 +293,99 @@ it("keeps the last block snapshot visible and disables writes during RPC failure
     (screen.getByRole("button", { name: /Geçişi Onayla/ }) as HTMLButtonElement)
       .disabled,
   ).toBe(true);
+});
+
+it("rejects an insufficient balance before a draft or POST exists", async () => {
+  const healthy = mockData();
+  const fetch = vi.fn(async (url: string, options?: RequestInit) =>
+    url === "/api/snapshot"
+      ? {
+          ok: true,
+          json: async () => ({
+            ...snapshot,
+            customers: [{ id: id("1"), balanceKurus: "5000" }],
+          }),
+        }
+      : healthy(url, options),
+  );
+  vi.stubGlobal("fetch", fetch);
+  render(<App />);
+  await waitFor(() =>
+    expect(screen.getByTestId("customer-balance")).toBeTruthy(),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Geçiş Yap" }));
+  await waitFor(
+    () =>
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Zincire işlem gönderilmedi",
+      ),
+    { timeout: 2000 },
+  );
+  expect(localStorage.getItem("hgs-lab-draft-v1")).toBeNull();
+  expect(fetch.mock.calls.every((call) => call[1]?.method !== "POST")).toBe(
+    true,
+  );
+  expect(screen.getByTestId("road-scene").getAttribute("data-phase")).toBe(
+    "rejected",
+  );
+});
+it("rejects a tag/plate conflict without posting or disabling the next attempt", async () => {
+  const fetch = mockData();
+  vi.stubGlobal("fetch", fetch);
+  render(<App />);
+  await waitFor(() =>
+    expect(screen.getByTestId("customer-balance")).toBeTruthy(),
+  );
+  fireEvent.change(screen.getByLabelText("Okuma durumu"), {
+    target: { value: "conflict" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Geçiş Yap" }));
+  await waitFor(
+    () =>
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Etiket ve plaka çelişiyor",
+      ),
+    { timeout: 2000 },
+  );
+  expect(fetch.mock.calls.every((call) => call[1]?.method !== "POST")).toBe(
+    true,
+  );
+  expect(
+    (screen.getByRole("button", { name: "Geçiş Yap" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(false);
+});
+it("uses separate physical crossing and receipt-driven settlement feedback", () => {
+  const { rerender } = render(
+    <>
+      <RoadScene
+        phase="ready"
+        plate="34 DEM 001"
+        operatorName="KGM"
+        color="blue"
+      />
+      <OperationScene
+        operation={{ action: "collect", status: "waiting", sequence: 1 }}
+        amount="10000"
+        commission="200"
+        operatorName="KGM"
+      />
+    </>,
+  );
+  expect(screen.getByTestId("road-scene").getAttribute("data-phase")).toBe(
+    "ready",
+  );
+  expect(screen.getByTestId("operation-scene").getAttribute("data-state")).toBe(
+    "waiting",
+  );
+  expect(screen.queryByText("Zincirde onaylandı")).toBeNull();
+  rerender(
+    <OperationScene
+      operation={{ action: "confirm", status: "confirmed", sequence: 2 }}
+      amount="10000"
+      commission="200"
+      operatorName="KGM"
+    />,
+  );
+  expect(screen.getByText(/yeni para hareketi oluşmaz/)).toBeTruthy();
 });

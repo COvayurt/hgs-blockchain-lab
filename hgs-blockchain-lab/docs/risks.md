@@ -44,3 +44,11 @@ Bir testin başarısı bağımsız security audit, yüksek yük kapasitesi veya 
 ## R-23 — Web filtre bootstrap sınırı
 
 Web Config.User=root başlangıç içindir; NGINX runtime UID101 ve bütün capability0 olarak doğrulandı. Bootstrap kendi namespace'inde dört sınırlı capability kullanır; host firewall/global Docker ayarı değişmez. Missing NET_ADMIN fixture'ında process exit4 ve HTTP açılmaması doğrulandı. DNS/IPv4/IPv6 yeni dış bağlantıları reject edilir; sadece API literalIP:3000 ve established cevaplar izinlidir. Host/Docker yöneticisi bu politikayı değiştirebilir; host sahibi güvenilen aktördür. OS paket vulnerability scan yapılmadı. API yeniden yaratılırsa web restart ile upstream IP tazelenir.
+
+## ADR-0014 sınırları
+
+- Plaka/etiket ve kişi eşleştirmesi sentetik demo konfigürasyonudur; kamera/OCR veya gerçek HGS bağlantısı değildir.
+- Plaka geçiş etiketi tarayıcı localStorage'ında kalır. Başka tarayıcı/eski kayıt için plaka bilinmez; dışa aktarmada browser-local etiketi zincirden doğrulanan transaction alanlarından ayrıdır.
+- Erken bakiye/taahhüt kabulü tek API instance'ının yönettiği kurum signer akışını korur. Yetkili anahtarla API dışından gönderilen işlemler için sıfır başarısız blok garantisi verilmez. Sözleşme iç muhasebeyi atomik korur.
+- Belirsiz gönderimin süreç çökmesi sonrası kalıcı kurtarılması kullanıcı talebiyle kapsam dışıdır. Yeni kalıcı işlem kuyruğu eklenmedi.
+- İlk kurulum ve açık test koşuları teknik transaction oluşturur; bunlar normal runtime'ın periyodik işlemleri değildir. Boş blok 86400 saniye bekler; tam kapatma veya 24 saat soak sonucu değildir.

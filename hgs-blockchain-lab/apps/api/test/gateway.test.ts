@@ -5,12 +5,16 @@ import { BesuGateway, AppError } from "../src/gateway.js";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const config: any = {
   customers: [{ id: "CUSTOMER_001", name: "Demo", enabled: true }],
+  vehicles: [
+    { plate: "34 DEM 001", tagId: "TAG-001", customerId: "CUSTOMER_001" },
+  ],
   operators: [{ id: "KGM", key: "kgm", name: "KGM", color: "blue" }],
   routes: [
     { id: "ROUTE_KGM", operatorKey: "kgm", name: "Demo", amountKurus: "10000" },
   ],
 };
 const abi = [
+  "function registerPassage(bytes32 passageId, bytes32 customerId, bytes32 routeId)",
   "function collectToll(bytes32 passageId)",
   "function getPassage(bytes32) view returns (uint256)",
 ];
@@ -131,6 +135,10 @@ function setup(
     rpcOverrides ?? (async () => "0x0"),
     5,
   );
+  Object.defineProperty(gateway.ledger, "getCustomerBalance", {
+    value: async () => 50000n,
+    configurable: true,
+  });
   return { gateway, provider };
 }
 test("checks actual chain ID before allowing contract interaction", async () => {
@@ -158,6 +166,7 @@ test("deduplicates simultaneous same-payload requests; conflicts cannot enter su
     passageId: id("p"),
     customerId: id("c"),
     routeId: id("r"),
+    plate: "34 DEM 001",
   };
   const first = gateway.action(
     "register",
@@ -248,4 +257,109 @@ test("restart with a pending signer nonce refuses an additional transaction", as
     gateway.action("collect", "ptt", id("p")),
     (e: any) => e instanceof AppError && e.code === "SIGNER_PENDING",
   );
+});
+
+function registrationFixture(balance = "50000", passages: any[] = []) {
+  let broadcasts = 0;
+  const { gateway } = setup({
+    broadcastTransaction: async () => {
+      broadcasts++;
+      return {};
+    },
+  });
+  gateway.verify = async () => {};
+  gateway.passage = async () => {
+    throw new AppError(404, "UnknownPassage", "missing");
+  };
+  gateway.snapshot = async () =>
+    ({
+      customers: [{ id: id("CUSTOMER_001"), balanceKurus: balance }],
+      passages,
+    }) as any;
+  const registration = {
+    passageId: id("first"),
+    customerId: id("CUSTOMER_001"),
+    routeId: id("ROUTE_KGM"),
+    plate: "34 dem 001",
+    tagId: "TAG-001",
+  };
+  return { gateway, registration, broadcasts: () => broadcasts };
+}
+test("insufficient balance is rejected before signing/broadcasting a registration", async () => {
+  const f = registrationFixture("5000");
+  await assert.rejects(
+    f.gateway.action(
+      "register",
+      "kgm",
+      f.registration.passageId,
+      f.registration,
+    ),
+    (e: any) => e.code === "InsufficientBalance",
+  );
+  assert.equal(f.broadcasts(), 0);
+});
+test("plate/person and tag conflicts never enter broadcast", async () => {
+  for (const patch of [
+    { plate: "06 DEM 999" },
+    { customerId: id("other") },
+    { tagId: "TAG-wrong" },
+  ]) {
+    const f = registrationFixture();
+    await assert.rejects(
+      f.gateway.action("register", "kgm", f.registration.passageId, {
+        ...f.registration,
+        ...patch,
+      }),
+      (e: any) => ["VEHICLE_MISMATCH", "TAG_MISMATCH"].includes(e.code),
+    );
+    assert.equal(f.broadcasts(), 0);
+  }
+});
+test("registered but uncollected commitments are reconstructed from chain state", async () => {
+  const f = registrationFixture("15000", [
+    {
+      id: id("older"),
+      customerId: id("CUSTOMER_001"),
+      status: 1,
+      amountKurus: "10000",
+    },
+  ]);
+  await assert.rejects(
+    f.gateway.action(
+      "register",
+      "kgm",
+      f.registration.passageId,
+      f.registration,
+    ),
+    (e: any) => e.code === "InsufficientBalance",
+  );
+  assert.equal(f.broadcasts(), 0);
+});
+test("registrations from different operators cannot reserve the same balance while a receipt is pending", async () => {
+  const f = registrationFixture("15000");
+  const otherRoute = {
+    ...f.gateway.config().routes[0],
+    id: id("ROUTE_OTOYOL"),
+    operatorKey: "otoyol" as const,
+  };
+  f.gateway.config().routes.push(otherRoute);
+  const second = {
+    ...f.registration,
+    passageId: id("second"),
+    routeId: otherRoute.id,
+  };
+  const outcomes = await Promise.allSettled([
+    f.gateway.action(
+      "register",
+      "kgm",
+      f.registration.passageId,
+      f.registration,
+    ),
+    f.gateway.action("register", "otoyol", second.passageId, second),
+  ]);
+  assert.equal(outcomes[0].status, "fulfilled");
+  assert.equal(outcomes[1].status, "rejected");
+  if (outcomes[1].status === "rejected")
+    assert.equal(outcomes[1].reason.code, "InsufficientBalance");
+  assert.equal(f.broadcasts(), 1);
 });

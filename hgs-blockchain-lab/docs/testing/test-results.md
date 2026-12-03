@@ -1,5 +1,15 @@
 # Test ve doğrulama sonuçları
 
+## Araç/plaka geliştirmesi — 2026-12-03 — son kabul
+
+[Final araç akışı raporu](evidence/vehicle-flow-verification.json). Son kaynakla 17 sözleşme + 26 API + 25 web = 68 birim test/typecheck/build geçti. API negatifleri: yetersiz bakiye ve kimlik/etiket çelişkisinde sıfır broadcast; zincirdeki tahsil edilmemiş taahhütler; farklı operatörlerin eşzamanlı taleplerinde aynı bakiyenin tekrar kullanılamaması; plaka zorunluluğu. Web negatifleri: yetersiz bakiye/etiket çelişkisinde taslak ve POST olmaması; receipt bekleme/onay görsellerinin ayrılması.
+
+Gerçek Besu API integration geçti: ayrı api-integration sözleşmesinde yetersiz bakiye, etiket/plaka/kişi ve güzergâh hataları block height/geçişleri değiştirmedi. Dört aşama, tekrar istekte aynı hash, muhasebe, API restart ve source doğrulaması korundu.
+
+Chrome son kabul 1 test/31.2 saniye: ayrı e2e instance'ında önce yetersiz bakiye/çelişki retleriyle sıfır yeni blok; ardından iki manuel geçiş/8 business transaction; %2 komisyon ve toplam eşitliği; her aşamada receipt temelli görsel onay; JSON download içeriği ve download sonrası sabit height; desktop/mobile screenshot incelemesi; mobil overflow yok; reduced motion; observer/source ve altı servisin restart kalıcılığı. İlk 32.2 saniyelik koşu sonrası görsel kontrolde mobil tablo düzeni düzeltildi ve son kaynakla tekrar doğrulandı.
+
+Runtime/anahtar/bundle/localhost izolasyonu ve web restart sonrası IPv4/IPv6/DNS dış erişim reddi, yetkisiz firewall değişiminin reddi, fail-closed fixture geçti. Deploy reuse/journal testi ayrı instance'da demo'ya dokunmadan geçti. Geliştirme öncesi demo contract/muhasebe/geçişleri birebir korundu; ayrı E2E sonunda demo restore edildi. 12 saniyelik son runtime idle gözleminde height sabit kaldı. Bu 24 saat soak değildir. Toplu verify:all tekrar koşulmadı; değişmeyen ağ/sözleşme raporları kendi tarih ve kaynak hash'leriyle korunur.
+
 ## 2026-12-02 — Onaylı yeni zincir
 
 [ADR-0013](../decisions/ADR-0013-approved-chain-reset.md) kapsamında yedek sonrası destructive reset exit0; arşivler tamamen okunup SHA-256 ile doğrulandı. Geri yükleme testi yapılmadı. [chain-reset.json](evidence/chain-reset.json) yeni genesis, onay, yedek, demo ve 15 raporun tarih/sourceHash bilgisini kaydeder.

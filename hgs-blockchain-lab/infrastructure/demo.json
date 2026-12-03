@@ -1,16 +1,78 @@
 {
   "customers": [
-    { "id": "CUSTOMER_001", "name": "Ayşe", "initialBalanceKurus": "50000", "enabled": true },
-    { "id": "CUSTOMER_002", "name": "Mehmet", "initialBalanceKurus": "0", "enabled": false },
-    { "id": "CUSTOMER_003", "name": "Zeynep", "initialBalanceKurus": "0", "enabled": false }
+    {
+      "id": "CUSTOMER_001",
+      "name": "Ayşe",
+      "initialBalanceKurus": "50000",
+      "enabled": true
+    },
+    {
+      "id": "CUSTOMER_002",
+      "name": "Mehmet",
+      "initialBalanceKurus": "0",
+      "enabled": true
+    },
+    {
+      "id": "CUSTOMER_003",
+      "name": "Zeynep",
+      "initialBalanceKurus": "0",
+      "enabled": true
+    }
   ],
   "operators": [
-    { "id": "KGM", "key": "kgm", "name": "KGM", "color": "#2563eb" },
-    { "id": "OTOYOL", "key": "otoyol", "name": "Otoyol A.Ş.", "color": "#0f766e" },
-    { "id": "ERG", "key": "erg", "name": "ERG Otoyol", "color": "#7c3aed" }
+    {
+      "id": "KGM",
+      "key": "kgm",
+      "name": "KGM",
+      "color": "#2563eb"
+    },
+    {
+      "id": "OTOYOL",
+      "key": "otoyol",
+      "name": "Otoyol A.Ş.",
+      "color": "#0f766e"
+    },
+    {
+      "id": "ERG",
+      "key": "erg",
+      "name": "ERG Otoyol",
+      "color": "#7c3aed"
+    }
   ],
   "routes": [
-    { "id": "ROUTE_KGM", "name": "KGM Otoyolu", "operatorKey": "kgm", "amountKurus": "10000" },
-    { "id": "ROUTE_OTOYOL", "name": "Otoyol A.Ş. Güzergâhı", "operatorKey": "otoyol", "amountKurus": "25000" }
+    {
+      "id": "ROUTE_KGM",
+      "name": "KGM Otoyolu",
+      "operatorKey": "kgm",
+      "amountKurus": "10000"
+    },
+    {
+      "id": "ROUTE_OTOYOL",
+      "name": "Otoyol A.Ş. Güzergâhı",
+      "operatorKey": "otoyol",
+      "amountKurus": "25000"
+    }
+  ],
+  "vehicles": [
+    {
+      "plate": "34 DEM 001",
+      "tagId": "TAG-001",
+      "customerId": "CUSTOMER_001"
+    },
+    {
+      "plate": "34 DEM 004",
+      "tagId": "TAG-004",
+      "customerId": "CUSTOMER_001"
+    },
+    {
+      "plate": "06 DEM 002",
+      "tagId": "TAG-002",
+      "customerId": "CUSTOMER_002"
+    },
+    {
+      "plate": "35 DEM 003",
+      "tagId": "TAG-003",
+      "customerId": "CUSTOMER_003"
+    }
   ]
 }

@@ -35,6 +35,7 @@ Plaka/gerçek kimlik on-chain tutulmaz. Demo isimleri sunum verisidir. Private k
 
 ## Onay sınırları
 
+- ADR-0014 araç/plaka, erken bakiye kontrolü ve UI/UX/animasyon/kanıt indirme kapsamı kullanıcı tarafından 2026-12-03 tarihinde onaylandı. Banka, hesapsız araç, otomatik ilerletme ve kalıcı iş kuyruğu eklenmez. Solidity/geçmiş/anahtarlar ve mevcut blok süreleri korunur.
 - İlk A1–A8, revize ADR-0009 ve ADR-0010 kullanıcı tarafından onaylandı. Onaylı kapsamın küçük uygulama ayrıntıları için yeniden izin istemeyin.
 - ADR-0011 ile Block Observer kullanıcı tarafından onaylandı ve uygulandı. Bu, zincir reseti veya ayrı source/bytecode viewer onayı değildir; final observer kanıtı `docs/testing/evidence/observer-verification.json` içindedir.
 - ADR-0012: kullanıcı sonradan Blockscout örneğiyle source/ABI/bytecode görünümünü açıkça istedi. Yeni onay bu read-only kod panelini kapsar; önceki “source viewer kapsam dışı” kayıtları tarihseldir. Reset hâlâ ayrı onay gerektirir. `scripts/export-contract.mjs` build aşamasında kaynakları tekrar derler; API runtime yalnız public bundle'ı sunar. Tam creation/runtime/immutable eşleşmeden verified göstermeyin.
@@ -65,7 +66,7 @@ npm run verify:plan -- --full
 ```
 
 - Değişiklikle ilgili anlamlı testleri çalıştırın. Kaynak değişmediğinde bütün suite'leri gereksiz yere tekrarlamayın. Yeni chain/reset sonrası gerçek ağ kanıtlarını yeniden üretin.
-- `verify:all` bütün zorunlu suite'leri sırayla çalıştırır. `verify:plan --full` gerçek testin yerine geçmez; şu an 65 gereksinim/15 zorunlu rapor ve sourceHash denetler. Yeni onaylı gereksinimler eklenirse sayıları ve matrisi birlikte güncelleyin.
+- `verify:all` bütün zorunlu suite'leri sırayla çalıştırır. `verify:plan --full` gerçek testin yerine geçmez; şu an 70 gereksinim/15 zorunlu rapor ve sourceHash denetler. Yeni onaylı gereksinimler eklenirse sayıları ve matrisi birlikte güncelleyin.
 - `scripts/evidence.mjs` test raporlarını kaynak fingerprint'ine bağlar. Eski hash'li sonucu güncelmiş gibi sunmayın. Tooling image kaynak kopyasını da taşır; infrastructure/template değişiminden sonra gerektiğinde yeniden build edin. İçerideki ve host'taki kaynak aynı olmalıdır.
 - Idle-block gözlemini başka işlem gönderen testle paralel koşmayın. Quorum testlerinde ilerleme için pending test transaction gerekir; idle durumda height artmasını beklemeyin.
 - `test:e2e:stack` ayrı contract deploy eder, API instance'ını geçici değiştirir, web'i yeniden başlatır, sonunda önceki demo instance'ına döner. Playwright mevcut Chrome channel'ını kullanır. Kullanıcı demo bakiyesini resetlemeyin.

@@ -60,7 +60,7 @@ for (const file of files) {
 }
 const trace = await readFile("docs/traceability.md", "utf8");
 const rows = [...trace.matchAll(/^\|\s+(REQ-\d+)\s+\|/gm)].map((m) => m[1]);
-assert.equal(rows.length, 65);
+assert.equal(rows.length, 70);
 assert.equal(new Set(rows).size, rows.length);
 for (const name of [
   "compose.yaml",

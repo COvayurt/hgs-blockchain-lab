@@ -135,7 +135,21 @@ export function createApp(
     {
       schema: {
         params: params({ operator: operators }),
-        body: params({ passageId: hash, customerId: hash, routeId: hash }),
+        body: {
+          ...params({
+            passageId: hash,
+            customerId: hash,
+            routeId: hash,
+            plate: { type: "string", minLength: 1, maxLength: 20 },
+          }),
+          properties: {
+            passageId: hash,
+            customerId: hash,
+            routeId: hash,
+            plate: { type: "string", minLength: 1, maxLength: 20 },
+            tagId: { type: "string", minLength: 1, maxLength: 40 },
+          },
+        },
       },
     },
     async (request, reply) => {

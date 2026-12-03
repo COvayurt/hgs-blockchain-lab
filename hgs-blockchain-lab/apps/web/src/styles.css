@@ -1921,3 +1921,439 @@ h1 {
     margin-left: 5px;
   }
 }
+
+/* Vehicle-first flow: motion follows user intent and confirmed chain state. */
+.vehicle-selector {
+  margin-bottom: 18px;
+}
+.vehicle-selector label {
+  display: block;
+  color: #42556d;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vehicle-selector select,
+.vehicle-selector input {
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px;
+  border: 1px solid #c7d3df;
+  border-radius: 8px;
+  background: white;
+  color: #19334c;
+  font: inherit;
+}
+.vehicle-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+}
+.vehicle-account > div {
+  display: grid;
+  gap: 4px;
+}
+.vehicle-account > div:last-child {
+  margin-left: auto;
+}
+.vehicle-account span:not(.plate-badge),
+.vehicle-account small {
+  font-size: 12px;
+  color: #52677e;
+}
+.vehicle-account strong {
+  font-size: 16px;
+  color: #19334c;
+}
+.plate-badge {
+  padding: 9px 12px;
+  border: 2px solid #273d52;
+  border-left: 9px solid #2861ad;
+  border-radius: 6px;
+  color: #172d43;
+  background: white;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.reading-experiments {
+  padding: 11px 13px;
+  border: 1px solid #dce5ec;
+  border-radius: 8px;
+  background: #f6f9fb;
+}
+.reading-experiments summary {
+  cursor: pointer;
+  color: #425c76;
+  font-size: 12px;
+  font-weight: 650;
+}
+.reading-experiments label {
+  margin-top: 12px;
+}
+.reading-experiments p,
+.ledger-note {
+  font-size: 12px;
+  color: #536a80;
+  line-height: 1.7;
+}
+.validation-error {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #e4b4ab;
+  border-radius: 9px;
+  background: #fff2ee;
+  color: #8c3428;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.validation-error p {
+  margin: 5px 0 0;
+}
+.next-step-note {
+  display: grid;
+  gap: 5px;
+  margin: 16px 0 12px;
+  padding: 12px;
+  border-left: 3px solid #3572a9;
+  background: #f0f6fa;
+}
+.next-step-note span {
+  color: #52677e;
+  font-size: 12px;
+}
+.next-step-note strong {
+  color: #193e61;
+  font-size: 14px;
+}
+.cancel-draft {
+  margin-top: 9px;
+  width: 100%;
+}
+.road-caption {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #40566e;
+  padding: 5px;
+}
+.road-scene {
+  overflow: hidden;
+  padding-bottom: 19px;
+}
+.road-scene .car {
+  transition: none;
+  transform: translateX(0);
+}
+.road-ready .car,
+.road-rejected .car {
+  transform: translateX(128px);
+}
+.road-passed .car {
+  transform: translateX(460px);
+}
+.road-animate.road-passed .car {
+  transition: transform 1.4s ease-in-out 0.3s;
+}
+.road-scanning .car {
+  animation: approach-gate 0.85s ease-out forwards;
+}
+.barrier-arm {
+  transform-origin: 391px 111px;
+}
+.road-passed .barrier-arm {
+  transform: rotate(-80deg);
+}
+.road-animate .barrier-arm {
+  transition: transform 0.35s ease;
+}
+.gate-signal {
+  fill: #d9a845;
+}
+.road-passed .gate-signal {
+  fill: #299575;
+}
+.road-rejected .gate-signal {
+  fill: #c94b3c;
+}
+.plate-scan {
+  opacity: 0;
+}
+.road-scanning .plate-scan {
+  animation: scan-plate 0.3s ease-in-out 3;
+}
+@keyframes approach-gate {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(128px);
+  }
+}
+@keyframes scan-plate {
+  50% {
+    opacity: 0.8;
+  }
+}
+.operation-scene {
+  margin-top: 15px;
+  padding: 16px;
+  background: #f2f7fa;
+  border: 1px solid #d5e2eb;
+  border-radius: 10px;
+  color: #28465f;
+}
+.operation-scene.resting {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.operation-symbol {
+  font-size: 26px;
+  color: #467c9c;
+}
+.operation-scene strong {
+  font-size: 13px;
+}
+.operation-scene p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0 0;
+  color: #4d657b;
+}
+.operation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.operation-heading > span {
+  font-size: 11px;
+  color: #526a80;
+}
+.operation-route {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 17px;
+}
+.operation-node {
+  flex: 0 1 36%;
+  padding: 10px 7px;
+  border: 1px solid #c8d9e4;
+  background: white;
+  border-radius: 7px;
+  font-size: 12px;
+  text-align: center;
+}
+.operation-track {
+  flex: 1;
+  height: 2px;
+  background: #c5d6e1;
+  position: relative;
+}
+.operation-packet {
+  position: absolute;
+  top: -11px;
+  left: 0;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: #497d9f;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+}
+.operation-scene.waiting .operation-packet {
+  animation: packet-wait 1.2s ease-in-out infinite;
+}
+.operation-scene.confirmed .operation-packet {
+  left: calc(100% - 24px);
+  background: #26836c;
+  animation: packet-delivered 0.7s ease-out;
+}
+.operation-scene.error {
+  background: #fff4ef;
+  border-color: #e2b9ab;
+}
+.operation-scene.error .operation-packet {
+  background: #aa4e3b;
+}
+.distribution-branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+}
+.distribution-branches span {
+  padding: 6px 8px;
+  border: 1px dashed #adc7d7;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.distribute.confirmed .distribution-branches span {
+  animation: branch-confirmed 0.6s ease-out;
+  border-style: solid;
+  border-color: #8bbca9;
+}
+.confirm.confirmed .operation-node:last-child {
+  animation: branch-confirmed 0.6s ease-out;
+  border-color: #7aaf97;
+}
+@keyframes packet-wait {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+@keyframes packet-delivered {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 24px);
+  }
+}
+@keyframes branch-confirmed {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.phase-2 .flow-arrow,
+.phase-3 .flow-arrow {
+  animation: none;
+}
+.passage-ledger {
+  margin-top: 24px;
+}
+.passage-table-scroll {
+  overflow-x: auto;
+}
+.passage-ledger table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.passage-ledger th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: #51677e;
+  padding: 12px;
+  border-bottom: 1px solid #cddae5;
+}
+.passage-ledger td {
+  padding: 12px;
+  border-bottom: 1px solid #e4ebf1;
+  white-space: nowrap;
+}
+.passage-ledger tr.selected {
+  background: #eef5fa;
+}
+.passage-ledger td button {
+  display: grid;
+  gap: 5px;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: #1d4f75;
+}
+.passage-ledger td button small {
+  font-size: 12px;
+  color: #52677e;
+}
+.evidence-download {
+  margin-bottom: 15px;
+}
+.step-explanation,
+.hint,
+.simulation-disclaimer {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #52677e;
+}
+@media (min-width: 1101px) {
+  .workspace {
+    grid-template-columns: minmax(420px, 1.1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .vehicle-account {
+    gap: 10px;
+  }
+  .vehicle-account > div:last-child {
+    margin-left: 0;
+  }
+  .operation-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .operation-node {
+    font-size: 11px;
+  }
+  .passage-ledger td,
+  .passage-ledger th {
+    padding: 10px 7px;
+  }
+}
+.motion-off *,
+.motion-off *::before,
+.motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .road-scanning .car {
+    transform: translateX(128px);
+  }
+}
+.passage-ledger {
+  padding: 23px;
+}
+@media (max-width: 600px) {
+  .passage-ledger {
+    padding: 16px;
+  }
+  .passage-ledger thead {
+    display: none;
+  }
+  .passage-ledger tbody {
+    display: block;
+  }
+  .passage-ledger tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid #d4e1ea;
+    padding: 10px 5px;
+  }
+  .passage-ledger td {
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 6px;
+  }
+  .passage-ledger td:nth-child(2) {
+    text-align: right;
+  }
+  .passage-ledger td:last-child {
+    text-align: right;
+  }
+  .passage-ledger .tag {
+    white-space: normal;
+  }
+}

@@ -63,3 +63,9 @@ Tüm hücreler kuruştur.
 Backend/UI bir taslak için sentetik bytes32 passageId üretir ve retry'da aynı ID kullanır. Contract aynı ID'yi yeniden kaydetmez. API aynı ID ile farklı içerik gelirse 409 döndürür. State guard ikinci collection/distribution/receipt'i reddeder. Aynı fiziksel geçiş için kötü niyetle farklı ID üretildiğini zincir tek başına anlayamaz; gerçek sensör/oracle ve gerçek dünya duplicate tespiti kapsam dışıdır. Demo UI tek aktif taslak ve sabit iş akışıyla kazara çoğaltmayı azaltır.
 
 Gelecekte Mehmet/Zeynep'e başlangıç fonu veya ERG'ye tarife verilmesi yeni constructor konfigürasyonu/test senaryosuyla mümkündür. Çalışan mevcut sözleşmede para basma veya key değiştirme yolu eklenmeyecektir; canlı veri migrasyonu MVP dışındadır.
+
+## ADR-0014 erken kabul ve kullanıcı geri bildirimi
+
+Araç seçimi → simüle plaka okuma → kişi/HGS hesabı eşleşmesi → bakiye/taahhüt kontrolü → zincir dışı taslak. İlk REGISTERED işleminden önce backend aynı kontrolleri gerçek zincir durumuyla tekrarlar. Yetersiz bakiye veya kimlik/etiket çelişkisinde bu istek transaction/blok üretmez. Ağ diğer geçerli işlemleri aynı kesinleşmiş zincir üzerinde işler; hata fork/reorg gerektirmez.
+
+Kayıt, tahsilat, dağıtım ve operatör alındı onayı manuel kalır. Fiziksel araç kayıt receipt'iyle gişeden çıkar; mali mutabakat ayrı animasyonda devam eder. Polling ve animasyon transaction üretmez. İlk deploy ve açıkça çalıştırılan testler teknik transaction üretebilir. Boş blok beklemesi 86400 saniye, işlemli periyot 2 saniye korunur.

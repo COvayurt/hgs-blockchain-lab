@@ -1,16 +1,22 @@
 export function RoadScene({
-  active,
-  settled = false,
+  phase,
+  plate,
   operatorName,
   color,
+  animate = false,
 }: {
-  active: boolean;
-  settled?: boolean;
+  phase: "idle" | "scanning" | "ready" | "passed" | "rejected";
+  plate: string;
   operatorName: string;
   color: string;
+  animate?: boolean;
 }) {
   return (
-    <div className={`road-scene ${active ? "active" : ""}`}>
+    <div
+      className={`road-scene road-${phase} ${animate ? "road-animate" : ""}`}
+      data-testid="road-scene"
+      data-phase={phase}
+    >
       <svg
         viewBox="0 0 540 175"
         role="img"
@@ -51,8 +57,19 @@ export function RoadScene({
           />
           <rect x="360" y="91" width="19" height="13" rx="2" fill="#c7dde6" />
           <rect x="387" y="107" width="5" height="28" fill="#708697" />
-          <path d="M391 111H421" stroke="#f87171" strokeWidth="5" />
-          <circle cx="402" cy="75" r="4" fill="#34d399" />
+          <path
+            className="barrier-arm"
+            d="M391 111H421"
+            stroke="#f87171"
+            strokeWidth="5"
+          />
+          <circle cx="402" cy="75" r="4" className="gate-signal" />
+          <path
+            className="plate-scan"
+            d="M336 83L270 147"
+            stroke="#38bdf8"
+            strokeWidth="3"
+          />
           <text
             x="378"
             y="36"
@@ -73,14 +90,22 @@ export function RoadScene({
           <circle cx="151" cy="145" r="8" fill="#132139" />
           <circle cx="101" cy="145" r="3" fill="#b8cadb" />
           <circle cx="151" cy="145" r="3" fill="#b8cadb" />
+          <rect x="103" y="128" width="47" height="10" rx="2" fill="white" />
+          <text x="126" y="135" textAnchor="middle" fontSize="6" fill="#172b42">
+            {plate}
+          </text>
         </g>
       </svg>
       <span className="road-caption">
-        {settled
-          ? "Geçiş ve kurumlar arası mutabakat tamamlandı"
-          : active
-            ? "Geçiş talebi hazır · kurum adımlarını tamamlayın"
-            : "Bir sürücü ve güzergâh seçerek başlayın"}
+        {
+          {
+            idle: "Araç hazır · plaka okumasını başlatın",
+            scanning: "Araç yaklaşıyor · plaka okunuyor",
+            ready: "Plaka eşleşti · operatör kaydı bekleniyor",
+            passed: "Geçiş kaydı onaylandı · mali adımlar elle devam eder",
+            rejected: "Okuma tamamlandı · geçiş başlatılamadı",
+          }[phase]
+        }
       </span>
     </div>
   );
