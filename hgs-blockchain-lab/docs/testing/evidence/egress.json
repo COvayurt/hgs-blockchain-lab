@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-12-02T18:27:43.127Z",
+  "result": "PASS",
+  "localhostHttp": 200,
+  "localhostApi": 200,
+  "internalApiAllowed": true,
+  "runtimeUid": 101,
+  "runtimeCapabilities": "all zero including bounding set",
+  "noNewPrivileges": true,
+  "policy": {
+    "policy": "deny-external-v1",
+    "apiIp": "172.22.0.2",
+    "apiPort": 3000
+  },
+  "ipv4": "-P OUTPUT DROP\n-A OUTPUT -d 127.0.0.11/32 -j REJECT --reject-with icmp-port-unreachable\n-A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A OUTPUT -d 127.0.0.1/32 -j ACCEPT\n-A OUTPUT -d 172.22.0.2/32 -p tcp -m tcp --dport 3000 -j ACCEPT\n-A OUTPUT -j REJECT --reject-with icmp-port-unreachable\n",
+  "ipv6": "-P OUTPUT DROP\n-A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A OUTPUT -d ::1/128 -j ACCEPT\n-A OUTPUT -j REJECT --reject-with icmp6-port-unreachable\n",
+  "denied": [
+    {
+      "name": "external-ipv4",
+      "exitCode": 1
+    },
+    {
+      "name": "external-ipv6",
+      "exitCode": 1
+    },
+    {
+      "name": "external-dns",
+      "exitCode": 143
+    },
+    {
+      "name": "change-firewall-as-nginx",
+      "exitCode": 4
+    }
+  ],
+  "rejectPacketsBefore": 38,
+  "rejectPacketsAfter": 58,
+  "failClosedWithoutNetAdmin": true,
+  "failClosedExitCode": 4,
+  "failClosedFixture": "hgs-lab-web-failclosed-1796236062908",
+  "fixtureStoppedAndRetained": true,
+  "verifiedAfterWebRestart": true,
+  "limitation": "Kernel rules and bounded probes; host owner and Docker administrator remain trusted.",
+  "sourceScope": "e2e",
+  "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+}

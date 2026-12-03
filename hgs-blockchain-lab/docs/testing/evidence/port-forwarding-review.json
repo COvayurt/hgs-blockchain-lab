@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-11-26T08:25:01.101Z",
+  "result": "CONFIRMED_CONFIG_MATCH_NETWORK_LIMITATION",
+  "reviewedFiles": [
+    "infrastructure/docker/Web.Dockerfile",
+    "infrastructure/docker/nginx.conf",
+    "compose.yaml",
+    ".env"
+  ],
+  "composeWebPort": {
+    "mode": "ingress",
+    "host_ip": "127.0.0.1",
+    "target": 8080,
+    "published": "8080",
+    "protocol": "tcp"
+  },
+  "composeConfigHashMatchesRuntime": true,
+  "nginxConfigHash": "fe91c889b7b9cd7d7fb7d3b17b762a42e55188434de5e22d5d78ac3f00b2e276",
+  "runtimeNginxConfigMatchesSource": true,
+  "nginxSyntaxValid": true,
+  "listeningAddress": "0.0.0.0:8080",
+  "internalHttpSuccess": true,
+  "imageExposedPorts": {
+    "8080/tcp": {}
+  },
+  "requestedBindings": {
+    "8080/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "8080"
+      }
+    ]
+  },
+  "effectiveBindings": {
+    "8080/tcp": []
+  },
+  "hostHttp": {
+    "exitCode": 7,
+    "status": "000"
+  },
+  "freshDockerCliReproduction": {
+    "name": "hgs-lab-port-check-1795681494647",
+    "imageId": "sha256:49a658f2c7e598d871d51e94594a450dac15ba1e3f7a116d191a4b5365e83ca6",
+    "internalHttpSuccess": true,
+    "requestedBindings": {
+      "8080/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18080"
+        }
+      ]
+    },
+    "effectiveBindings": {
+      "8080/tcp": []
+    },
+    "networks": [
+      "hgs-blockchain-lab_app"
+    ],
+    "gateway": "",
+    "hostHttp": {
+      "exitCode": 7,
+      "status": "000"
+    }
+  },
+  "fixtureStopped": true,
+  "fixtureRetained": true,
+  "externalNetworkAdded": false,
+  "blockchainDataChanged": false,
+  "limitation": "No normal-bridge control test was run, to preserve the requested no-egress policy."
+}

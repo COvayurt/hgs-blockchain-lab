@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-11-28T18:49:55.375Z",
+  "commands": [
+    [
+      "run",
+      "test:contracts"
+    ],
+    [
+      "run",
+      "typecheck",
+      "-w",
+      "blockchain"
+    ]
+  ],
+  "exitCode": 0,
+  "testsPassed": 17,
+  "result": "PASS",
+  "sourceScope": "contracts",
+  "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+}

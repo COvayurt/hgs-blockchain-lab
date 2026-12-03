@@ -1,0 +1,10 @@
+.git
+.local
+.env
+**/node_modules
+**/dist
+**/cache
+**/artifacts
+playwright-report
+test-results
+infrastructure/.generated

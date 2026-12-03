@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-12-02T18:27:23.213Z",
+  "result": "PASS",
+  "address": "0x0570aaa5c92f181d0149d3b8ad2a00a56c0f7594",
+  "selectedTransaction": "0x2b3fb6861d42a5e0c61767a7cedf47c9865cd00889b6c61901091d4f4c0f1cbd",
+  "selectedBlock": 20,
+  "observedAtBlock": 27,
+  "deployment": {
+    "transactionHash": "0xff12b2e69871edd6a785b318766a518fc06a481e4bdd14a412c88fca16210b2a",
+    "blockNumber": 19
+  },
+  "verification": {
+    "status": "VERIFIED",
+    "reason": "Yerel kaynaklar aynı solc ayarlarıyla derlendi. Creation bytecode deploy işlemiyle; constructor immutable değerleri uygulanmış runtime bytecode ağdaki kodla tam eşleşti.",
+    "creationMatch": true,
+    "runtimeMatch": true
+  },
+  "runtimeBytecodeHash": "0xb039ed2d38ba7df8201d214925648e74e5c740b24889591f80468bf19de0a678",
+  "sourceDigest": "0x8804e2b0ab7d0c571d03bf327b4afe56c39247cc7238562d95e7e27e2970314b",
+  "sourceFiles": [
+    "npm/@openzeppelin/contracts@5.7.0/access/AccessControl.sol",
+    "npm/@openzeppelin/contracts@5.7.0/access/IAccessControl.sol",
+    "npm/@openzeppelin/contracts@5.7.0/utils/Context.sol",
+    "npm/@openzeppelin/contracts@5.7.0/utils/introspection/ERC165.sol",
+    "npm/@openzeppelin/contracts@5.7.0/utils/introspection/IERC165.sol",
+    "project/contracts/HGSSettlement.sol"
+  ],
+  "sourceAndImportsVisible": true,
+  "abiAndBytecodeVisible": true,
+  "directURLReload": true,
+  "mobileNoHorizontalOverflow": true,
+  "externalVerificationServiceUsed": false,
+  "blockchainDataDeleted": false,
+  "sourceScope": "e2e",
+  "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+}

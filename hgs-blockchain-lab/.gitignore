@@ -1,0 +1,12 @@
+node_modules/
+.local/
+.env
+**/dist/
+**/artifacts/
+**/cache/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+.idea/
+infrastructure/.generated/

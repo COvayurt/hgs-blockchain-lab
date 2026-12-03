@@ -1,0 +1,118 @@
+{
+  "timestamp": "2026-11-26T06:59:31.789Z",
+  "result": "PASS_WITH_DEVELOPMENT_FINDINGS",
+  "lockHash": "d6e09b399e8ed30b483585b07561147ff8f10ffcd2f171984da6203ac51567d4",
+  "runtimeApi": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "fullDevelopmentTree": {
+    "info": 0,
+    "low": 0,
+    "moderate": 3,
+    "high": 6,
+    "critical": 0,
+    "total": 9
+  },
+  "findings": [
+    {
+      "name": "@nomicfoundation/hardhat-ethers",
+      "severity": "high",
+      "direct": true,
+      "range": ">=4.0.0-next.0",
+      "advisories": [],
+      "fixAvailable": {
+        "name": "@nomicfoundation/hardhat-ethers",
+        "version": "4.0.13",
+        "isSemVerMajor": true
+      }
+    },
+    {
+      "name": "@nomicfoundation/hardhat-ethers-chai-matchers",
+      "severity": "high",
+      "direct": true,
+      "range": "*",
+      "advisories": [],
+      "fixAvailable": false
+    },
+    {
+      "name": "@nomicfoundation/hardhat-mocha",
+      "severity": "high",
+      "direct": true,
+      "range": "*",
+      "advisories": [],
+      "fixAvailable": false
+    },
+    {
+      "name": "@nomicfoundation/hardhat-zod-utils",
+      "severity": "high",
+      "direct": false,
+      "range": "*",
+      "advisories": [],
+      "fixAvailable": false
+    },
+    {
+      "name": "glob",
+      "severity": "moderate",
+      "direct": false,
+      "range": "9.0.0 - 14.0.1",
+      "advisories": [
+        {
+          "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+          "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+          "range": ">=9.0.0 <=14.0.1"
+        }
+      ],
+      "fixAvailable": false
+    },
+    {
+      "name": "hardhat",
+      "severity": "high",
+      "direct": true,
+      "range": ">=3.0.0-next.0",
+      "advisories": [],
+      "fixAvailable": false
+    },
+    {
+      "name": "minimatch",
+      "severity": "moderate",
+      "direct": false,
+      "range": "7.0.0 - 11.0.0",
+      "advisories": [
+        {
+          "title": "minimatch has potential denial of service via globparts amplification",
+          "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+          "range": ">=7.0.0 <11.0.1"
+        }
+      ],
+      "fixAvailable": false
+    },
+    {
+      "name": "mocha",
+      "severity": "moderate",
+      "direct": true,
+      "range": "11.0.0-beta || >=11.0.1",
+      "advisories": [],
+      "fixAvailable": false
+    },
+    {
+      "name": "zod",
+      "severity": "high",
+      "direct": false,
+      "range": "<4.6.6",
+      "advisories": [
+        {
+          "title": "Zod can exhaust memory while validating oversized constrained collections",
+          "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+          "range": "<4.6.6"
+        }
+      ],
+      "fixAvailable": false
+    }
+  ],
+  "limitation": "npm advisory database only; this is not an OS image scan or security audit. No force/major upgrade was applied."
+}

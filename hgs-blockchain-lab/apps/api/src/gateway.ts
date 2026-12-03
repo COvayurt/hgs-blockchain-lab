@@ -1,0 +1,810 @@
+import { readFile, readdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import {
+  Contract,
+  JsonRpcProvider,
+  Wallet,
+  id,
+  keccak256,
+  type Log,
+  type InterfaceAbi,
+} from "ethers";
+import type {
+  Action,
+  ActionResult,
+  BlockDTO,
+  ConfigDTO,
+  EventDTO,
+  Gateway,
+  InstitutionKey,
+  NetworkDTO,
+  OperatorKey,
+  PassageDTO,
+  Registration,
+  SnapshotDTO,
+  TransactionDTO,
+  ContractDTO,
+} from "./types.js";
+import {
+  inspectContract,
+  type SourceBundle,
+  type ContractManifest,
+} from "./contract-inspection.js";
+
+export class AppError extends Error {
+  constructor(
+    public statusCode: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+interface Manifest {
+  instance: string;
+  chainId: string;
+  genesisHash: string;
+  contractAddress: string;
+  runtimeBytecodeHash: string;
+  deploymentBlock: number;
+  abi: InterfaceAbi;
+}
+interface Demo {
+  customers: { id: string; name: string; enabled: boolean }[];
+  operators: { id: string; key: OperatorKey; name: string; color: string }[];
+  routes: {
+    id: string;
+    name: string;
+    operatorKey: OperatorKey;
+    amountKurus: string;
+  }[];
+}
+type Rpc = (method: string, params?: unknown[], url?: string) => Promise<any>;
+const readJSON = async (path: string) =>
+  JSON.parse(await readFile(path, "utf8"));
+const hex = (n: number) => `0x${n.toString(16)}`;
+const numeric = (s: string) => Number(BigInt(s));
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+export class BesuGateway implements Gateway {
+  readonly ledger: Contract;
+  private indexedTo: number;
+  private logs: EventDTO[] = [];
+  private indexing?: Promise<void>;
+  private signerLocks = new Map<string, Promise<void>>();
+  private pending = new Map<
+    string,
+    { fingerprint: string; promise: Promise<ActionResult> }
+  >();
+  private readonly publicConfig: ConfigDTO;
+  constructor(
+    readonly manifest: Manifest,
+    readonly demo: Demo,
+    readonly signers: Record<InstitutionKey, Wallet>,
+    readonly provider: JsonRpcProvider,
+    readonly rpc: Rpc,
+    readonly receiptTimeout = 20000,
+    readonly contractReader?: (address: string) => Promise<ContractDTO | null>,
+  ) {
+    this.ledger = new Contract(
+      manifest.contractAddress,
+      manifest.abi,
+      provider,
+    );
+    this.indexedTo = manifest.deploymentBlock - 1;
+    this.publicConfig = {
+      chainId: manifest.chainId,
+      contractAddress: manifest.contractAddress,
+      instance: manifest.instance,
+      customers: demo.customers.map((c) => ({ ...c, id: id(c.id) })),
+      operators: demo.operators.map((o) => ({
+        ...o,
+        id: id(o.id),
+        address: signers[o.key].address,
+      })),
+      routes: demo.routes.map((r) => ({ ...r, id: id(r.id) })),
+      pttAddress: signers.ptt.address,
+    };
+  }
+  config() {
+    return this.publicConfig;
+  }
+  async contract(address: string): Promise<ContractDTO> {
+    if (!this.contractReader)
+      throw new AppError(
+        503,
+        "SOURCE_UNAVAILABLE",
+        "Sözleşme kaynak paketi kullanılamıyor.",
+      );
+    const result = await this.contractReader(address);
+    if (!result)
+      throw new AppError(
+        404,
+        "NO_CONTRACT_CODE",
+        "Bu adreste çalışan sözleşme kodu yok; normal hesap olabilir.",
+      );
+    return result;
+  }
+  async verify() {
+    if (
+      BigInt(await this.rpc("eth_chainId")) !== 6642026n ||
+      this.manifest.chainId !== "6642026"
+    )
+      throw new AppError(
+        503,
+        "WRONG_CHAIN",
+        "Beklenen özel blokzincire bağlı değil.",
+      );
+    const genesis = await this.rpc("eth_getBlockByNumber", ["0x0", false]);
+    if (
+      genesis.hash !== this.manifest.genesisHash ||
+      keccak256(await this.provider.getCode(this.manifest.contractAddress)) !==
+        this.manifest.runtimeBytecodeHash
+    )
+      throw new AppError(
+        503,
+        "WRONG_DEPLOYMENT",
+        "Zincir veya sözleşme kimliği uyuşmuyor.",
+      );
+    if (!same(await this.ledger.pttSigner(), this.signers.ptt.address))
+      throw new AppError(503, "WRONG_SIGNER", "PTT imza adresi uyuşmuyor.");
+    for (const op of this.publicConfig.operators)
+      if (!same(await this.ledger.operatorSigners(op.id), op.address))
+        throw new AppError(
+          503,
+          "WRONG_SIGNER",
+          "Operatör imza adresi uyuşmuyor.",
+        );
+    for (const route of this.publicConfig.routes) {
+      const actual = await this.ledger.getRoute(route.id);
+      if (
+        String(actual.amountKurus) !== route.amountKurus ||
+        actual.operatorId !==
+          this.publicConfig.operators.find((o) => o.key === route.operatorKey)
+            ?.id
+      )
+        throw new AppError(
+          503,
+          "WRONG_TARIFF",
+          "Demo tarifesi sözleşmeyle uyuşmuyor.",
+        );
+    }
+  }
+  private decode(
+    log: Pick<
+      Log,
+      "topics" | "data" | "transactionHash" | "blockNumber" | "index"
+    >,
+  ): EventDTO | null {
+    const parsed = this.ledger.interface.parseLog(log);
+    if (
+      !parsed ||
+      ![
+        "PassageRegistered",
+        "TollCollected",
+        "RevenueDistributed",
+        "ReceiptConfirmed",
+      ].includes(parsed.name)
+    )
+      return null;
+    const args = Object.fromEntries(
+      parsed.fragment.inputs.map((input, index) => [
+        input.name,
+        String(parsed.args[index]),
+      ]),
+    );
+    return {
+      name: parsed.name,
+      passageId: args.passageId,
+      args,
+      transactionHash: log.transactionHash,
+      blockNumber: log.blockNumber,
+      logIndex: log.index,
+    };
+  }
+  private async index(head: number): Promise<void> {
+    if (this.indexing) {
+      await this.indexing;
+      return this.index(head);
+    }
+    this.indexing = (async () => {
+      for (let from = this.indexedTo + 1; from <= head; from += 5000) {
+        const to = Math.min(head, from + 4999);
+        const logs = await this.provider.getLogs({
+          address: this.manifest.contractAddress,
+          fromBlock: from,
+          toBlock: to,
+        });
+        for (const log of logs) {
+          const decoded = this.decode(log);
+          if (decoded) this.logs.push(decoded);
+        }
+        this.indexedTo = to;
+      }
+    })();
+    try {
+      await this.indexing;
+    } finally {
+      this.indexing = undefined;
+    }
+  }
+  private passageDTO(passageId: string, value: any): PassageDTO {
+    return {
+      id: passageId,
+      customerId: value.customerId,
+      routeId: value.routeId,
+      operatorId: value.operatorId,
+      amountKurus: String(value.amountKurus),
+      commissionKurus: String(value.commissionKurus),
+      status: Number(value.status),
+      registeredAt: Number(value.registeredAt),
+    };
+  }
+  async passage(passageId: string) {
+    try {
+      return this.passageDTO(
+        passageId,
+        await this.ledger.getPassage(passageId),
+      );
+    } catch (error) {
+      throw normalizeError(error, this.ledger);
+    }
+  }
+  async snapshot(): Promise<SnapshotDTO> {
+    const head = numeric(await this.rpc("eth_blockNumber"));
+    await this.index(head);
+    const opts = { blockTag: head };
+    const totals = await this.ledger.getAccountingTotals(opts);
+    const customers = await Promise.all(
+      this.publicConfig.customers.map(async (c) => ({
+        id: c.id,
+        balanceKurus: String(await this.ledger.getCustomerBalance(c.id, opts)),
+      })),
+    );
+    const operators = await Promise.all(
+      this.publicConfig.operators.map(async (o) => ({
+        id: o.id,
+        balanceKurus: String(await this.ledger.getOperatorBalance(o.id, opts)),
+      })),
+    );
+    const ids = this.logs
+      .filter((e) => e.name === "PassageRegistered" && e.blockNumber <= head)
+      .slice(-50)
+      .map((e) => e.passageId!);
+    const passages = await Promise.all(
+      ids.map(async (p) =>
+        this.passageDTO(p, await this.ledger.getPassage(p, opts)),
+      ),
+    );
+    const total =
+      totals.customers + totals.pending + totals.operators + totals.commission;
+    return {
+      blockNumber: head,
+      blockHash: (await this.rpc("eth_getBlockByNumber", [hex(head), false]))
+        .hash,
+      customers,
+      operators,
+      initialTotalKurus: String(totals.initial),
+      pendingKurus: String(totals.pending),
+      pttKurus: String(totals.commission),
+      totalKurus: String(total),
+      conserved: total === totals.initial,
+      passages,
+    };
+  }
+  async history(passageId: string) {
+    await this.passage(passageId);
+    await this.index(numeric(await this.rpc("eth_blockNumber")));
+    const hashes = [
+      ...new Set(
+        this.logs
+          .filter((e) => same(e.passageId ?? "", passageId))
+          .map((e) => e.transactionHash),
+      ),
+    ];
+    return Promise.all(hashes.map((hash) => this.transaction(hash)));
+  }
+  async transaction(hash: string): Promise<TransactionDTO> {
+    const tx = await this.rpc("eth_getTransactionByHash", [hash]);
+    if (!tx)
+      throw new AppError(
+        404,
+        "UNKNOWN_TRANSACTION",
+        "İşlem henüz node tarafından bulunamadı.",
+      );
+    const receipt = await this.rpc("eth_getTransactionReceipt", [hash]);
+    let decodedCall: TransactionDTO["decodedCall"] = null;
+    if (tx.to && same(tx.to, this.manifest.contractAddress)) {
+      try {
+        const decoded = this.ledger.interface.parseTransaction({
+          data: tx.input ?? "0x",
+          value: tx.value ?? "0x0",
+        });
+        if (decoded)
+          decodedCall = {
+            name: decoded.name,
+            signature: decoded.signature,
+            args: Object.fromEntries(
+              decoded.fragment.inputs.map((input, i) => [
+                input.name || `arg${i}`,
+                String(decoded.args[i]),
+              ]),
+            ),
+          };
+      } catch {
+        // Unknown selector or malformed input remains visible as raw calldata.
+      }
+    }
+    const events: EventDTO[] = [];
+    for (const log of receipt?.logs ?? []) {
+      if (!same(log.address, this.manifest.contractAddress)) continue;
+      const decoded = this.decode({
+        ...log,
+        blockNumber: numeric(log.blockNumber),
+        index: numeric(log.logIndex),
+      });
+      if (decoded) events.push(decoded);
+    }
+    return {
+      hash,
+      from: tx.from,
+      to: tx.to,
+      institution:
+        [
+          ...this.publicConfig.operators.map((o) => ({
+            address: o.address,
+            name: o.name,
+          })),
+          { address: this.publicConfig.pttAddress, name: "PTT / HGS" },
+        ].find((o) => same(o.address, tx.from))?.name ?? null,
+      status: receipt
+        ? receipt.status === "0x1"
+          ? "CONFIRMED"
+          : "REVERTED"
+        : "PENDING",
+      blockNumber: receipt ? numeric(receipt.blockNumber) : null,
+      blockHash: receipt?.blockHash ?? null,
+      gasUsed: receipt ? String(BigInt(receipt.gasUsed)) : null,
+      gasPrice: receipt
+        ? String(BigInt(receipt.effectiveGasPrice ?? tx.gasPrice))
+        : null,
+      events,
+      input: tx.input ?? "0x",
+      valueWei: String(BigInt(tx.value ?? "0x0")),
+      nonce: numeric(tx.nonce ?? "0x0"),
+      contractAddress: receipt?.contractAddress ?? null,
+      decodedCall,
+    };
+  }
+  async block(value: string): Promise<BlockDTO> {
+    const hash = /^0x[0-9a-fA-F]{64}$/.test(value);
+    const block = await this.rpc(
+      hash ? "eth_getBlockByHash" : "eth_getBlockByNumber",
+      [hash ? value : hex(Number(value)), false],
+    );
+    if (!block) throw new AppError(404, "UNKNOWN_BLOCK", "Blok bulunamadı.");
+    return {
+      number: numeric(block.number),
+      hash: block.hash,
+      parentHash: block.parentHash,
+      timestamp: numeric(block.timestamp),
+      gasUsed: String(BigInt(block.gasUsed)),
+      gasLimit: String(BigInt(block.gasLimit)),
+      baseFeePerGas:
+        block.baseFeePerGas == null
+          ? null
+          : String(BigInt(block.baseFeePerGas)),
+      stateRoot: block.stateRoot,
+      transactionsRoot: block.transactionsRoot,
+      receiptsRoot: block.receiptsRoot,
+      miner: block.miner,
+      extraData: block.extraData,
+      nonce: block.nonce,
+      difficulty: String(BigInt(block.difficulty)),
+      size: numeric(block.size),
+      transactions: block.transactions,
+    };
+  }
+  async blocks(before?: number, limit = 10) {
+    const head = numeric(await this.rpc("eth_blockNumber"));
+    const start = Math.min(before ?? head, head);
+    return Promise.all(
+      Array.from({ length: Math.min(limit, start + 1) }, (_, i) =>
+        this.block(String(start - i)),
+      ),
+    );
+  }
+  async network(): Promise<NetworkDTO> {
+    const height = numeric(await this.rpc("eth_blockNumber"));
+    const validators = await this.rpc("qbft_getValidatorsByBlockNumber", [
+      hex(height),
+    ]);
+    const nodes = await Promise.all(
+      ["kgm", "ptt", "otoyol", "erg"].map(async (name) => {
+        try {
+          const url = `http://besu-${name}:8545`;
+          return {
+            name,
+            reachable: true,
+            height: numeric(await this.rpc("eth_blockNumber", [], url)),
+            peers: numeric(await this.rpc("net_peerCount", [], url)),
+          };
+        } catch {
+          return { name, reachable: false, height: null, peers: null };
+        }
+      }),
+    );
+    let proposerMetrics = null;
+    try {
+      proposerMetrics = await this.rpc("qbft_getSignerMetrics", [
+        hex(Math.max(1, height - 100)),
+        hex(height),
+      ]);
+    } catch {
+      /* optional API information */
+    }
+    return { chainId: "6642026", height, validators, proposerMetrics, nodes };
+  }
+
+  async action(
+    action: Action,
+    institution: InstitutionKey,
+    passageId: string,
+    registration?: Registration,
+  ): Promise<ActionResult> {
+    if (
+      (action === "collect" || action === "distribute") !==
+      (institution === "ptt")
+    )
+      throw new AppError(
+        403,
+        "WRONG_INSTITUTION",
+        "Bu adım için doğru kurumu seçin.",
+      );
+    const key = `${passageId.toLowerCase()}:${action}`;
+    const fingerprint = JSON.stringify({ institution, registration });
+    const existing = this.pending.get(key);
+    if (existing) {
+      if (existing.fingerprint !== fingerprint)
+        throw new AppError(
+          409,
+          "DUPLICATE_PAYLOAD",
+          "Aynı geçiş kimliği farklı içerikle kullanılamaz.",
+        );
+      const prior = await existing.promise;
+      if (prior.status !== "CONFIRMED") {
+        try {
+          const transaction = await this.transaction(prior.transactionHash);
+          if (transaction.status === "CONFIRMED") {
+            this.pending.delete(key);
+            return {
+              ...prior,
+              status: "CONFIRMED",
+              submitted: true,
+              transaction,
+              duplicate: true,
+            };
+          }
+        } catch {
+          /* pending or unknown; do not send a new transaction */
+        }
+      }
+      return { ...prior, duplicate: true };
+    }
+    if (this.pending.size >= 16)
+      throw new AppError(
+        429,
+        "BUSY",
+        "Bekleyen işlemlerin tamamlanmasını bekleyin.",
+      );
+    const previous = this.signerLocks.get(institution) ?? Promise.resolve();
+    const promise = previous.then(() =>
+      this.submit(action, institution, passageId, registration),
+    );
+    const tail = promise.then(
+      () => {},
+      () => {},
+    );
+    this.signerLocks.set(institution, tail);
+    this.pending.set(key, { fingerprint, promise });
+    try {
+      const result = await promise;
+      if (result.status === "CONFIRMED") this.pending.delete(key);
+      return result;
+    } catch (error) {
+      this.pending.delete(key);
+      throw normalizeError(error, this.ledger);
+    } finally {
+      if (this.signerLocks.get(institution) === tail)
+        this.signerLocks.delete(institution);
+    }
+  }
+
+  private async submit(
+    action: Action,
+    institution: InstitutionKey,
+    passageId: string,
+    registration?: Registration,
+  ): Promise<ActionResult> {
+    await this.verify();
+    let passage: PassageDTO | undefined;
+    try {
+      passage = await this.passage(passageId);
+    } catch (error) {
+      if (!(error instanceof AppError) || error.code !== "UnknownPassage")
+        throw error;
+    }
+    if (!passage && action !== "register")
+      throw new AppError(404, "UnknownPassage", "Geçiş bulunamadı.");
+    const route = this.publicConfig.routes.find((r) =>
+      same(r.id, registration?.routeId ?? passage?.routeId ?? ""),
+    );
+    if (action === "register" && !registration)
+      throw new AppError(400, "MISSING_REGISTRATION", "Geçiş bilgisi eksik.");
+    if (!route) throw new AppError(400, "UnknownRoute", "Güzergâh bulunamadı.");
+    if (institution !== "ptt" && route.operatorKey !== institution)
+      throw new AppError(
+        403,
+        "WrongOperator",
+        "Operatör yalnız kendi geçişini kaydedebilir ve onaylayabilir.",
+      );
+    if (
+      passage &&
+      registration &&
+      (!same(passage.customerId, registration.customerId) ||
+        !same(passage.routeId, registration.routeId))
+    )
+      throw new AppError(
+        409,
+        "DUPLICATE_PAYLOAD",
+        "Geçiş kimliği farklı içerikle zaten kayıtlı.",
+      );
+    const stage = { register: 0, collect: 1, distribute: 2, confirm: 3 }[
+      action
+    ];
+    const event = {
+      register: "PassageRegistered",
+      collect: "TollCollected",
+      distribute: "RevenueDistributed",
+      confirm: "ReceiptConfirmed",
+    }[action];
+    const state = passage?.status ?? 0;
+    if (state > stage) {
+      const transaction = (await this.history(passageId)).find((t) =>
+        t.events.some((e) => e.name === event),
+      );
+      if (!transaction)
+        throw new AppError(
+          503,
+          "HISTORY_UNAVAILABLE",
+          "İşlem geçmişi henüz doğrulanamadı.",
+        );
+      return {
+        transactionHash: transaction.hash,
+        status: "CONFIRMED",
+        submitted: true,
+        duplicate: true,
+        transaction,
+      };
+    }
+    if (state !== stage)
+      throw new AppError(
+        409,
+        "InvalidState",
+        "Önceki iş adımı henüz tamamlanmadı.",
+      );
+    const signer = this.signers[institution];
+    const [latest, pending] = await Promise.all(
+      ["latest", "pending"].map((tag) =>
+        this.rpc("eth_getTransactionCount", [signer.address, tag]),
+      ),
+    );
+    if (latest !== pending)
+      throw new AppError(
+        409,
+        "SIGNER_PENDING",
+        "Kurumun önceki işlemi bekliyor; yeni işlem gönderilmedi.",
+      );
+    const method = {
+      register: "registerPassage",
+      collect: "collectToll",
+      distribute: "distributeRevenue",
+      confirm: "confirmReceipt",
+    }[action];
+    const args =
+      action === "register"
+        ? [passageId, registration!.customerId, registration!.routeId]
+        : [passageId];
+    const request = await this.ledger
+      .getFunction(method)
+      .populateTransaction(...args);
+    const tx = {
+      ...request,
+      chainId: 6642026n,
+      nonce: numeric(pending),
+      type: 0,
+      gasPrice: 0n,
+      value: 0n,
+    };
+    const gas = await signer.estimateGas(tx);
+    const signed = await signer.signTransaction({
+      ...tx,
+      gasLimit: (gas * 12n) / 10n,
+    });
+    const hash = keccak256(signed);
+    try {
+      await this.provider.broadcastTransaction(signed);
+    } catch {
+      try {
+        await this.transaction(hash);
+      } catch {
+        return {
+          transactionHash: hash,
+          status: "SUBMISSION_UNKNOWN",
+          submitted: false,
+        };
+      }
+    }
+    let receipt;
+    try {
+      receipt = await this.provider.waitForTransaction(
+        hash,
+        1,
+        this.receiptTimeout,
+      );
+    } catch (error: any) {
+      if (error.code !== "TIMEOUT") throw error;
+    }
+    if (!receipt)
+      return { transactionHash: hash, status: "PENDING", submitted: true };
+    if (receipt.status !== 1)
+      throw new AppError(
+        409,
+        "TRANSACTION_REVERTED",
+        "İşlem blokta başarısız oldu; muhasebe değişmedi.",
+      );
+    const transaction = await this.transaction(hash);
+    if (
+      !transaction.events.some(
+        (e) => e.name === event && same(e.passageId ?? "", passageId),
+      )
+    )
+      throw new AppError(
+        503,
+        "EVENT_MISMATCH",
+        "Receipt alındı ancak beklenen event doğrulanamadı.",
+      );
+    return {
+      transactionHash: hash,
+      status: "CONFIRMED",
+      submitted: true,
+      transaction,
+    };
+  }
+  close() {
+    this.provider.destroy();
+  }
+}
+
+export function normalizeError(error: any, ledger?: Contract): AppError {
+  if (error instanceof AppError) return error;
+  let name = error?.revert?.name;
+  const data = error?.data ?? error?.info?.error?.data;
+  if (!name && ledger && typeof data === "string") {
+    try {
+      name = ledger.interface.parseError(data)?.name;
+    } catch {
+      /* unknown revert */
+    }
+  }
+  const messages: Record<string, string> = {
+    UnknownPassage: "Geçiş bulunamadı.",
+    UnknownCustomer: "Sürücü bulunamadı.",
+    UnknownRoute: "Güzergâh bulunamadı.",
+    UnknownOperator: "Operatör bulunamadı.",
+    InsufficientBalance: "HGS bakiyesi yetersiz.",
+    InvalidState: "Geçiş bu işlem için uygun durumda değil.",
+    DuplicatePassage: "Geçiş zaten kayıtlı.",
+    WrongOperator: "Bu geçiş başka bir operatöre ait.",
+    WrongPTT: "PTT imza yetkisi gerekli.",
+    AccessControlUnauthorizedAccount: "Kurumun bu işleme yetkisi yok.",
+  };
+  if (name && messages[name])
+    return new AppError(
+      name.startsWith("Unknown")
+        ? 404
+        : name.startsWith("Wrong") ||
+            name === "AccessControlUnauthorizedAccount"
+          ? 403
+          : 409,
+      name,
+      messages[name],
+    );
+  return new AppError(
+    503,
+    "RPC_UNAVAILABLE",
+    "Blokzincir bağlantısı veya işlem sonucu doğrulanamadı.",
+  );
+}
+
+export async function loadGateway(
+  instance = process.env.DEMO_INSTANCE ?? "demo",
+) {
+  if (!/^[a-z][a-z0-9-]{0,30}$/.test(instance))
+    throw Error("Invalid deployment instance");
+  const deploymentDir =
+    process.env.DEPLOYMENT_DIR ?? resolve(".local/deployment");
+  const manifest: Manifest = await readJSON(
+    resolve(deploymentDir, `${instance}.json`),
+  );
+  const demo: Demo = await readJSON("infrastructure/demo.json");
+  const url = process.env.RPC_URL ?? "http://besu-ptt:8545";
+  const provider = new JsonRpcProvider(url, undefined, {
+    cacheTimeout: -1,
+    pollingInterval: 500,
+  });
+  const signers = {} as Record<InstitutionKey, Wallet>;
+  for (const name of ["kgm", "ptt", "otoyol", "erg"] as const)
+    signers[name] = new Wallet(
+      (
+        await readFile(
+          resolve(process.env.SECRETS_DIR ?? ".local/secrets", `${name}.key`),
+          "utf8",
+        )
+      ).trim(),
+      provider,
+    );
+  const rpc: Rpc = async (method, params = [], endpoint = url) => {
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: AbortSignal.timeout(5000),
+      });
+      const result = (await response.json()) as any;
+      if (!response.ok || result.error) throw Error("RPC rejected request");
+      return result.result;
+    } catch {
+      throw new AppError(
+        503,
+        "RPC_UNAVAILABLE",
+        "Blokzincir bağlantısı kurulamadı.",
+      );
+    }
+  };
+  const bundle: SourceBundle = await readJSON(
+    "infrastructure/.generated/contract-source.json",
+  );
+  const contractReader = async (address: string) => {
+    let registered: ContractManifest | null = null;
+    for (const name of await readdir(deploymentDir)) {
+      if (!/^[a-z][a-z0-9-]{0,30}\.json$/.test(name)) continue;
+      const item = await readJSON(resolve(deploymentDir, name));
+      if (
+        same(item.contractAddress ?? "", address) &&
+        item.genesisHash === manifest.genesisHash
+      ) {
+        registered = item;
+        break;
+      }
+    }
+    return inspectContract(rpc, address, bundle, registered);
+  };
+  const gateway = new BesuGateway(
+    manifest,
+    demo,
+    signers,
+    provider,
+    rpc,
+    20000,
+    contractReader,
+  );
+  try {
+    await gateway.verify();
+    return gateway;
+  } catch (error) {
+    gateway.close();
+    throw error;
+  }
+}

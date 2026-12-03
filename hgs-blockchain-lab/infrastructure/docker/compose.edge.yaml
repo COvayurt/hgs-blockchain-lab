@@ -1,0 +1,8 @@
+# Compatibility override: the guarded edge network is now in compose.yaml.
+# The web entrypoint must enforce deny-external-v1 before nginx starts.
+services:
+  web:
+    networks: [app, edge]
+networks:
+  edge:
+    driver: bridge

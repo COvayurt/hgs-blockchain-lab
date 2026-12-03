@@ -1,0 +1,233 @@
+{
+  "timestamp": "2026-12-02T18:29:02.792084+00:00",
+  "result": "PASS",
+  "decision": "ADR-0013",
+  "approval": "User explicitly approved the disclosed backup and destructive reset scope with olur. This applies only to this reset.",
+  "resetConfirmationCommandSucceeded": true,
+  "resetScriptSha256": "d4f28a69bee24de09a81d3ac5cfb2844146b498550a59be0ec8875b1b18b5d45",
+  "backupDirectory": ".local/backups/pre-reset-20261202T182122Z",
+  "backupVerification": {
+    "timestamp": "2026-12-02T18:21:26.582326+00:00",
+    "result": "PASS",
+    "consistentStoppedBackup": true,
+    "volumes": [
+      "hgs-blockchain-lab_kgm-data",
+      "hgs-blockchain-lab_ptt-data",
+      "hgs-blockchain-lab_otoyol-data",
+      "hgs-blockchain-lab_erg-data",
+      "hgs-blockchain-lab_deployment"
+    ],
+    "previousRunningServices": [
+      "api",
+      "besu-erg",
+      "besu-kgm",
+      "besu-otoyol",
+      "besu-ptt",
+      "web"
+    ],
+    "archives": [
+      {
+        "file": "metadata.tar.gz",
+        "bytes": 5194,
+        "members": 53,
+        "sha256": "fc9b047ebd41ed95c140dce01ee3296122a3f81c13a99ba36c6f7a278f5f9797"
+      },
+      {
+        "file": "volumes.tar.gz",
+        "bytes": 21387520,
+        "members": 350,
+        "sha256": "ee0b05b56f2a71682793cb70052d33cfe88e0698548cfc239700436c806adc27"
+      },
+      {
+        "file": "historical-evidence.tar.gz",
+        "bytes": 1639408,
+        "members": 33,
+        "sha256": "da6af61dcf495e3d493f8d169dd8c3f23fb4447272828d73249bd721763cf2bc"
+      }
+    ],
+    "restoreTestExecuted": false
+  },
+  "oldChain": {
+    "genesisHash": "0x49e5713618eb5f5581e6020d3975be5f8aad807165f1cba9d524a05cc8a722c6",
+    "snapshotBlock": 9113
+  },
+  "newChain": {
+    "genesisHash": "0xaa952690bb7aeaa2ddf70d1fac39211d689c3bf87b0553c6f57ea8e658ad7cac",
+    "chainId": "6642026",
+    "heightAtVerification": 27,
+    "nodes": [
+      {
+        "name": "kgm",
+        "reachable": true,
+        "height": 27,
+        "peers": 3
+      },
+      {
+        "name": "ptt",
+        "reachable": true,
+        "height": 27,
+        "peers": 3
+      },
+      {
+        "name": "otoyol",
+        "reachable": true,
+        "height": 27,
+        "peers": 3
+      },
+      {
+        "name": "erg",
+        "reachable": true,
+        "height": 27,
+        "peers": 3
+      }
+    ],
+    "validators": [
+      "0x2cbe838da8dc8f3530a665664116719d0ef157e4",
+      "0x3978d8d2cf79086a35207da4761868cd954b4ea2",
+      "0x4c541ba901422126692beada9cbbdff951680622",
+      "0xdd3282ad8b77bf4637ed18f089c41f6c90976f7d"
+    ],
+    "emptyBlockPeriodSeconds": 86400,
+    "transactionBlockPeriodSeconds": 2,
+    "historicalTransitionsCopied": false
+  },
+  "demo": {
+    "instance": "demo",
+    "contractAddress": "0xd38e51522B605FEd79857D8Cb8144c744A300703",
+    "customerKurus": "50000",
+    "passageCount": 0,
+    "pendingKurus": "0",
+    "pttKurus": "0",
+    "totalKurus": "50000",
+    "conserved": true,
+    "sourceVerification": {
+      "status": "VERIFIED",
+      "reason": "Yerel kaynaklar aynı solc ayarlarıyla derlendi. Creation bytecode deploy işlemiyle; constructor immutable değerleri uygulanmış runtime bytecode ağdaki kodla tam eşleşti.",
+      "creationMatch": true,
+      "runtimeMatch": true
+    }
+  },
+  "envPreservedByteForByte": true,
+  "identitiesRenewed": true,
+  "allSixServicesHealthy": true,
+  "requiredReportCount": 15,
+  "requiredReports": {
+    "network": {
+      "timestamp": "2026-12-02T18:23:43.027Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507",
+      "execution": "rerun on new chain"
+    },
+    "network-operations": {
+      "timestamp": "2026-12-02T18:24:56.905Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507",
+      "execution": "rerun on new chain"
+    },
+    "permissioning": {
+      "timestamp": "2026-12-02T18:26:33.615Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507",
+      "execution": "rerun on new chain"
+    },
+    "empty-blocks": {
+      "timestamp": "2026-12-02T18:24:08.294Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507",
+      "execution": "rerun on new chain"
+    },
+    "contracts-unit": {
+      "timestamp": "2026-11-28T18:49:55.375Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea",
+      "execution": "reused unchanged source evidence"
+    },
+    "api-unit": {
+      "timestamp": "2026-11-28T18:49:57.216Z",
+      "sourceScope": "api",
+      "sourceHash": "595d71178204fa668bc0ff0d00273b07dfc58d4c7988395bfefa1bd820de807b",
+      "execution": "reused unchanged source evidence"
+    },
+    "web-unit": {
+      "timestamp": "2026-11-28T18:51:19.087Z",
+      "sourceScope": "web",
+      "sourceHash": "5442c1ef7906f3b4d2232ca3ee3869ff84a6d87f72d0cfe568ad95bab67145e0",
+      "execution": "reused unchanged source evidence"
+    },
+    "contract-smoke": {
+      "timestamp": "2026-12-02T18:26:45.495Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea",
+      "execution": "rerun on new chain"
+    },
+    "api-integration": {
+      "timestamp": "2026-12-02T18:26:53.659Z",
+      "sourceScope": "integration",
+      "sourceHash": "89b7d447205841ad6c15c42c0a2356d83438b18c6aacb488aec91168c3619965",
+      "execution": "rerun on new chain"
+    },
+    "e2e": {
+      "timestamp": "2026-12-02T18:27:28.629Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5",
+      "execution": "rerun on new chain"
+    },
+    "observer": {
+      "timestamp": "2026-12-02T18:27:23.763Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5",
+      "execution": "rerun on new chain"
+    },
+    "contract-inspector": {
+      "timestamp": "2026-12-02T18:27:23.213Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5",
+      "execution": "rerun on new chain"
+    },
+    "runtime": {
+      "timestamp": "2026-12-02T18:27:36.064Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5",
+      "execution": "rerun on new chain"
+    },
+    "egress": {
+      "timestamp": "2026-12-02T18:27:43.127Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5",
+      "execution": "rerun on new chain"
+    },
+    "deployment": {
+      "timestamp": "2026-12-02T18:26:55.784Z",
+      "sourceScope": "deployment",
+      "sourceHash": "7caddeb0cc8787f3c49df7966050cdef2c499dc7e884e14e99d8b319e7b38e12",
+      "execution": "rerun on new chain"
+    }
+  },
+  "realChainReportsRerun": 12,
+  "unitReportsReusedWithoutSourceChanges": 3,
+  "applicationSourceChanged": false,
+  "imagesReusedWithMatchingSourceFingerprint": true,
+  "fullVerifyAllRerun": false,
+  "permissioningFirstAttempt": {
+    "result": "FAIL",
+    "reason": "The helper still used the old fixture RPC hostname; the new fixture was stopped and retained.",
+    "resolution": "Reran the same assertions with the helper RPC endpoint pointing to the separate new fixture.",
+    "rerunResult": "PASS"
+  },
+  "permissioningFixture": "hgs-blockchain-lab-peer-probe-20261202182457",
+  "limitations": [
+    "Backup archives were fully read and checksummed; restore was not tested.",
+    "Idle observations lasted 12 seconds before and after a transaction; no 24-hour soak.",
+    "Deploy and verification transactions remain in the new chain history.",
+    "Default permissioning command still protects the original fixture by refusing a different genesis."
+  ],
+  "sourceScope": "network",
+  "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507",
+  "planGate": {
+    "command": "npm run verify:plan -- --full",
+    "exitCode": 0,
+    "requirements": 65,
+    "requiredReports": 15,
+    "pendingADRs": 0
+  }
+}

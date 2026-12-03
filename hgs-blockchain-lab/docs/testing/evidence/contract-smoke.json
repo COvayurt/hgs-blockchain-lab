@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-12-02T18:26:45.495Z",
+  "instance": "smoke",
+  "contractAddress": "0x909a513a89982D23808273325e638d581c983700",
+  "deploymentTransaction": "0xc86fc50bfde85e3c85881b0a407582c2d27682e9e6003c0a8d3c9863c309d0ca",
+  "nativeCurrencyRequired": false,
+  "transactions": [
+    {
+      "hash": "0x34c0e0271642803dc32aebd49b1a3200c9e5e780a74cd22f379018b27bdce402",
+      "from": "0x1400b8121CCC156cfA1dc8ec5E398A459C0CF5eD",
+      "blockNumber": 10,
+      "blockHash": "0x344e5dea1a46a2405d9ff3d5ec9d7b96c1fc07591b2d29c4253bbc39a743e4fb",
+      "gasUsed": "214659",
+      "gasPrice": "0",
+      "event": "PassageRegistered"
+    },
+    {
+      "hash": "0x021dea3a98af40e25402640562c453764e64cb151de1b9bf605a5fa26d719360",
+      "from": "0x0a79ea98F17362dE318506e26a5DD897C52217fB",
+      "blockNumber": 11,
+      "blockHash": "0x288cdc43c8b6587dc510a1f93ea78f8aa3f400842838d756f689b6e51f879238",
+      "gasUsed": "69578",
+      "gasPrice": "0",
+      "event": "TollCollected"
+    },
+    {
+      "hash": "0x99c11c23afe5f1c86355b6450ddae50db8578a336dbb77625ba9fabfe7179422",
+      "from": "0x0a79ea98F17362dE318506e26a5DD897C52217fB",
+      "blockNumber": 12,
+      "blockHash": "0xc4e6f33f4f12976be5750c9603463735a83c87934a8df6cb55303b1d73e44d6a",
+      "gasUsed": "106067",
+      "gasPrice": "0",
+      "event": "RevenueDistributed"
+    },
+    {
+      "hash": "0x49a20a4b702a08ebdcc928a01cb3a21b77ad6421675d381657d9f7aa051c90d8",
+      "from": "0x1400b8121CCC156cfA1dc8ec5E398A459C0CF5eD",
+      "blockNumber": 13,
+      "blockHash": "0xea023931a1f3aef3c8b17104b8c6103b1468ecb74e58775a5a358035e9d28952",
+      "gasUsed": "35697",
+      "gasPrice": "0",
+      "event": "ReceiptConfirmed"
+    }
+  ],
+  "finalKurus": {
+    "customer": "40000",
+    "kgm": "9800",
+    "ptt": "200",
+    "pending": "0",
+    "total": "50000"
+  },
+  "result": "PASS",
+  "sourceScope": "contracts",
+  "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+}

@@ -1,0 +1,124 @@
+{
+  "timestamp": "2026-11-26T12:00:22.992Z",
+  "result": "PASS",
+  "command": "npm run verify:all",
+  "exitCode": 0,
+  "finalDocumentCheck": "npm run verify:plan -- --full",
+  "node": "v24.22.3",
+  "unitTests": {
+    "contracts": 17,
+    "api": 12,
+    "web": 14,
+    "total": 43
+  },
+  "requiredReports": {
+    "contracts-unit": {
+      "timestamp": "2026-11-26T11:57:13.655Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-unit": {
+      "timestamp": "2026-11-26T11:57:14.753Z",
+      "sourceScope": "api",
+      "sourceHash": "02971810cf0b164ab31f7fb8eb93fd482b3887ee78919a4cea4312e3eee52b5e"
+    },
+    "web-unit": {
+      "timestamp": "2026-11-26T11:57:18.636Z",
+      "sourceScope": "web",
+      "sourceHash": "52db9ae484ca20826aabecc4e0c17ba47c4b63b5594a12167475dd812de58aca"
+    },
+    "network": {
+      "timestamp": "2026-11-26T11:57:24.209Z",
+      "sourceScope": "network",
+      "sourceHash": "1be99c78ed1a3ebae7fb0c7260b536ae44bbb44cf9362efb8081f1c744332c17"
+    },
+    "network-operations": {
+      "timestamp": "2026-11-26T11:58:22.116Z",
+      "sourceScope": "network",
+      "sourceHash": "1be99c78ed1a3ebae7fb0c7260b536ae44bbb44cf9362efb8081f1c744332c17"
+    },
+    "permissioning": {
+      "timestamp": "2026-11-26T11:58:33.293Z",
+      "sourceScope": "network",
+      "sourceHash": "1be99c78ed1a3ebae7fb0c7260b536ae44bbb44cf9362efb8081f1c744332c17"
+    },
+    "contract-smoke": {
+      "timestamp": "2026-11-26T11:58:34.965Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-integration": {
+      "timestamp": "2026-11-26T11:58:37.498Z",
+      "sourceScope": "integration",
+      "sourceHash": "bcd6b6d0da6e564a7a9b9d38cb2f4247f4f2c43f7fbce1418e71ca4bd61c6e2b"
+    },
+    "deployment": {
+      "timestamp": "2026-11-26T11:58:39.517Z",
+      "sourceScope": "deployment",
+      "sourceHash": "7caddeb0cc8787f3c49df7966050cdef2c499dc7e884e14e99d8b319e7b38e12"
+    },
+    "e2e": {
+      "timestamp": "2026-11-26T11:59:06.721Z",
+      "sourceScope": "e2e",
+      "sourceHash": "6618c74e7e481190dfbd49eae4ee2f03e59b9f75469c7029599f96c305e1e115"
+    },
+    "runtime": {
+      "timestamp": "2026-11-26T11:59:13.933Z",
+      "sourceScope": "e2e",
+      "sourceHash": "6618c74e7e481190dfbd49eae4ee2f03e59b9f75469c7029599f96c305e1e115"
+    },
+    "egress": {
+      "timestamp": "2026-11-26T11:59:20.737Z",
+      "sourceScope": "e2e",
+      "sourceHash": "6618c74e7e481190dfbd49eae4ee2f03e59b9f75469c7029599f96c305e1e115"
+    }
+  },
+  "e2e": {
+    "instance": "e2e-20261126115839",
+    "contractAddress": "0xd00E7FE0aC0371363A2eA3c96d8025628F4499f6",
+    "transactionCount": 8,
+    "finalKurus": {
+      "customer": "15000",
+      "kgm": "9800",
+      "otoyol": "24500",
+      "erg": "0",
+      "ptt": "700",
+      "pending": "0",
+      "total": "50000"
+    },
+    "persistence": true,
+    "browser": "158.0.8127.37"
+  },
+  "currentDemo": {
+    "instance": "demo",
+    "contractAddress": "0xE72B9f5A7378C4a8125E5540D3536b618063BEF2",
+    "customerKurus": "50000",
+    "passageCount": 0
+  },
+  "allSixServicesHealthy": true,
+  "noEgressKernelVerified": true,
+  "blockchainDataDeleted": false,
+  "dependencyAudit": {
+    "apiProduction": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "development": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 6,
+      "critical": 0,
+      "total": 9
+    }
+  },
+  "limitations": [
+    "Local educational simulation and single-host deployment.",
+    "Host was not globally disconnected; app egress and browser external HTTP were blocked.",
+    "OS image security scan, destructive reset and backup/restore were not executed."
+  ]
+}

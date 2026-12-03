@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-11-28T18:51:19.087Z",
+  "commands": [
+    [
+      "run",
+      "build",
+      "-w",
+      "apps/web"
+    ],
+    [
+      "run",
+      "test:web"
+    ]
+  ],
+  "exitCode": 0,
+  "testsPassed": 22,
+  "result": "PASS",
+  "sourceScope": "web",
+  "sourceHash": "5442c1ef7906f3b4d2232ca3ee3869ff84a6d87f72d0cfe568ad95bab67145e0"
+}

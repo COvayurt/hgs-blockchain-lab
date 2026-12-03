@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-02T18:24:56.905Z",
+  "initial": 4,
+  "oneValidatorLostHeight": 5,
+  "twoValidatorsLostStableHeight": 5,
+  "beforeRestart": 6,
+  "afterRestart": 7,
+  "preservedTransaction": "0x3ab4cc5602813cf9d8cae05471d2c57327956291a985b160f04c9be27adca0e3",
+  "blockHash": "0x5ca41405f9a3e09e2c2df8b0300569fc456f52b0d6496d5c96abd1e1240c8f1c",
+  "volumesDeleted": false,
+  "quorumTestUsesPendingTransactions": true,
+  "blockedTransaction": "0x6161c43f1d493a3621599f0875c2eb4344954694bbf1e627459b6730e2a06c76",
+  "result": "PASS",
+  "sourceScope": "network",
+  "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+}

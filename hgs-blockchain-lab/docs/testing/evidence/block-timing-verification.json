@@ -1,0 +1,145 @@
+{
+  "timestamp": "2026-11-27T04:48:06.725Z",
+  "result": "PASS",
+  "verification": "Targeted post-change checks and full plan/source evidence validation",
+  "fullSuiteRerun": false,
+  "unchangedUnitEvidenceReused": true,
+  "decision": "ADR-0010",
+  "transitionBlock": 9049,
+  "emptyBlockPeriodSeconds": 86400,
+  "full24HourSoakExecuted": false,
+  "requiredReports": {
+    "network": {
+      "timestamp": "2026-11-27T04:45:22.982Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "network-operations": {
+      "timestamp": "2026-11-27T04:46:10.368Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "permissioning": {
+      "timestamp": "2026-11-27T04:46:21.615Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "empty-blocks": {
+      "timestamp": "2026-11-27T04:46:48.552Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "contracts-unit": {
+      "timestamp": "2026-11-26T11:57:13.655Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-unit": {
+      "timestamp": "2026-11-26T11:57:14.753Z",
+      "sourceScope": "api",
+      "sourceHash": "02971810cf0b164ab31f7fb8eb93fd482b3887ee78919a4cea4312e3eee52b5e"
+    },
+    "web-unit": {
+      "timestamp": "2026-11-26T11:57:18.636Z",
+      "sourceScope": "web",
+      "sourceHash": "52db9ae484ca20826aabecc4e0c17ba47c4b63b5594a12167475dd812de58aca"
+    },
+    "contract-smoke": {
+      "timestamp": "2026-11-26T11:58:34.965Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-integration": {
+      "timestamp": "2026-11-26T11:58:37.498Z",
+      "sourceScope": "integration",
+      "sourceHash": "bcd6b6d0da6e564a7a9b9d38cb2f4247f4f2c43f7fbce1418e71ca4bd61c6e2b"
+    },
+    "deployment": {
+      "timestamp": "2026-11-26T11:58:39.517Z",
+      "sourceScope": "deployment",
+      "sourceHash": "7caddeb0cc8787f3c49df7966050cdef2c499dc7e884e14e99d8b319e7b38e12"
+    },
+    "e2e": {
+      "timestamp": "2026-11-27T04:42:57.767Z",
+      "sourceScope": "e2e",
+      "sourceHash": "6618c74e7e481190dfbd49eae4ee2f03e59b9f75469c7029599f96c305e1e115"
+    },
+    "runtime": {
+      "timestamp": "2026-11-27T04:43:51.389Z",
+      "sourceScope": "e2e",
+      "sourceHash": "6618c74e7e481190dfbd49eae4ee2f03e59b9f75469c7029599f96c305e1e115"
+    },
+    "egress": {
+      "timestamp": "2026-11-27T04:44:09.313Z",
+      "sourceScope": "e2e",
+      "sourceHash": "6618c74e7e481190dfbd49eae4ee2f03e59b9f75469c7029599f96c305e1e115"
+    }
+  },
+  "idleTransactionBlock": 9069,
+  "idleTransactionHash": "0xd6bb024d78e189b33abcbb3edf742f0c447be767da283c1c01222d17078b1296",
+  "noInterveningEmptyBlock": true,
+  "e2e": {
+    "instance": "e2e-20261127044231",
+    "transactions": 8,
+    "finalKurus": {
+      "customer": "15000",
+      "kgm": "9800",
+      "otoyol": "24500",
+      "erg": "0",
+      "ptt": "700",
+      "pending": "0",
+      "total": "50000"
+    },
+    "persistence": true
+  },
+  "currentDemo": {
+    "instance": "demo",
+    "contractAddress": "0xE72B9f5A7378C4a8125E5540D3536b618063BEF2",
+    "customers": [
+      {
+        "id": "0x93faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156",
+        "balanceKurus": "40000"
+      },
+      {
+        "id": "0xeae7c0d372ba03ffe6269614044e34d3e441dbc21fa8061937258477f2b7b884",
+        "balanceKurus": "0"
+      },
+      {
+        "id": "0xbbe6e916b2c24c4eeaf8c7b95e0b8c7fb3013cf2e9b70e7da39c58442e947e5e",
+        "balanceKurus": "0"
+      }
+    ],
+    "operators": [
+      {
+        "id": "0x50ceef578f581d153463f03c4b42b83144de63104d49c0209aa0b8f4b62ade37",
+        "balanceKurus": "9800"
+      },
+      {
+        "id": "0x482533f7883dc3882cf1cb23179136839d48ce438ff63f4996b62303d8489d3a",
+        "balanceKurus": "0"
+      },
+      {
+        "id": "0xa67ef4561360fe6702fae29c7be684921484d10b58564417cf35c6121b4aee8e",
+        "balanceKurus": "0"
+      }
+    ],
+    "pttKurus": "200",
+    "pendingKurus": "0",
+    "totalKurus": "50000",
+    "passages": [
+      {
+        "id": "0xd274f5f0dc3d16db909a51e08d77fe2299760119b898887228f2af738cac91cb",
+        "customerId": "0x93faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156",
+        "routeId": "0xeadc3f3909ca307145b216eb8364e364a5fc2d8848b679b2217fa79206d89c08",
+        "operatorId": "0x50ceef578f581d153463f03c4b42b83144de63104d49c0209aa0b8f4b62ade37",
+        "amountKurus": "10000",
+        "commissionKurus": "200",
+        "status": 4,
+        "registeredAt": 1795694940
+      }
+    ],
+    "blockNumber": 9069
+  },
+  "allSixServicesHealthy": true,
+  "blockchainDataDeleted": false
+}

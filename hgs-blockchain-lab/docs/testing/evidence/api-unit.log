@@ -1,0 +1,45 @@
+$ npm run build -w apps/api
+
+> @hgs/api@0.1.0 build
+> tsc
+
+$ node scripts/export-contract.mjs
+Recompiled public source bundle: HGSSettlement, 6 files, solc 0.8.39+commit.ce47f2c8.
+$ npm run test:api
+
+> hgs-blockchain-lab@0.1.0 test:api
+> npm run test -w apps/api
+
+
+> @hgs/api@0.1.0 test
+> node --import tsx --test test/*.test.ts
+
+✔ recompiled sources match real creation and full runtime including constructor immutables (7.599792ms)
+✔ source text mutation cannot receive a verified badge (1.595958ms)
+✔ creation receipt/address mismatch cannot expose verified sources (1.351292ms)
+✔ changing immutable bytes is rejected even if manifest code hash is changed to agree (5.366625ms)
+✔ unknown contracts show only real bytecode, and normal accounts have no contract result (0.344416ms)
+✔ block observer preserves real header fields and uses number/hash RPC lookups (47.296417ms)
+✔ decodes calldata only for the bound HGS contract and keeps unknown input raw (47.601416ms)
+✔ checks actual chain ID before allowing contract interaction (11.104417ms)
+✔ checks pinned genesis/code and refuses another deployment (10.616417ms)
+✔ deduplicates simultaneous same-payload requests; conflicts cannot enter submit (26.449167ms)
+✔ serializes different actions using the same institutional signer (33.021875ms)
+✔ signed zero-fee transaction timeout remains pending; receipt revert is a conflict (23.330166ms)
+✔ restart with a pending signer nonce refuses an additional transaction (10.227333ms)
+✔ contract inspection accepts only an address and preserves no-code/RPC failure statuses (72.686958ms)
+✔ observer validates block identifiers and preserves not-found versus RPC errors (9.6645ms)
+✔ fixed action endpoints dispatch the matching institution and payload (9.443916ms)
+✔ role selector mismatch cannot select another signer (6.224917ms)
+✔ rejects arbitrary signer/amount fields, invalid IDs and excessive pagination (7.248791ms)
+✔ enforces local Host/Origin and JSON writes (5.521708ms)
+✔ returns pending receipt as 202 without claiming success (5.895708ms)
+✔ wrong-chain readiness fails and RPC errors never expose raw details (5.034083ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 347.664083

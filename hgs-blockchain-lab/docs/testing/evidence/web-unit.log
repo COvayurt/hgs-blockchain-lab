@@ -1,0 +1,33 @@
+$ npm run build -w apps/web
+
+> @hgs/web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 24 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:  0.37 kB
+dist/assets/index-Dpmc_Tt_.css   25.89 kB │ gzip:  6.56 kB
+dist/assets/index-BNHyjvNB.js   263.66 kB │ gzip: 81.09 kB
+
+✓ built in 74ms
+$ npm run test:web
+
+> hgs-blockchain-lab@0.1.0 test:web
+> npm run test -w apps/web
+
+
+> @hgs/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /Users/covayurt/Documents/Education/MSc/BBG664/Project/hgs-blockchain-lab/apps/web
+
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  21:51:16
+   Duration  2.62s (tests 63%, environment 30%, import 6%, transform 1%)
+

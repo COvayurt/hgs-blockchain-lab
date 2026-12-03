@@ -1,0 +1,54 @@
+{
+  "name": "hgs-blockchain-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
+  "packageManager": "npm@11.19.1",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "blockchain"
+  ],
+  "scripts": {
+    "init:network": "node scripts/init-network.mjs",
+    "network:up": "docker compose up -d besu-kgm besu-ptt besu-otoyol besu-erg",
+    "verify:network": "docker compose run --rm tooling node scripts/verify-network.mjs",
+    "verify:plan": "node scripts/verify-plan.mjs",
+    "test:contracts": "npm run test -w blockchain",
+    "test:api": "npm run test -w apps/api",
+    "test:web": "npm run test -w apps/web",
+    "test:e2e": "playwright test",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" \"blockchain/*.{ts,json}\" \"blockchain/test/*.ts\" \"blockchain/scripts/*.mjs\" \"tests/**/*.{ts,mjs}\" \"playwright.config.ts\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" \"blockchain/*.{ts,json}\" \"blockchain/test/*.ts\" \"blockchain/scripts/*.mjs\" \"tests/**/*.{ts,mjs}\" \"playwright.config.ts\"",
+    "lab:build": "node scripts/build-images.mjs",
+    "lab:up": "docker compose up -d",
+    "lab:stop": "docker compose stop",
+    "verify:unit": "node scripts/verify-unit.mjs",
+    "verify:all": "node scripts/verify-all.mjs",
+    "verify:runtime": "node scripts/verify-runtime.mjs",
+    "verify:audit": "node scripts/verify-audit.mjs",
+    "verify:operations": "node scripts/verify-operations.mjs",
+    "verify:permissioning": "node scripts/verify-permissioning.mjs",
+    "test:e2e:stack": "node scripts/run-e2e.mjs",
+    "test:integration": "docker compose run --rm tooling node tests/integration/api.mjs",
+    "reset": "node scripts/reset.mjs"
+  },
+  "dependencies": {
+    "ethers": "6.17.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "prettier": "3.9.10",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "tmp": "0.2.7"
+  }
+}

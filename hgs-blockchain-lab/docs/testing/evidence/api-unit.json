@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-11-28T18:49:57.216Z",
+  "commands": [
+    [
+      "run",
+      "build",
+      "-w",
+      "apps/api"
+    ],
+    [
+      "node",
+      "scripts/export-contract.mjs"
+    ],
+    [
+      "run",
+      "test:api"
+    ]
+  ],
+  "exitCode": 0,
+  "testsPassed": 21,
+  "result": "PASS",
+  "sourceScope": "api",
+  "sourceHash": "595d71178204fa668bc0ff0d00273b07dfc58d4c7988395bfefa1bd820de807b"
+}

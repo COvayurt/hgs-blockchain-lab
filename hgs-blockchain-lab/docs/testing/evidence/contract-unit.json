@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-11-25T13:10:48.599966+00:00",
+  "command": "npm run test:contracts; npm run typecheck -w blockchain",
+  "exitCode": 0,
+  "testsPassed": 16,
+  "sourceHash": "53b6b2d0c071d720cffa7d01a6fdfee7636bac9bb026d0d798c8c78302d17032",
+  "compiler": "0.8.39",
+  "evmVersion": "london",
+  "result": "PASS"
+}

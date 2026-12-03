@@ -1,0 +1,46 @@
+{
+  "timestamp": "2026-12-02T18:23:43.027Z",
+  "chainId": "6642026",
+  "client": "besu/v26.11.2/linux-aarch_64/openjdk-java-25",
+  "genesisHash": "0xaa952690bb7aeaa2ddf70d1fac39211d689c3bf87b0553c6f57ea8e658ad7cac",
+  "nodes": [
+    {
+      "name": "kgm",
+      "url": "http://besu-kgm:8545",
+      "height": 2,
+      "peers": 3
+    },
+    {
+      "name": "ptt",
+      "url": "http://besu-ptt:8545",
+      "height": 2,
+      "peers": 3
+    },
+    {
+      "name": "otoyol",
+      "url": "http://besu-otoyol:8545",
+      "height": 2,
+      "peers": 3
+    },
+    {
+      "name": "erg",
+      "url": "http://besu-erg:8545",
+      "height": 2,
+      "peers": 3
+    }
+  ],
+  "commonHeight": 2,
+  "commonHash": "0x5741384815b3d43cdbbdb7ee05a45c3038b77fef3fafbc15a6f58ea14597f23f",
+  "zeroFeeTransaction": {
+    "hash": "0x3ab4cc5602813cf9d8cae05471d2c57327956291a985b160f04c9be27adca0e3",
+    "blockNumber": 3,
+    "blockHash": "0x5ca41405f9a3e09e2c2df8b0300569fc456f52b0d6496d5c96abd1e1240c8f1c",
+    "gasUsed": "21000",
+    "gasPrice": "0",
+    "nativeBalanceBeforeAndAfter": "0"
+  },
+  "outsiderRejected": true,
+  "result": "PASS",
+  "sourceScope": "network",
+  "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+}

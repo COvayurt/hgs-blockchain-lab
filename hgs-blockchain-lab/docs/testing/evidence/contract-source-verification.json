@@ -1,0 +1,149 @@
+{
+  "timestamp": "2026-11-28T18:59:24.746Z",
+  "result": "PASS",
+  "decision": "ADR-0012",
+  "requirements": 65,
+  "requiredReportCount": 15,
+  "requiredReports": {
+    "contracts-unit": {
+      "timestamp": "2026-11-28T18:49:55.375Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-unit": {
+      "timestamp": "2026-11-28T18:49:57.216Z",
+      "sourceScope": "api",
+      "sourceHash": "595d71178204fa668bc0ff0d00273b07dfc58d4c7988395bfefa1bd820de807b"
+    },
+    "web-unit": {
+      "timestamp": "2026-11-28T18:51:19.087Z",
+      "sourceScope": "web",
+      "sourceHash": "5442c1ef7906f3b4d2232ca3ee3869ff84a6d87f72d0cfe568ad95bab67145e0"
+    },
+    "network": {
+      "timestamp": "2026-11-27T04:45:22.982Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "network-operations": {
+      "timestamp": "2026-11-27T04:46:10.368Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "permissioning": {
+      "timestamp": "2026-11-27T04:46:21.615Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "empty-blocks": {
+      "timestamp": "2026-11-27T04:46:48.552Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "contract-smoke": {
+      "timestamp": "2026-11-26T11:58:34.965Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-integration": {
+      "timestamp": "2026-11-28T18:53:13.174Z",
+      "sourceScope": "integration",
+      "sourceHash": "89b7d447205841ad6c15c42c0a2356d83438b18c6aacb488aec91168c3619965"
+    },
+    "deployment": {
+      "timestamp": "2026-11-26T11:58:39.517Z",
+      "sourceScope": "deployment",
+      "sourceHash": "7caddeb0cc8787f3c49df7966050cdef2c499dc7e884e14e99d8b319e7b38e12"
+    },
+    "e2e": {
+      "timestamp": "2026-11-28T18:57:29.381Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+    },
+    "observer": {
+      "timestamp": "2026-11-28T18:57:24.450Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+    },
+    "contract-inspector": {
+      "timestamp": "2026-11-28T18:57:23.917Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+    },
+    "runtime": {
+      "timestamp": "2026-11-28T18:57:36.707Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+    },
+    "egress": {
+      "timestamp": "2026-11-28T18:57:42.155Z",
+      "sourceScope": "e2e",
+      "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+    }
+  },
+  "fullVerifyAllRerun": false,
+  "unchangedNetworkEvidenceReused": true,
+  "unitTests": {
+    "contracts": 17,
+    "api": 21,
+    "web": 22,
+    "total": 60
+  },
+  "contract": {
+    "timestamp": "2026-11-28T18:57:23.917Z",
+    "result": "PASS",
+    "address": "0x673aaa8de964202ebcbcde82c4de17b350c5a488",
+    "selectedTransaction": "0x01c8cfee3f4b2b698ebfe2d3f9fcea7b08590be8283ece256ee0816b1815cc1d",
+    "selectedBlock": 9099,
+    "observedAtBlock": 9106,
+    "deployment": {
+      "transactionHash": "0x65239d9c118e73e30aced01fbc852b53ca3653a72428fb0b0823412f8f8337cd",
+      "blockNumber": 9098
+    },
+    "verification": {
+      "status": "VERIFIED",
+      "reason": "Yerel kaynaklar aynı solc ayarlarıyla derlendi. Creation bytecode deploy işlemiyle; constructor immutable değerleri uygulanmış runtime bytecode ağdaki kodla tam eşleşti.",
+      "creationMatch": true,
+      "runtimeMatch": true
+    },
+    "runtimeBytecodeHash": "0xeb15e8d56acdbae5c3789df4914a9ea49053fa8090e6bda7792ab34a54481641",
+    "sourceDigest": "0x8804e2b0ab7d0c571d03bf327b4afe56c39247cc7238562d95e7e27e2970314b",
+    "sourceFiles": [
+      "npm/@openzeppelin/contracts@5.7.0/access/AccessControl.sol",
+      "npm/@openzeppelin/contracts@5.7.0/access/IAccessControl.sol",
+      "npm/@openzeppelin/contracts@5.7.0/utils/Context.sol",
+      "npm/@openzeppelin/contracts@5.7.0/utils/introspection/ERC165.sol",
+      "npm/@openzeppelin/contracts@5.7.0/utils/introspection/IERC165.sol",
+      "project/contracts/HGSSettlement.sol"
+    ],
+    "sourceAndImportsVisible": true,
+    "abiAndBytecodeVisible": true,
+    "directURLReload": true,
+    "mobileNoHorizontalOverflow": true,
+    "externalVerificationServiceUsed": false,
+    "blockchainDataDeleted": false,
+    "sourceScope": "e2e",
+    "sourceHash": "bc6b434db81871afc6042b3a21c3431e3f44fe6f3198c03aaa6c51e12f30d4a5"
+  },
+  "existingUserContractVerification": {
+    "status": "VERIFIED",
+    "reason": "Yerel kaynaklar aynı solc ayarlarıyla derlendi. Creation bytecode deploy işlemiyle; constructor immutable değerleri uygulanmış runtime bytecode ağdaki kodla tam eşleşti.",
+    "creationMatch": true,
+    "runtimeMatch": true
+  },
+  "demoSourceURL": "http://127.0.0.1:8080/explorer?block=6821&tx=0x333eae57b750c50b9602c013070a87f1a2cf663a73c1ac0a6839a127d672212f&contract=0xE72B9f5A7378C4a8125E5540D3536b618063BEF2",
+  "currentDemo": {
+    "instance": "demo",
+    "contractAddress": "0xE72B9f5A7378C4a8125E5540D3536b618063BEF2",
+    "customerKurus": "40000",
+    "passageCount": 1,
+    "conserved": true
+  },
+  "userLedgerUnchanged": true,
+  "allSixServicesHealthy": true,
+  "blockchainDataDeleted": false,
+  "limitations": [
+    "Local build/source and creation/runtime verification; no external verification service or security audit.",
+    "Runtime code is read at the explicitly reported current observation block, not historical selected-block state."
+  ]
+}

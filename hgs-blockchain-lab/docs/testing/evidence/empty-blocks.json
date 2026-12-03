@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-02T18:24:08.294Z",
+  "result": "PASS",
+  "emptyBlockPeriodSeconds": 86400,
+  "idleObservationSecondsBeforeAndAfter": 12,
+  "full24HourSoakExecuted": false,
+  "idleHeightsBefore": [
+    3,
+    3,
+    3,
+    3
+  ],
+  "blockNumber": 4,
+  "blockHash": "0xcb6af8b015ec34623a621462322e34efe1f535569622b60b42f76a7fd2bde44a",
+  "transactionHash": "0xbf83afb042375543fe69abfeb370e61989d1f83e97c3ed4bc9f447a3f1879b2f",
+  "transactionCount": 1,
+  "transactionWaitMs": 719,
+  "noInterveningEmptyBlock": true,
+  "finalHeights": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "genesisHash": "0xaa952690bb7aeaa2ddf70d1fac39211d689c3bf87b0553c6f57ea8e658ad7cac",
+  "simulatedLedgerChanged": false,
+  "sourceScope": "network",
+  "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+}

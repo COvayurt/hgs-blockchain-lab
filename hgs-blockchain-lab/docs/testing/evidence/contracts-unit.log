@@ -1,0 +1,42 @@
+$ npm run test:contracts
+
+> hgs-blockchain-lab@0.1.0 test:contracts
+> npm run test -w blockchain
+
+
+> @hgs/blockchain@0.1.0 test
+> hardhat test mocha
+
+No contracts to compile
+
+Running Mocha tests
+
+
+  HGSSettlement
+    ✔ bootstraps only synthetic accounts with exactly 50000 kurus and no runtime mint
+    ✔ conserves all money through both passages, confirming without a second credit
+    ✔ rejects unauthorized institutional actions and cross-operator registration
+    ✔ generic role grants cannot bypass the fixed operator/PTT address binding
+    ✔ rejects duplicate passage IDs, unknown/zero IDs and unknown routes/customers/operators
+    ✔ rejects insufficient balance atomically
+    ✔ rejects skipped transitions and double collection/distribution/confirmation
+    ✔ emits exact passage/customer/operator/amount data at every stage
+    ✔ handles interleaved collected passages without distributing another operator revenue
+    ✔ floors commission for 1 kurus and preserves the remainder
+    ✔ floors commission for 49 kurus and preserves the remainder
+    ✔ floors commission for 50 kurus and preserves the remainder
+    ✔ floors commission for 51 kurus and preserves the remainder
+    ✔ floors commission for 99 kurus and preserves the remainder
+    ✔ floors commission for 100 kurus and preserves the remainder
+    ✔ rejects invalid constructor amounts and duplicate/zero/overlapping identities
+    ✔ extends the demo with a funded second customer and an ERG route using configuration alone
+
+
+  17 passing (173ms)
+
+
+$ npm run typecheck -w blockchain
+
+> @hgs/blockchain@0.1.0 typecheck
+> tsc --noEmit
+

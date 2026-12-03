@@ -1,0 +1,143 @@
+{
+  "timestamp": "2026-11-28T11:43:52.067Z",
+  "result": "PASS",
+  "decision": "ADR-0011",
+  "requirement": "REQ-064",
+  "url": "http://127.0.0.1:8080/explorer",
+  "requiredReports": {
+    "contracts-unit": {
+      "timestamp": "2026-11-28T11:35:37.158Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-unit": {
+      "timestamp": "2026-11-28T11:35:38.323Z",
+      "sourceScope": "api",
+      "sourceHash": "b4b8ff84755c3dbee7a06f2b3252cd5d81f69d874f6e7fe0f7a83cf124664662"
+    },
+    "web-unit": {
+      "timestamp": "2026-11-28T11:40:06.295Z",
+      "sourceScope": "web",
+      "sourceHash": "83ea2c00c0351b60aab52c7bb223162cc11e08e87039b6c5cb1f8fc7ba61db85"
+    },
+    "network": {
+      "timestamp": "2026-11-27T04:45:22.982Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "network-operations": {
+      "timestamp": "2026-11-27T04:46:10.368Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "permissioning": {
+      "timestamp": "2026-11-27T04:46:21.615Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "empty-blocks": {
+      "timestamp": "2026-11-27T04:46:48.552Z",
+      "sourceScope": "network",
+      "sourceHash": "b2ec2f9fda9f7896cfdf73930b366b116d6a0e0c0100b6d83c47f15d72d6d507"
+    },
+    "contract-smoke": {
+      "timestamp": "2026-11-26T11:58:34.965Z",
+      "sourceScope": "contracts",
+      "sourceHash": "50b46553dc845afd990f642aed756188e8d100ab66cb9798ea2e07ac89be1bea"
+    },
+    "api-integration": {
+      "timestamp": "2026-11-28T11:37:07.422Z",
+      "sourceScope": "integration",
+      "sourceHash": "b3f245103c544f024ecba9ac65d003ed71cf93f8da57c2ae8b5eda15e7a39a39"
+    },
+    "deployment": {
+      "timestamp": "2026-11-26T11:58:39.517Z",
+      "sourceScope": "deployment",
+      "sourceHash": "7caddeb0cc8787f3c49df7966050cdef2c499dc7e884e14e99d8b319e7b38e12"
+    },
+    "e2e": {
+      "timestamp": "2026-11-28T11:41:34.499Z",
+      "sourceScope": "e2e",
+      "sourceHash": "0fb43765afe7818e6c30cff516b562ce3beae5dd52a4467f8251198aa1b2abb4"
+    },
+    "observer": {
+      "timestamp": "2026-11-28T11:41:28.804Z",
+      "sourceScope": "e2e",
+      "sourceHash": "0fb43765afe7818e6c30cff516b562ce3beae5dd52a4467f8251198aa1b2abb4"
+    },
+    "runtime": {
+      "timestamp": "2026-11-28T11:42:26.508Z",
+      "sourceScope": "e2e",
+      "sourceHash": "0fb43765afe7818e6c30cff516b562ce3beae5dd52a4467f8251198aa1b2abb4"
+    },
+    "egress": {
+      "timestamp": "2026-11-28T11:42:31.813Z",
+      "sourceScope": "e2e",
+      "sourceHash": "0fb43765afe7818e6c30cff516b562ce3beae5dd52a4467f8251198aa1b2abb4"
+    }
+  },
+  "requiredReportCount": 14,
+  "requirements": 64,
+  "fullVerifyAllRerun": false,
+  "unchangedNetworkEvidenceReused": true,
+  "unitTests": {
+    "contracts": 17,
+    "api": 15,
+    "web": 19,
+    "total": 51
+  },
+  "observer": {
+    "timestamp": "2026-11-28T11:41:28.804Z",
+    "result": "PASS",
+    "blockNumber": 9081,
+    "blockHash": "0x9498b30421e9d7ffac3b53a9bf746547d28e3d3207548af013300e23e9ec4157",
+    "roots": {
+      "state": "0x739dfed20f4ce3eeb85c419a70677e97a30ed8ce3e4eb8daa728b138362f671b",
+      "transactions": "0xba7aa5a6d8972ec54cdb24d7f2ba2bb5d65a2ed55f821ae03912726be52d7b9e",
+      "receipts": "0x3a0bd8f24db02e6a5520720d6009104e06aa2f7a4813f61d72a37c5f672cb792"
+    },
+    "numberAndHashSameBlock": true,
+    "directURLAndReload": true,
+    "browserBackForward": true,
+    "transactionHash": "0xe802eac0c211dbf5045d47e22730a1763fc5364f6e0d34f4d452cdb0ec28c330",
+    "contractCallDecoded": true,
+    "invalidInputAndNotFound": true,
+    "rpcErrorAndRetry": true,
+    "genesisBoundary": true,
+    "mobileNoHorizontalOverflow": true,
+    "merkleInclusionProofVerified": false,
+    "rpcFailureTest": "Only the explicit error-state request was intercepted; block/transaction acceptance data came from real Besu.",
+    "blockchainDataDeleted": false,
+    "sourceScope": "e2e",
+    "sourceHash": "0fb43765afe7818e6c30cff516b562ce3beae5dd52a4467f8251198aa1b2abb4"
+  },
+  "e2e": {
+    "instance": "e2e-20261128114107",
+    "transactionCount": 8,
+    "finalKurus": {
+      "customer": "15000",
+      "kgm": "9800",
+      "otoyol": "24500",
+      "erg": "0",
+      "ptt": "700",
+      "pending": "0",
+      "total": "50000"
+    },
+    "persistence": true
+  },
+  "currentDemo": {
+    "instance": "demo",
+    "contractAddress": "0xE72B9f5A7378C4a8125E5540D3536b618063BEF2",
+    "customerKurus": "40000",
+    "passageCount": 1,
+    "conserved": true,
+    "blockNumber": 9088
+  },
+  "allSixServicesHealthy": true,
+  "blockchainDataDeleted": false,
+  "limitations": [
+    "Root display is not Merkle inclusion proof verification.",
+    "Call decoding is limited to the bound HGS contract ABI.",
+    "Separate source/bytecode viewer and blockchain reset are outside this delivery."
+  ]
+}
