@@ -1,61 +1,60 @@
-# BBG664 — HGS Gelir Mutabakatı
+# BBG664 — HGS Revenue Settlement
 
-Hacettepe Üniversitesi Bilişim Enstitüsü, 2026–2027 Güz Dönemi
+Hacettepe University, Informatics Institute, Fall 2026–2027
 
-**Abdullah Canberk Ovayurt ve Şeyda Benli**
+**Abdullah Canberk Ovayurt and Şeyda Benli**
 
-İzinli bir blok zinciri üzerinden HGS geçiş kaydı, tahsilat ve operatörlere gelir dağıtımını gösteren ders projesi. Uygulama, dört Hyperledger Besu doğrulayıcısı (KGM, PTT, Otoyol A.Ş. ve ERG), QBFT konsensüsü, Solidity akıllı sözleşmesi, Fastify API ve React arayüzünden oluşur. TL bakiyeleri simüle edilir. İşlem, receipt ve blok verileri gerçek yerel Besu ağından okunur.
+A course project demonstrating HGS toll passage registration, fee collection, and revenue distribution to motorway operators on a permissioned blockchain. The application uses four Hyperledger Besu validators (KGM, PTT, Otoyol A.Ş., and ERG), QBFT consensus, a Solidity smart contract, a Fastify API, and a React interface. Turkish lira balances are simulated. Transaction, receipt, and block data come from a real local Besu network.
 
-| Ekran | Yerel adres |
+| Interface | Local address |
 | --- | --- |
-| HGS uygulaması | [http://127.0.0.1:8080](http://127.0.0.1:8080) |
-| Blok zinciri gözlemcisi | [http://127.0.0.1:8080/explorer](http://127.0.0.1:8080/explorer) |
+| HGS application | [http://127.0.0.1:8080](http://127.0.0.1:8080) |
+| Blockchain explorer | [http://127.0.0.1:8080/explorer](http://127.0.0.1:8080/explorer) |
 
-## 1. AI agent ile çalıştırma
+## 1. Run with an AI coding agent
 
-Depoyu bilgisayarınıza klonlayıp kök dizinini Codex, Claude Code veya terminal erişimi olan başka bir kodlama agent'ında açın. Agent'a aşağıdaki promptu verin.
+Clone the repository and open its root directory in Codex, Claude Code, or another coding agent with terminal access. Give the agent the following prompt.
 
 ```text
-Bu depodaki BBG664 HGS gelir mutabakatı projesini yerel bilgisayarımda çalıştır.
+Run the BBG664 HGS revenue settlement project in this repository on my local machine.
 
-Önce kökteki AGENTS.md ve hgs-blockchain-lab/AGENTS.md dosyalarını oku.
-Proje bağlamı ve en güncel ilerleme için hgs-blockchain-lab/docs/project-context.md
-ve hgs-blockchain-lab/docs/progress.md dosyalarını incele.
+First read AGENTS.md at the repository root and hgs-blockchain-lab/AGENTS.md.
+Read hgs-blockchain-lab/docs/project-context.md and
+hgs-blockchain-lab/docs/progress.md for the project context and latest progress.
 
-Uygulama komutlarını hgs-blockchain-lab/ dizininde çalıştır.
-Node 24.22.3, npm 11.19.1, Docker Engine ve Docker Compose erişimini kontrol et.
-Yerel Node dağıtımı varsa proje talimatlarındaki PATH ayarını kullan.
-Docker ve localhost API üzerinden mevcut servis durumunu kontrol et.
+Run application commands from the hgs-blockchain-lab/ directory.
+Check that Node 24.22.3, npm 11.19.1, Docker Engine, and Docker Compose are available.
+If a local Node distribution is available, use the PATH setting in the project instructions.
+Check the current service status using Docker and the localhost API.
 
-Sistem zaten çalışıyorsa sağlık kontrolünü doğrula. Mevcut kurulum durmuşsa
-aynı zincir ve deployment ile yeniden başlat. Gerçekten ilk kurulumsa
-README'deki manuel kurulum adımlarını sırayla uygula.
+If the system is already running, verify its health. If an existing setup is stopped,
+restart it with the same blockchain and deployment. For a fresh installation,
+follow the manual setup instructions in the README in order.
 
-Mevcut blockchain verilerini, anahtarları, bakiyeleri ve volume'ları koru.
-Açık onayım olmadan reset veya veri silme işlemi yapma. Başlangıç kontrolü
-amacıyla HGS işlemi gönderen testleri çalıştırma.
+Preserve existing blockchain data, keys, balances, and Docker volumes.
+Do not reset or delete data without my explicit approval. Do not run tests that submit
+HGS transactions as part of the initial health check.
 
-Uygulamanın localhost üzerinde cevap verdiğini, /api/ready sonucunu ve
-/api/chain/status üzerinden dört QBFT doğrulayıcısının durumunu kontrol et.
-Bir hata olursa ilgili servis loglarını incele ve güvenli şekilde gider.
-Sonunda çalışan URL'leri paylaş ve uygulamayı açık bırak.
+Verify that the application responds on localhost, check /api/ready, and inspect the
+four QBFT validators using /api/chain/status. If an error occurs, inspect the relevant
+service logs and resolve it safely. Share the working URLs and leave the application running.
 ```
 
-Agent'ın çalışma ortamında terminal, Docker daemon ve ilk kurulum için paket/image kaynaklarına erişim bulunmalıdır. Docker Desktop kapalıysa açın ve Docker erişimi için gereken yerel izinleri verin.
+The agent needs terminal access, access to the Docker daemon, and access to package and container image sources for the initial setup. Start Docker Desktop if necessary and grant the required local Docker permissions.
 
-## 2. Manuel çalıştırma
+## 2. Run manually
 
-### Ön koşullar
+### Prerequisites
 
-- Docker Desktop (Docker Engine ve Compose v2) çalışır durumda olmalı.
-- Node.js **24.22.3** ve npm **11.19.1** kurulu olmalı.
-- Doğrulanan ortam macOS Apple Silicon (ARM64). Docker'a yeterli RAM ayırın; geliştirme ortamında yaklaşık 8 GB ayrıldı. Pinlenmiş Docker image digest'leri nedeniyle başka platformlarda uyumluluk ayrıca değerlendirilmelidir.
-- Host üzerinde `127.0.0.1:8080` ve Docker ağında `172.29.166.0/24` kullanılabilir olmalı.
-- İlk paket ve image edinimi için internet erişimi gerekir. Hazır image'larla normal çalışma tamamen yereldir.
+- Docker Desktop (Docker Engine and Compose v2) must be running.
+- Node.js **24.22.3** and npm **11.19.1** must be installed.
+- The setup was verified on macOS with Apple Silicon (ARM64). Allocate sufficient RAM to Docker. Approximately 8 GB was allocated in the development environment. Compatibility with other platforms must be evaluated because the Docker image digests are pinned.
+- `127.0.0.1:8080` must be available on the host, and `172.29.166.0/24` must be available for the Docker network.
+- Internet access is required to obtain the initial packages and container images. With the images already available, normal operation is entirely local.
 
-### İlk kurulum
+### First-time setup
 
-Depo kökünden terminalde aşağıdaki komutları çalıştırın.
+Run the following commands from the repository root in a terminal.
 
 ```sh
 cd hgs-blockchain-lab
@@ -65,13 +64,13 @@ docker info --format '{{.ServerVersion}}'
 docker compose version
 ```
 
-Bu makinede proje için önceden indirilmiş yerel Node dağıtımı bulunuyorsa `node` ve `npm` komutlarından önce şu PATH ayarını kullanabilirsiniz.
+If the project-specific local Node distribution has already been downloaded on this machine, you can set the following PATH before running `node` and `npm`.
 
 ```sh
 export PATH="$PWD/.local/node-v24.22.3-darwin-arm64/bin:$PATH"
 ```
 
-Sürümler uygun olduğunda paketleri yükleyin, ağı hazırlayın, image'ları derleyin ve servislere başlayın.
+Once the required versions are available, install the packages, initialize the network, build the images, and start the services.
 
 ```sh
 npm ci --ignore-scripts
@@ -80,11 +79,11 @@ npm run lab:build
 npm run lab:up
 ```
 
-`init:network` ilk kurulumda yerel geliştirme kimliklerini ve genesis yapılandırmasını üretir. Compose, dört Besu doğrulayıcısını başlatır, akıllı sözleşmeyi deploy eder veya mevcut deployment'ı doğrulayıp kullanır, ardından API ve web arayüzünü açar.
+`init:network` generates the local development identities and genesis configuration during the first setup. Compose starts the four Besu validators, deploys the smart contract or verifies and reuses the existing deployment, then starts the API and web interface.
 
-### Başlatma ve sağlık kontrolü
+### Startup and health checks
 
-Dört Besu doğrulayıcısı, API ve web olmak üzere altı sürekli servis bulunur. `storage-init` ve `deploy` görevleri başarıyla bitince `Exited (0)` olarak görünebilir. Servislerin hazır olması birkaç dakika sürebilir.
+There are six continuously running services, consisting of four Besu validators, the API, and the web server. The `storage-init` and `deploy` jobs may appear as `Exited (0)` after completing successfully. The services may take a few minutes to become ready.
 
 ```sh
 docker compose ps -a
@@ -92,11 +91,11 @@ curl --fail http://127.0.0.1:8080/api/ready
 curl --fail http://127.0.0.1:8080/api/chain/status
 ```
 
-Başarıyla hazır olduğunda tarayıcıdan **[http://127.0.0.1:8080](http://127.0.0.1:8080)** adresini açın. Docker RPC ve API portları yalnız dahili ağda kullanılır.
+Once the services are ready, open **[http://127.0.0.1:8080](http://127.0.0.1:8080)** in your browser. The Besu RPC and API ports are accessible only on the internal Docker networks.
 
-### Daha önce kurulmuş projeyi yeniden açma
+### Restart an existing installation
 
-Depo kökünden `cd hgs-blockchain-lab` komutunu çalıştırın. Hazır image'lar ve mevcut ağ yapılandırmasıyla internetten yeni image çekmeden başlatabilirsiniz.
+Run `cd hgs-blockchain-lab` from the repository root. With the images and network configuration already available, you can start the project without downloading new images.
 
 ```sh
 docker compose up -d --no-build --pull never
@@ -104,19 +103,19 @@ docker compose ps -a
 curl --fail http://127.0.0.1:8080/api/ready
 ```
 
-Aynı `.local` ağ yapılandırması, anahtarlar ve Docker volume'ları kullanıldığında zincir geçmişi ve aktif sözleşme korunur. Kaynak kod veya image güncellendiyse önce `npm run lab:build` çalıştırın.
+The blockchain history and active contract are preserved when using the same `.local` network configuration, keys, and Docker volumes. If the source code or images have changed, run `npm run lab:build` first.
 
-### Durdurma
+### Stop the application
 
-Uygulama dizininden aşağıdaki komutla servisleri durdurun.
+Run the following command from the application directory.
 
 ```sh
 docker compose stop
 ```
 
-`docker compose up -d --no-build --pull never` ile tekrar devam edebilirsiniz. `docker compose down --volumes` ve reset işlemleri blockchain verisini silebilir. Veri silme ve yeniden genesis oluşturma işlemleri için [reset rehberini](hgs-blockchain-lab/docs/user-guide/reset.md) inceleyin.
+Resume with `docker compose up -d --no-build --pull never`. Commands such as `docker compose down --volumes` and reset operations can delete blockchain data. See the [reset guide](hgs-blockchain-lab/docs/user-guide/reset.md) for data deletion and genesis regeneration procedures.
 
-### Sorun giderme
+### Troubleshooting
 
 ```sh
 docker compose ps -a
@@ -126,22 +125,22 @@ docker compose logs --tail=100 api
 docker compose logs --tail=100 web
 ```
 
-Başlangıçta API henüz hazır değilse sağlık kontrolünü servisler hazır olduktan sonra tekrarlayın. API container'ı yeniden oluşturulmuşsa `docker compose restart web` kullanın. Ayrıntılı kurulum ve işletim açıklamaları [yerel kurulum rehberinde](hgs-blockchain-lab/docs/user-guide/local-setup.md) bulunur.
+If the API is still starting, repeat the health check once the services are ready. If the API container has been recreated, run `docker compose restart web`. For detailed setup and operation instructions, see the [local setup guide](hgs-blockchain-lab/docs/user-guide/local-setup.md).
 
-## 3. Uygulamanın kullanımı
+## 3. Using the application
 
-1. Geçiş sekmesinden bir araç ve güzergâh seçin.
-2. İlgili otoyol işletmecisi adına geçiş kaydını zincire gönderin.
-3. PTT adına geçiş ücretini tahsil edin.
-4. PTT adına geliri dağıtın. Üçüncü blockchain işlemiyle mutabakat tamamlanır.
-5. Geçmiş, Mutabakat ve Blok Gözlemcisi ekranlarında işlemleri, blokları ve gelir dağıtımını inceleyin.
+1. Select a vehicle and route in the Passage (`Geçiş`) tab.
+2. Register the passage on the blockchain on behalf of the relevant motorway operator.
+3. Collect the toll fee on behalf of PTT.
+4. Distribute the revenue on behalf of PTT. Settlement is complete after the third blockchain transaction.
+5. Inspect transactions, blocks, and revenue distribution in the History (`Geçmiş`), Settlement (`Mutabakat`), and Blockchain Explorer screens.
 
-[Demo kılavuzu](hgs-blockchain-lab/docs/demo-guide.md)
+[Demo guide](hgs-blockchain-lab/docs/demo-guide.md)
 
-## 4. Teknik belgeler
+## 4. Technical documentation
 
-- [Uygulama README](hgs-blockchain-lab/README.md)
-- [Agent çalışma talimatları](hgs-blockchain-lab/AGENTS.md)
-- [Proje bağlamı ve teknik mimari](hgs-blockchain-lab/docs/project-context.md)
-- [Mimari diyagramlar](hgs-blockchain-lab/docs/architecture/high-level-architecture.md)
-- [Test sonuçları](hgs-blockchain-lab/docs/testing/test-results.md)
+- [Application README](hgs-blockchain-lab/README.md)
+- [Agent instructions](hgs-blockchain-lab/AGENTS.md)
+- [Project context and technical architecture](hgs-blockchain-lab/docs/project-context.md)
+- [Architecture diagrams](hgs-blockchain-lab/docs/architecture/high-level-architecture.md)
+- [Test results](hgs-blockchain-lab/docs/testing/test-results.md)
