@@ -1,10 +1,24 @@
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
     ...options,
     signal: options?.signal ?? AbortSignal.timeout(30000),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message ?? "İstek tamamlanamadı.");
+  if (!response.ok)
+    throw new ApiError(
+      data.message ?? "İstek tamamlanamadı.",
+      response.status,
+      data.code,
+    );
   return data;
 }
 export function money(value: string | bigint) {
@@ -26,4 +40,5 @@ export const eventLabels: Record<string, string> = {
   TollCollected: "Tahsilat",
   RevenueDistributed: "Gelir dağıtımı",
   ReceiptConfirmed: "Alındı onayı",
+  BalanceToppedUp: "HGS bakiye yükleme",
 };

@@ -17,6 +17,7 @@ import { SiteHeader } from "./SiteHeader";
 import { VehicleSelector, normalizePlate } from "./VehicleSelector";
 import { OperationScene, type OperationFeedback } from "./OperationScene";
 import { PassageTable } from "./PassageTable";
+import { TopUpPanel } from "./TopUpPanel";
 type Draft = {
   id: string;
   customerId: string;
@@ -114,9 +115,12 @@ export function App() {
         setConfig(currentConfig);
         setPlate(currentConfig.vehicles[0].plate);
         setRouteId(currentConfig.routes[0].id);
-        setDraft((d) =>
-          d && d.instance !== currentConfig.instance ? null : d,
-        );
+        setDraft((d) => {
+          if (!d || d.instance === currentConfig.instance) return d;
+          if (d.instance === currentConfig.previousInstance)
+            return { ...d, instance: currentConfig.instance };
+          return null;
+        });
       }
       setSnapshot(state);
       setNetwork(status);
@@ -164,8 +168,11 @@ export function App() {
         activeDraft?.customerId ||
         selectedVehicle?.customerId),
   );
+  const localPlate = (pid: string) =>
+    vehicleRecords[`${config?.instance}:${pid}`] ??
+    vehicleRecords[`${config?.previousInstance}:${pid}`];
   const shownPlate = passage
-    ? vehicleRecords[`${config?.instance}:${passage.id}`]
+    ? localPlate(passage.id)
     : activeDraft?.plate || plate;
   const balance = snapshot?.customers.find(
     (c) => c.id === selectedCustomer?.id,
@@ -528,6 +535,16 @@ export function App() {
                       setLocalError("");
                     }}
                   />
+                  {config.topUpEnabled && (
+                    <TopUpPanel
+                      key={config.contractAddress}
+                      config={config}
+                      snapshot={snapshot}
+                      customerId={selectedCustomer?.id}
+                      disabled={Boolean(error) || busy || Boolean(pending)}
+                      refresh={refresh}
+                    />
+                  )}
                   <fieldset
                     className="route-picker"
                     disabled={active || scan === "scanning"}
@@ -779,7 +796,7 @@ export function App() {
                 passages={snapshot.passages}
                 config={config}
                 selected={activeId}
-                plateFor={(pid) => vehicleRecords[`${config.instance}:${pid}`]}
+                plateFor={localPlate}
                 onSelect={selectPassage}
               />
               <section className="panel history">
@@ -871,6 +888,38 @@ export function App() {
                   HGS dağıtımı operatör gelirini ve komisyonu kesinleştirir.
                   Operatör için ayrıca onay transaction'ı gönderilmez.
                 </p>
+                {config.topUpEnabled && (
+                  <p>
+                    Başlangıç defteri {money(snapshot.initialTotalKurus)} ·
+                    toplam bakiye yüklemesi {money(snapshot.topUpKurus ?? "0")}{" "}
+                    · defter toplamı {money(snapshot.totalKurus)}.
+                  </p>
+                )}
+                {!!snapshot.topUps?.length && (
+                  <details>
+                    <summary>HGS bakiye yükleme geçmişi</summary>
+                    <div className="history-list">
+                      {snapshot.topUps
+                        .slice()
+                        .reverse()
+                        .map((event) => (
+                          <a
+                            className="history-row"
+                            key={event.transactionHash}
+                            href={`/explorer?block=${event.blockNumber}&tx=${event.transactionHash}&tab=transactions`}
+                          >
+                            <span>
+                              {config.customers.find(
+                                (c) => c.id === event.args.customerId,
+                              )?.name ?? "HGS"}
+                            </span>
+                            <strong>{money(event.args.amountKurus)}</strong>
+                            <span>Blok #{event.blockNumber} ↗</span>
+                          </a>
+                        ))}
+                    </div>
+                  </details>
+                )}
                 <details>
                   <summary>Zincir durumu ve eski kayıtlar</summary>
                   <p>
@@ -903,6 +952,10 @@ export function App() {
             </TabPanel>
             <footer className="site-footer">
               <span>Simüle TL · gerçek para transferi yapılmaz</span>
+              <span className="project-credit">
+                © 2026 BBG664 · Abdullah Canberk Ovayurt &amp; Şeyda Benli ·
+                Ortak proje
+              </span>
               <span>
                 Son doğrulama {updatedAt} · blok #{snapshot.blockNumber}
               </span>

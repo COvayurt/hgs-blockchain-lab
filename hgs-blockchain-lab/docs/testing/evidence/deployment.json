@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-12-03T08:40:45.828Z",
+  "timestamp": "2026-12-22T19:12:48.651Z",
   "result": "PASS",
-  "instance": "journal-20261203084044",
-  "contractAddress": "0x5cc525DEE5dddb7377Db078E8c701de6ea68D37F",
-  "transactionHash": "0x1323b51eb05c350932a9dbbd7fdb2349b644e6280c3d1476a9710f8f5b210459",
+  "instance": "journal-20261222191247",
+  "contractAddress": "0xFa91a4Bd9559Ca1168394f07b24b4E2342a4e36d",
+  "transactionHash": "0xefc66eb88f845f2cc3c5c97c6fc7ee16d5bc3a1cd877a5accc65800d607772c8",
   "reusePreservedHash": true,
   "missingFinalManifestRecoveredFromSignedJournal": true,
   "recoveryAddedTransactions": 0,
   "blockchainDataDeleted": false,
   "sourceScope": "deployment",
-  "sourceHash": "0318edb0f544e855e5620e08d626463baa9b9f5bbcba2c0366643370f6383059"
+  "sourceHash": "81d6f31b206c7b41e6c442637d2f2a46e9b59aa77ff5577eb9aed79cbda0cacc"
 }

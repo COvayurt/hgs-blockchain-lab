@@ -44,6 +44,8 @@ Named volume'lar ve anahtar/config klasörleri korunur. `docker compose down` vo
 
 Deployment `.local` host klasöründe değil named `deployment` volume'unda tutulur. Mevcut manifest + genesis + artifact + runtime code hash uyuşursa sözleşme korunur. Yeni deploy gönderilmeden signed transaction journal'ı kalıcı yazılır; belirsiz sonuçta aynı hash uzlaştırılır. Default demo manifest'i mevcut zincirde kayıpsa otomatik yeni demo açılmaz. Metadata uyuşmazlığında açılışın durması veri koruma davranışıdır.
 
+ADR-0016 sonrası yeni kurulum V2 deploy eder. Mevcut yerel demo, veri korunarak `demo-v2` instance'ına taşındı; `.env` içindeki `DEMO_INSTANCE=demo-v2` normal açılışta bu sözleşmeyi yeniden seçer. Önceki `demo` manifest'i ve gerçek geçiş receipt'leri korunur. [Geçiş kararı](../decisions/ADR-0016-balance-top-up.md).
+
 ## Doğrulama
 
 ```sh
@@ -65,7 +67,7 @@ Network/operations gerçek ücretsiz transaction ve kesinti/restart testi yapar;
 
 E2E ayrı `e2e-<timestamp>` sözleşmesi deploy eder, API'yi geçici bu instance'a yönlendirir; finally ile önceki demo instance'ını geri yükler. Test browser profili kullanıcı profilinden bağımsızdır. `PW_CHANNEL=chrome` varsayılandır; bundled Chromium önceden indirilmişse `PW_CHANNEL=chromium` seçilebilir. Test defterleri disk/zincir history'sinde kalır; tekrar test yeni kayıt ekler.
 
-`verify:plan` doküman/link/75 requirement/artifact/ADR denetler; `--full` için 15 zorunlu rapor vardır. `--full` kaynak içerik hash'i güncel başarılı suite raporlarını zorunlu tutar; eski rapor veya yalnız compilation yeterli değildir. Çalışan image'ın kaynak hash'i de E2E öncesi kontrol edilir. Bir test başarısızsa rapor dosyasının eski PASS kopyası tek başına başarı değildir; komut exit'i ve sourceHash birlikte değerlendirilir.
+`verify:plan` doküman/link/78 requirement/artifact/ADR denetler; `--full` için 16 zorunlu rapor vardır. `--full` kaynak içerik hash'i güncel başarılı suite raporlarını zorunlu tutar; eski rapor veya yalnız compilation yeterli değildir. Çalışan image'ın kaynak hash'i de E2E öncesi kontrol edilir. Bir test başarısızsa rapor dosyasının eski PASS kopyası tek başına başarı değildir; komut exit'i ve sourceHash birlikte değerlendirilir.
 
 ## İnternetsiz çalışma sınırı
 

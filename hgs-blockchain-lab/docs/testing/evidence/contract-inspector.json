@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-12-03T09:56:11.991Z",
+  "timestamp": "2026-12-22T19:10:05.253Z",
   "result": "PASS",
-  "address": "0x2cb635de47dd57f98ac105d45e9b0c1c18f6485b",
-  "selectedTransaction": "0xa5c3fde3439a2897e9d9f3c011bd5799c26ba42b4a5a1154ebd3284284aafb88",
-  "selectedBlock": 67,
-  "observedAtBlock": 72,
+  "address": "0xf5bfc58527a38de6f96d0cbec4145a791454eedb",
+  "selectedTransaction": "0x732aa1dd9bd98324bafb62fcd96b56e8a1af8545700824574f0dc019d16bc9d7",
+  "selectedBlock": 103,
+  "observedAtBlock": 108,
   "deployment": {
-    "transactionHash": "0xe7fce49d511c0252fb983839fa2add410659f74508080853011e41c4757cac2d",
-    "blockNumber": 66
+    "transactionHash": "0x7598f9b813ad3f5f7cdb10b145b98eda26a701333e774aadc8d823a0182d5ec7",
+    "blockNumber": 102
   },
   "verification": {
     "status": "VERIFIED",
@@ -15,15 +15,16 @@
     "creationMatch": true,
     "runtimeMatch": true
   },
-  "runtimeBytecodeHash": "0xb039ed2d38ba7df8201d214925648e74e5c740b24889591f80468bf19de0a678",
-  "sourceDigest": "0x8804e2b0ab7d0c571d03bf327b4afe56c39247cc7238562d95e7e27e2970314b",
+  "runtimeBytecodeHash": "0xafd3fad12f21267aa8724e260a874f1a99bc64e5a8fe8a7f1e5c1945fb59244b",
+  "sourceDigest": "0xc7992f70ac79187ed03bc109a5c5d4e8625a30535d45bbb502ab194bd1e98a59",
   "sourceFiles": [
     "npm/@openzeppelin/contracts@5.7.0/access/AccessControl.sol",
     "npm/@openzeppelin/contracts@5.7.0/access/IAccessControl.sol",
     "npm/@openzeppelin/contracts@5.7.0/utils/Context.sol",
     "npm/@openzeppelin/contracts@5.7.0/utils/introspection/ERC165.sol",
     "npm/@openzeppelin/contracts@5.7.0/utils/introspection/IERC165.sol",
-    "project/contracts/HGSSettlement.sol"
+    "project/contracts/HGSSettlement.sol",
+    "project/contracts/HGSSettlementV2.sol"
   ],
   "sourceAndImportsVisible": true,
   "abiAndBytecodeVisible": true,
@@ -32,5 +33,5 @@
   "externalVerificationServiceUsed": false,
   "blockchainDataDeleted": false,
   "sourceScope": "e2e",
-  "sourceHash": "1e43f5f9a240c5bcf99c58fe2d97dafa075f43473076cc01b52f31f6ddd07f8d"
+  "sourceHash": "bd98649f7041f1249b4a0512ca7131ca2735656e2472362feea0f4998388c5a7"
 }

@@ -31,5 +31,6 @@ COPY package.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY infrastructure/demo.json infrastructure/demo.json
 COPY --from=build /workspace/infrastructure/.generated/contract-source.json ./infrastructure/.generated/contract-source.json
+COPY --from=build /workspace/infrastructure/.generated/contract-source-v2.json ./infrastructure/.generated/contract-source-v2.json
 USER node
 CMD ["node", "apps/api/dist/index.js"]

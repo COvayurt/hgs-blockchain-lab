@@ -10,7 +10,8 @@ Durum: taslak, ADR-0003/0005'e bağlı. Gerçek isim ve plaka zincirde tutulmaz;
 | Operator | bytes32 operatorId, exists, signingAddress, revenueBalanceKurus; adresler sıfır/farklılık kontrolü |
 | Route tariff | bytes32 routeId, operatorId, amountKurus; constructor'da KGM 10000 ve OTOYOL 25000; runtime keyfi ücret yok |
 | Passage | bytes32 passageId, customerId, routeId, operatorId, amountKurus, commissionKurus, status, registeredAt; kritik ilişki ve tutarlar değişmez |
-| Aggregates | initialTotalKurus, totalCustomerBalances, pendingDistributionKurus, totalOperatorBalances, pttCommissionKurus, passageCount |
+| Aggregates | initialTotalKurus, totalTopUpKurus (V2), totalCustomerBalances, pendingDistributionKurus, totalOperatorBalances, pttCommissionKurus, passageCount |
+| TopUp (V2) | Benzersiz bytes32 topUpId, customerId, pozitif amountKurus; PTT signer ile atomik kredi |
 | Authorization | DEFAULT_ADMIN_ROLE, OPERATOR_ROLE, PTT_ROLE; operatorId/adres bağı, pttSigner |
 
 Passage listesi zincirde sonsuz dizi olarak taranmaz. Temel geçiş state'i mapping'de; explorer listelemesi deploymentBlock'tan itibaren sayfalanmış PassageRegistered event'lerinden türetilir, son durum getPassage ile doğrulanır. Passage ID event'te indexed olur. Müşteri/operatör listeleri küçük constructor tanımlarıdır; toplamlar iterasyon gerektirmeyen aggregate hesaplardan ve testte tüm listeden karşılaştırılır.
@@ -23,6 +24,7 @@ Passage listesi zincirde sonsuz dizi olarak taranmaz. Temel geçiş state'i mapp
 | registerPassage | passageId, customerId, routeId | Tarifenin operatörü; tutar client'tan alınmaz |
 | collectToll | passageId | PTT; REGISTERED ve yeterli bakiye |
 | distributeRevenue | passageId | PTT; COLLECTED ve yeterli pending |
+| topUpBalance (V2) | topUpId, customerId, amountKurus | PTT; yeni yükleme kimliği, pozitif tutar, var olan müşteri |
 | confirmReceipt | passageId | O geçişin operatörü; DISTRIBUTED |
 | getPassage | passageId | Varlık kontrolü ve tuple |
 | getCustomerBalance / getOperatorBalance | sentetik ID | Kuruş |

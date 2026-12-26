@@ -639,6 +639,10 @@ export function BlockObserver() {
         </div>
         <footer className="site-footer">
           <span>Salt okunur Zincir Gözlemcisi</span>
+          <span className="project-credit">
+            © 2026 BBG664 · Abdullah Canberk Ovayurt &amp; Şeyda Benli · Ortak
+            proje
+          </span>
           <span>Bloklar konsensüsle oluşur; bu sayfa blok üretmez.</span>
         </footer>
       </main>

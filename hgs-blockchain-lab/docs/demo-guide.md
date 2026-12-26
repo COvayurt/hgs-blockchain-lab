@@ -1,5 +1,7 @@
 # Demo kılavuzu
 
+**Bakiye yükleme (ADR-0016):** Geçiş sekmesinde HGS bakiye yükle bölümünü açın, hesap ve TL tutarı seçin, Bakiye yükle düğmesine basın. PTT imzalı onaylı zincir işlemi oluşur. Yüklemeden sonra yeni geçişe devam edebilirsiniz. Yükleme geçmişi Mutabakat altında, ilgili işlem de Zincir Gözlemcisi'nde bulunur.
+
 **Güncel kullanım ADR-0015:** Dashboard Geçiş/Geçmiş/Mutabakat sekmeleri; iş sırası kayıt → tahsilat → dağıtım ve tamamlanmadır. Ayrı alındı-onayı düğmesi yoktur. Bu dosyanın önceki teslimlere ait dört adım açıklamaları tarihsel bağlamdır; en alttaki güncel sekmeli kullanım esas alınır.
 
 ## Block Observer gösterimi — 2026-11-28

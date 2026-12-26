@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T09:49:59.695Z",
+  "timestamp": "2026-12-22T19:12:46.617Z",
   "instance": "api-three-step",
   "contractAddress": "0x795bE2A437d812E886f562595CE4B7184125841C",
   "passageId": "0xc291a7fdcd90b58f34a5423cf4141dd6160e66ac41c883ecd33eb987449d5a87",
@@ -12,8 +12,8 @@
   "sameBlockStateConsistent": true,
   "apiRestartRecovered": true,
   "snapshot": {
-    "blockNumber": 58,
-    "blockHash": "0x1abb0182cd21a58a2aa79bbc3601172cb850094fb4a7ec8234dc5055c019ff9e",
+    "blockNumber": 113,
+    "blockHash": "0xfa57928b99c7a69f7baf059e3a9e3193cf12e2279341926e4ff9f92f828c8b06",
     "customers": [
       {
         "id": "0x93faaa3e988951ba74a31fcc1cf4320b0b2efc08542e282f48e20133c2c1f156",
@@ -43,6 +43,8 @@
       }
     ],
     "initialTotalKurus": "50000",
+    "topUpKurus": "0",
+    "topUps": [],
     "pendingKurus": "0",
     "pttKurus": "200",
     "totalKurus": "50000",
@@ -179,5 +181,5 @@
   ],
   "result": "PASS",
   "sourceScope": "integration",
-  "sourceHash": "80abc6b25265d913337a34da09b10e86c29e288ec885ccdff5489f6b412cc3bb"
+  "sourceHash": "72d1137ef96b61b494fb5b99d05fe34a0366b2f401bf82aa9f20c03972c4e5ea"
 }

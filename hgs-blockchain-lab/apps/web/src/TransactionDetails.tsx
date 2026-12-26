@@ -171,7 +171,11 @@ export function TransactionDetails({
                         customerId: "Sürücü ID",
                         operatorId: "Operatör ID",
                         routeId: "Güzergâh ID",
-                        amountKurus: "Geçiş ücreti",
+                        amountKurus:
+                          event.name === "BalanceToppedUp"
+                            ? "Yüklenen tutar"
+                            : "Geçiş ücreti",
+                        newBalanceKurus: "Yeni bakiye",
                         remainingBalanceKurus: "Kalan bakiye",
                         grossKurus: "Tahsil edilen",
                         commissionKurus: "HGS komisyonu",

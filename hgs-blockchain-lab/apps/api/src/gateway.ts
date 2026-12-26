@@ -1,4 +1,5 @@
 import { readFile, readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import {
   Contract,
@@ -8,10 +9,12 @@ import {
   keccak256,
   type Log,
   type InterfaceAbi,
+  ZeroAddress,
 } from "ethers";
 import type {
   Action,
   ActionResult,
+  BalanceTopUp,
   BlockDTO,
   ConfigDTO,
   EventDTO,
@@ -48,6 +51,13 @@ interface Manifest {
   runtimeBytecodeHash: string;
   deploymentBlock: number;
   abi: InterfaceAbi;
+  previous?: {
+    instance: string;
+    contractAddress: string;
+    deploymentBlock: number;
+    runtimeBytecodeHash: string;
+    lastBlock: number;
+  };
 }
 interface Demo {
   customers: { id: string; name: string; enabled: boolean }[];
@@ -96,7 +106,8 @@ export class BesuGateway implements Gateway {
       manifest.abi,
       provider,
     );
-    this.indexedTo = manifest.deploymentBlock - 1;
+    this.indexedTo =
+      (manifest.previous?.deploymentBlock ?? manifest.deploymentBlock) - 1;
     this.publicConfig = {
       chainId: manifest.chainId,
       contractAddress: manifest.contractAddress,
@@ -113,6 +124,8 @@ export class BesuGateway implements Gateway {
       })),
       routes: demo.routes.map((r) => ({ ...r, id: id(r.id) })),
       pttAddress: signers.ptt.address,
+      topUpEnabled: Boolean(this.ledger.interface.getFunction("topUpBalance")),
+      previousInstance: manifest.previous?.instance,
     };
   }
   config() {
@@ -157,6 +170,23 @@ export class BesuGateway implements Gateway {
       );
     if (!same(await this.ledger.pttSigner(), this.signers.ptt.address))
       throw new AppError(503, "WRONG_SIGNER", "PTT imza adresi uyuşmuyor.");
+    if (this.publicConfig.topUpEnabled) {
+      const previous = this.manifest.previous;
+      if (
+        !same(
+          await this.ledger.previousLedger(),
+          previous?.contractAddress ?? ZeroAddress,
+        ) ||
+        (previous &&
+          keccak256(await this.provider.getCode(previous.contractAddress)) !==
+            previous.runtimeBytecodeHash)
+      )
+        throw new AppError(
+          503,
+          "WRONG_DEPLOYMENT",
+          "Önceki defterin kimliği uyuşmuyor.",
+        );
+    }
     for (const op of this.publicConfig.operators)
       if (!same(await this.ledger.operatorSigners(op.id), op.address))
         throw new AppError(
@@ -193,6 +223,7 @@ export class BesuGateway implements Gateway {
         "TollCollected",
         "RevenueDistributed",
         "ReceiptConfirmed",
+        "BalanceToppedUp",
       ].includes(parsed.name)
     )
       return null;
@@ -219,11 +250,26 @@ export class BesuGateway implements Gateway {
     this.indexing = (async () => {
       for (let from = this.indexedTo + 1; from <= head; from += 5000) {
         const to = Math.min(head, from + 4999);
-        const logs = await this.provider.getLogs({
-          address: this.manifest.contractAddress,
-          fromBlock: from,
-          toBlock: to,
-        });
+        const previous = this.manifest.previous;
+        const logs = [];
+        if (previous && from <= previous.lastBlock) {
+          logs.push(
+            ...(await this.provider.getLogs({
+              address: previous.contractAddress,
+              fromBlock: from,
+              toBlock: Math.min(to, previous.lastBlock),
+            })),
+          );
+        }
+        if (to >= this.manifest.deploymentBlock) {
+          logs.push(
+            ...(await this.provider.getLogs({
+              address: this.manifest.contractAddress,
+              fromBlock: Math.max(from, this.manifest.deploymentBlock),
+              toBlock: to,
+            })),
+          );
+        }
         for (const log of logs) {
           const decoded = this.decode(log);
           if (decoded) this.logs.push(decoded);
@@ -287,6 +333,9 @@ export class BesuGateway implements Gateway {
     );
     const total =
       totals.customers + totals.pending + totals.operators + totals.commission;
+    const topUpKurus = this.publicConfig.topUpEnabled
+      ? await this.ledger.totalTopUpKurus(opts)
+      : 0n;
     return {
       blockNumber: head,
       blockHash: (await this.rpc("eth_getBlockByNumber", [hex(head), false]))
@@ -294,10 +343,14 @@ export class BesuGateway implements Gateway {
       customers,
       operators,
       initialTotalKurus: String(totals.initial),
+      topUpKurus: String(topUpKurus),
+      topUps: this.logs
+        .filter((e) => e.name === "BalanceToppedUp" && e.blockNumber <= head)
+        .slice(-50),
       pendingKurus: String(totals.pending),
       pttKurus: String(totals.commission),
       totalKurus: String(total),
-      conserved: total === totals.initial,
+      conserved: total === totals.initial + topUpKurus,
       passages,
     };
   }
@@ -323,7 +376,7 @@ export class BesuGateway implements Gateway {
       );
     const receipt = await this.rpc("eth_getTransactionReceipt", [hash]);
     let decodedCall: TransactionDTO["decodedCall"] = null;
-    if (tx.to && same(tx.to, this.manifest.contractAddress)) {
+    if (tx.to && this.isLedgerAddress(tx.to)) {
       try {
         const decoded = this.ledger.interface.parseTransaction({
           data: tx.input ?? "0x",
@@ -346,7 +399,7 @@ export class BesuGateway implements Gateway {
     }
     const events: EventDTO[] = [];
     for (const log of receipt?.logs ?? []) {
-      if (!same(log.address, this.manifest.contractAddress)) continue;
+      if (!this.isLedgerAddress(log.address)) continue;
       const decoded = this.decode({
         ...log,
         blockNumber: numeric(log.blockNumber),
@@ -384,6 +437,15 @@ export class BesuGateway implements Gateway {
       contractAddress: receipt?.contractAddress ?? null,
       decodedCall,
     };
+  }
+  private isLedgerAddress(address: string) {
+    return (
+      same(address, this.manifest.contractAddress) ||
+      Boolean(
+        this.manifest.previous &&
+        same(address, this.manifest.previous.contractAddress),
+      )
+    );
   }
   async block(value: string): Promise<BlockDTO> {
     const hash = /^0x[0-9a-fA-F]{64}$/.test(value);
@@ -478,30 +540,141 @@ export class BesuGateway implements Gateway {
       );
     const key = `${passageId.toLowerCase()}:${action}`;
     const fingerprint = JSON.stringify({ institution, registration });
+    return this.admit(
+      key,
+      fingerprint,
+      () => this.submit(action, institution, passageId, registration),
+      passageId,
+    );
+  }
+
+  async topUp(request: BalanceTopUp): Promise<ActionResult> {
+    if (!this.publicConfig.topUpEnabled)
+      throw new AppError(
+        409,
+        "TOP_UP_UNAVAILABLE",
+        "Bu defter bakiye yüklemeyi desteklemiyor.",
+      );
+    if (
+      !/^0x[0-9a-f]{64}$/i.test(request.topUpId) ||
+      /^0x0{64}$/i.test(request.topUpId) ||
+      !/^[1-9][0-9]{0,72}$/.test(request.amountKurus)
+    )
+      throw new AppError(
+        400,
+        "INVALID_INPUT",
+        "Yükleme tutarı ve kimliğini kontrol edin.",
+      );
+    const normalized = {
+      ...request,
+      topUpId: request.topUpId.toLowerCase(),
+      customerId: request.customerId.toLowerCase(),
+    };
+    return this.admit(
+      `${normalized.topUpId}:top-up`,
+      JSON.stringify([normalized.customerId, normalized.amountKurus]),
+      () => this.submitTopUp(normalized),
+    );
+  }
+
+  private async submitTopUp({
+    topUpId,
+    customerId,
+    amountKurus,
+  }: BalanceTopUp): Promise<ActionResult> {
+    await this.verify();
+    if (!this.publicConfig.customers.some((c) => same(c.id, customerId)))
+      throw new AppError(404, "UnknownCustomer", "HGS hesabı bulunamadı.");
+    if (BigInt(amountKurus) > (await this.ledger.MAX_AMOUNT()))
+      throw new AppError(400, "InvalidAmount", "Yükleme tutarı geçersiz.");
+    const existing = await this.ledger.topUps(topUpId);
+    if (existing.amountKurus !== 0n) {
+      if (
+        !same(existing.customerId, customerId) ||
+        String(existing.amountKurus) !== amountKurus
+      )
+        throw new AppError(
+          409,
+          "DUPLICATE_PAYLOAD",
+          "Yükleme kimliği farklı içerikle zaten kayıtlı.",
+        );
+      await this.index(numeric(await this.rpc("eth_blockNumber")));
+      const event = this.logs.find(
+        (e) => e.name === "BalanceToppedUp" && same(e.args.topUpId, topUpId),
+      );
+      if (!event)
+        throw new AppError(
+          503,
+          "HISTORY_UNAVAILABLE",
+          "Yükleme geçmişi henüz doğrulanamadı.",
+        );
+      const transaction = await this.transaction(event.transactionHash);
+      return {
+        transactionHash: transaction.hash,
+        status: "CONFIRMED",
+        submitted: true,
+        duplicate: true,
+        transaction,
+      };
+    }
+    return this.submitTransaction(
+      "ptt",
+      "topUpBalance",
+      [topUpId, customerId, amountKurus],
+      "BalanceToppedUp",
+      "topUpId",
+      topUpId,
+    );
+  }
+
+  private async admit(
+    key: string,
+    fingerprint: string,
+    submit: () => Promise<ActionResult>,
+    passageId?: string,
+  ): Promise<ActionResult> {
     const existing = this.pending.get(key);
     if (existing) {
       if (existing.fingerprint !== fingerprint)
         throw new AppError(
           409,
           "DUPLICATE_PAYLOAD",
-          "Aynı geçiş kimliği farklı içerikle kullanılamaz.",
+          "Aynı işlem kimliği farklı içerikle kullanılamaz.",
         );
       const prior = await existing.promise;
       if (prior.status !== "CONFIRMED") {
-        try {
-          const transaction = await this.transaction(prior.transactionHash);
-          if (transaction.status === "CONFIRMED") {
-            this.pending.delete(key);
-            return {
-              ...prior,
-              status: "CONFIRMED",
-              submitted: true,
-              transaction,
-              duplicate: true,
-            };
-          }
-        } catch {
-          /* pending or unknown; do not send a new transaction */
+        const transaction = await this.transaction(prior.transactionHash).catch(
+          () => null,
+        );
+        if (transaction?.status === "CONFIRMED") {
+          this.pending.delete(key);
+          if (passageId) this.reservations.delete(passageId.toLowerCase());
+          return {
+            ...prior,
+            status: "CONFIRMED",
+            submitted: true,
+            transaction,
+            duplicate: true,
+          };
+        }
+        if (transaction?.status === "REVERTED") {
+          this.pending.delete(key);
+          if (passageId) this.reservations.delete(passageId.toLowerCase());
+          throw new AppError(
+            409,
+            "TRANSACTION_REVERTED",
+            "İşlem blokta başarısız oldu; muhasebe değişmedi.",
+          );
+        }
+        if (
+          !passageId &&
+          !transaction &&
+          prior.status === "SUBMISSION_UNKNOWN"
+        ) {
+          // On-chain top-up IDs make resubmission safe even if the first
+          // signed transaction eventually arrives after an RPC interruption.
+          if (this.pending.get(key) === existing) this.pending.delete(key);
+          return this.admit(key, fingerprint, submit);
         }
       }
       return { ...prior, duplicate: true };
@@ -514,9 +687,7 @@ export class BesuGateway implements Gateway {
       );
     // A single admission queue makes balance commitments atomic across operators.
     const previous = this.signerLocks.get("ledger") ?? Promise.resolve();
-    const promise = previous.then(() =>
-      this.submit(action, institution, passageId, registration),
-    );
+    const promise = previous.then(submit);
     const tail = promise.then(
       () => {},
       () => {},
@@ -527,13 +698,13 @@ export class BesuGateway implements Gateway {
       const result = await promise;
       if (result.status === "CONFIRMED") {
         this.pending.delete(key);
-        this.reservations.delete(passageId.toLowerCase());
+        if (passageId) this.reservations.delete(passageId.toLowerCase());
       }
       return result;
     } catch (error) {
       this.pending.delete(key);
       const normalized = normalizeError(error, this.ledger);
-      if (normalized.code === "TRANSACTION_REVERTED")
+      if (normalized.code === "TRANSACTION_REVERTED" && passageId)
         this.reservations.delete(passageId.toLowerCase());
       throw normalized;
     } finally {
@@ -669,6 +840,41 @@ export class BesuGateway implements Gateway {
         "InsufficientBalance",
         "HGS bakiyesi yetersiz. Zincire işlem gönderilmedi.",
       );
+    const method = {
+      register: "registerPassage",
+      collect: "collectToll",
+      distribute: "distributeRevenue",
+    }[action];
+    const args =
+      action === "register"
+        ? [passageId, registration!.customerId, registration!.routeId]
+        : [passageId];
+    return this.submitTransaction(
+      institution,
+      method,
+      args,
+      event,
+      "passageId",
+      passageId,
+      action === "register"
+        ? () =>
+            this.reservations.set(passageId.toLowerCase(), {
+              customerId: registration!.customerId,
+              amount: BigInt(route.amountKurus),
+            })
+        : undefined,
+    );
+  }
+
+  private async submitTransaction(
+    institution: InstitutionKey,
+    method: string,
+    args: string[],
+    event: string,
+    idField: string,
+    requestId: string,
+    beforeBroadcast?: () => void,
+  ): Promise<ActionResult> {
     const signer = this.signers[institution];
     const [latest, pending] = await Promise.all(
       ["latest", "pending"].map((tag) =>
@@ -681,15 +887,6 @@ export class BesuGateway implements Gateway {
         "SIGNER_PENDING",
         "Kurumun önceki işlemi bekliyor; yeni işlem gönderilmedi.",
       );
-    const method = {
-      register: "registerPassage",
-      collect: "collectToll",
-      distribute: "distributeRevenue",
-    }[action];
-    const args =
-      action === "register"
-        ? [passageId, registration!.customerId, registration!.routeId]
-        : [passageId];
     const request = await this.ledger
       .getFunction(method)
       .populateTransaction(...args);
@@ -707,11 +904,7 @@ export class BesuGateway implements Gateway {
       gasLimit: (gas * 12n) / 10n,
     });
     const hash = keccak256(signed);
-    if (action === "register")
-      this.reservations.set(passageId.toLowerCase(), {
-        customerId: registration!.customerId,
-        amount: BigInt(route.amountKurus),
-      });
+    beforeBroadcast?.();
     try {
       await this.provider.broadcastTransaction(signed);
     } catch {
@@ -746,7 +939,7 @@ export class BesuGateway implements Gateway {
     const transaction = await this.transaction(hash);
     if (
       !transaction.events.some(
-        (e) => e.name === event && same(e.passageId ?? "", passageId),
+        (e) => e.name === event && same(e.args[idField] ?? "", requestId),
       )
     )
       throw new AppError(
@@ -785,6 +978,8 @@ export function normalizeError(error: any, ledger?: Contract): AppError {
     InsufficientBalance: "HGS bakiyesi yetersiz.",
     InvalidState: "Geçiş bu işlem için uygun durumda değil.",
     DuplicatePassage: "Geçiş zaten kayıtlı.",
+    DuplicateTopUp: "Yükleme zaten kayıtlı.",
+    InvalidAmount: "Yükleme tutarı geçersiz.",
     WrongOperator: "Bu geçiş başka bir operatöre ait.",
     WrongPTT: "PTT imza yetkisi gerekli.",
     AccessControlUnauthorizedAccount: "Kurumun bu işleme yetkisi yok.",
@@ -856,6 +1051,9 @@ export async function loadGateway(
   const bundle: SourceBundle = await readJSON(
     "infrastructure/.generated/contract-source.json",
   );
+  const v2Bundle: SourceBundle = await readJSON(
+    "infrastructure/.generated/contract-source-v2.json",
+  );
   const contractReader = async (address: string) => {
     let registered: ContractManifest | null = null;
     for (const name of await readdir(deploymentDir)) {
@@ -869,7 +1067,13 @@ export async function loadGateway(
         break;
       }
     }
-    return inspectContract(rpc, address, bundle, registered);
+    const selected =
+      [bundle, v2Bundle].find(
+        (item) =>
+          createHash("sha256").update(item.creationBytecode).digest("hex") ===
+          registered?.artifactHash,
+      ) ?? bundle;
+    return inspectContract(rpc, address, selected, registered);
   };
   const gateway = new BesuGateway(
     manifest,

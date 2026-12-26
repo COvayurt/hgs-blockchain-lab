@@ -403,6 +403,9 @@ it("preserves a draft when switching history and settlement tabs without issuing
     () => expect(screen.getByText("Zincir dışı talep")).toBeTruthy(),
     { timeout: 2000 },
   );
+  await waitFor(() =>
+    expect(localStorage.getItem("hgs-lab-draft-v1")).toBeTruthy(),
+  );
   const draft = localStorage.getItem("hgs-lab-draft-v1");
   fireEvent.click(screen.getByRole("tab", { name: "Geçmiş" }));
   expect(screen.getByRole("tabpanel").id).toBe("dashboard-panel-history");
@@ -449,6 +452,9 @@ it("browser back to live restores the draft after inspecting a historical passag
   await waitFor(
     () => expect(screen.getByText("Zincir dışı talep")).toBeTruthy(),
     { timeout: 2000 },
+  );
+  await waitFor(() =>
+    expect(localStorage.getItem("hgs-lab-draft-v1")).toBeTruthy(),
   );
   const draft = localStorage.getItem("hgs-lab-draft-v1");
   fireEvent.click(screen.getByRole("tab", { name: "Geçmiş" }));

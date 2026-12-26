@@ -8,6 +8,11 @@ export interface Registration {
   plate: string;
   tagId?: string;
 }
+export interface BalanceTopUp {
+  topUpId: string;
+  customerId: string;
+  amountKurus: string;
+}
 export interface PassageDTO {
   id: string;
   customerId: string;
@@ -92,6 +97,8 @@ export interface ConfigDTO {
     amountKurus: string;
   }[];
   pttAddress: string;
+  topUpEnabled?: boolean;
+  previousInstance?: string;
 }
 export interface SnapshotDTO {
   blockNumber: number;
@@ -99,6 +106,8 @@ export interface SnapshotDTO {
   customers: { id: string; balanceKurus: string }[];
   operators: { id: string; balanceKurus: string }[];
   initialTotalKurus: string;
+  topUpKurus?: string;
+  topUps?: EventDTO[];
   pendingKurus: string;
   pttKurus: string;
   totalKurus: string;
@@ -134,6 +143,7 @@ export interface Gateway {
     id: string,
     registration?: Registration,
   ): Promise<ActionResult>;
+  topUp?(request: BalanceTopUp): Promise<ActionResult>;
   close(): void;
 }
 

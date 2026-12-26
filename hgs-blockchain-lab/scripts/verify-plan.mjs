@@ -60,7 +60,7 @@ for (const file of files) {
 }
 const trace = await readFile("docs/traceability.md", "utf8");
 const rows = [...trace.matchAll(/^\|\s+(REQ-\d+)\s+\|/gm)].map((m) => m[1]);
-assert.equal(rows.length, 75);
+assert.equal(rows.length, 78);
 assert.equal(new Set(rows).size, rows.length);
 for (const name of [
   "compose.yaml",
@@ -84,6 +84,7 @@ if (process.argv.includes("--network") || process.argv.includes("--full")) {
       ["contract-smoke.json", "contracts"],
       ["api-integration.json", "integration"],
       ["e2e.json", "e2e"],
+      ["balance-top-up.json", "e2e"],
       ["observer.json", "e2e"],
       ["contract-inspector.json", "e2e"],
       ["runtime.json", "e2e"],

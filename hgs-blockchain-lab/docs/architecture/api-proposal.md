@@ -8,6 +8,7 @@ Durum: ADR-0005 kullanıcı tarafından onaylandı. Path ve DTO isimleri teknik 
 | GET /api/ready | Chain/genesis/contract/signer kontrolleri | Uygun değilse 503 |
 | GET /api/config | Sentetik demo tanımları, izinli action'lar | Public adresler olabilir; key yok |
 | GET /api/snapshot | Tüm bakiyeler, pending, passage özetleri | Aynı blockTag ve blockHash |
+| POST /api/ptt/top-ups | ADR-0016: `topUpId`, `customerId`, pozitif `amountKurus` string; onaylı veya bekleyen receipt | PTT signer; V2 defteri |
 | GET /api/passages | Bounded kayıt listesi | Event'lerden aday ID, contract'tan state |
 | GET /api/passages/:id | Temel passage state | getPassage |
 | GET /api/passages/:id/transactions | Dört stage event'i ve receipt | Gerçek hash ve log metadata |

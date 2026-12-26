@@ -6,7 +6,7 @@ Geçiş lifecycle ve integer kuruş muhasebesini zincirde doğru ve yetkili uygu
 
 ## Kapsam
 
-Tek HGSSettlement.sol, constructor bootstrap, sabit kurum signer/tarife, dört business method, getter/custom error/event. ERC token, proxy, gerçek ödeme, top-up veya withdrawal yok.
+HGSSettlement.sol ilk sürümün değiştirilemez kaynak kodudur. ADR-0016 ile HGSSettlementV2.sol aynı geçiş kurallarına PTT imzalı yükleme ve legacy defterden constructor geçişi ekler. ERC token, proxy, gerçek ödeme veya withdrawal yok.
 
 ## Teknolojiler
 
@@ -38,7 +38,7 @@ HGSSettlement.sol, unit testler, ABI/artifact, idempotent deployment script/mani
 
 ## Kabul kriterleri
 
-Yetkisiz veya başka operatör kayıt/onay yapamaz. Double collect/distribute/settle ve hatalı state reddedilir. Ayşe 15000, KGM 9800, Otoyol 24500, ERG 0, PTT 700 kuruş; toplam her adımda 50000. Runtime kullanıcı action'ı para yaratamaz. Event/state eşleşir.
+Yetkisiz veya başka operatör kayıt/onay yapamaz. Double collect/distribute/settle ve hatalı state reddedilir. Başlangıç senaryosunda yükleme yapılmadan Ayşe 15000, KGM 9800, Otoyol 24500, ERG 0, PTT 700 kuruş; toplam her adımda 50000. V2 yalnız PTT signer'ına yükleme yetkisi verir ve başlangıç + kümülatif yükleme eşitliğini korur. Event/state eşleşir.
 
 ## Test stratejisi
 
@@ -46,7 +46,7 @@ Hardhat izole pozitif/negatif suite + actual Besu integration. 1/49/50/51/99/100
 
 ## Bilinen sorunlar
 
-AccessControl admin güçlüdür ve revoke işlemi akışı durdurabilir; runtime API admin key almaz. Signer rotasyonu/refund/top-up kapsam dışı. London import/deploy uyumu deneysel doğrulandı.
+AccessControl admin güçlüdür ve revoke işlemi akışı durdurabilir; runtime API admin key almaz. Signer rotasyonu/refund kapsam dışı. Top-up ADR-0016 ile onaylıdır. London import/deploy uyumu deneysel doğrulandı.
 
 ## Mevcut durum
 

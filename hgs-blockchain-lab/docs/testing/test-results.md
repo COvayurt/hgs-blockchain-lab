@@ -1,5 +1,11 @@
 # Test ve doğrulama sonuçları
 
+## ADR-0016 HGS yükleme — 2026-12-22
+
+Son kaynak 74 unit (19 contract/28 API/27 web), typecheck ve build geçti. Ayrı gerçek Besu sözleşmesinde Chrome iki test 41,3 saniye geçti. [Bakiye yükleme kanıtı](evidence/balance-top-up.json): sıfır bakiyeli müşteri 12550 kuruş yükledi, 10000 kuruş geçişi tamamladı, 2550 kuruş müşteri bakiyesi kaldı. PTT dışı kurum ve değişik tutarla tekrar reddedildi, aynı yükleme kimliği aynı hash döndürdü. Footer/favicon ve gözlemci gerçek çağrı/event doğrulandı. [Canlı migrasyon](evidence/top-up-migration.json): mevcut legacy defterden yeni V2 sözleşmesine üç geçiş, tüm muhasebe ve geçmiş taşındı, iki kaynak da verified. Testler aktif demo hesabına bakiye yüklemedi. İlk tarayıcı koşusunda form etiketinin test seçicisi zaman aşımına uğradı, son koşu iki testi geçti.
+
+Eski API integration, V2 deploy journal recovery, runtime, restart sonrası egress, format ve plan yapısı da geçti. Bu değişiklik kapsamında tam verify:all yeniden çalıştırılmadı. Aşağıdaki daha eski ağ ve smoke raporları kendi tarih ve sourceHash'lerine aittir.
+
 ## ADR-0015 sekmeli alanlar ve üç işlem — 2026-12-03 — final kabul
 
 [Final rapor](evidence/tabbed-layout-verification.json). Son kaynakla 72 unit (17 contract/28 API/27 web), typecheck/build/format geçti. Korunan sözleşmenin legacy fonksiyonları contract testlerinde kalır; normal API yalnız üç action sunar, confirm HTTP 404 ve gateway action 410 verir. Ayrı api-three-step gerçek Besu integration üç işlem, dağıtımda tamamlanma, aynı hash'li tekrar, sıfır bloklu hatalı istekler, source ve restart ile geçti.

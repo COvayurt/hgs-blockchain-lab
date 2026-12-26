@@ -26,7 +26,11 @@ for (const service of ["api", "web"]) {
 }
 const original = await (await fetch(`${base}/api/config`)).json();
 const restore = original.instance.startsWith("e2e-")
-  ? "demo"
+  ? JSON.parse(
+      execFileSync("docker", ["compose", "config", "--format", "json"], {
+        encoding: "utf8",
+      }),
+    ).services.api.environment.DEMO_INSTANCE
   : original.instance;
 const compose = (args, target = instance) =>
   execFileSync("docker", ["compose", ...args], {

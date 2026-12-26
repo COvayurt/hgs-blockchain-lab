@@ -17,7 +17,7 @@ stateDiagram-v2
   DISTRIBUTED --> [*]: Mutabakat tamamlandı (ADR-0015)
 ```
 
-Hiçbir adım atlanmaz veya geriye alınmaz. MVP'de iptal/iade, fiyat değiştirme, top-up, withdrawal veya reset contract fonksiyonu yoktur. İş transaction'ı başarısızsa muhasebe/state atomik olarak değişmez.
+Hiçbir adım atlanmaz veya geriye alınmaz. ADR-0016 ile PTT imzalı simüle TL yükleme ayrı işlem olarak eklenmiştir. İptal/iade, fiyat değiştirme, withdrawal veya reset contract fonksiyonu yoktur. İş transaction'ı başarısızsa muhasebe/state atomik olarak değişmez.
 
 ## Yetkili adımlar
 
@@ -33,7 +33,7 @@ Hiçbir adım atlanmaz veya geriye alınmaz. MVP'de iptal/iade, fiyat değiştir
 
 Tüm tutarlar uint256 kuruş, JS tarafında bigint, API'de ondalık integer string olur. Oran sabit `commissionBps=200`, payda 10000: `commission = floor(grossKurus * 200 / 10000)`, `operatorNet = grossKurus - commission`. Kesirli kuruş aşağı yuvarlanır; kalan operatörde kaldığından conservation korunur. Tutar pozitif olmalı, çarpım taşması reddedilmelidir; constructor tarife üst sınırı bu çarpımı güvenli tutar. Oran değiştirilebilir değildir; passage komisyonu kayıt sırasında snapshot olarak tutulabilir veya aynı sabitten tek sefer hesaplanır.
 
-Başlangıç yalnızca constructor'da yapılır: tanımlı sentetik customer listesi Ayşe 50000, Mehmet/Zeynep 0; operatör bakiyeleri, pending ve PTT 0. `initialTotalKurus=50000` sabit kayıt olur. Constructor tek deploy sırasında çalışır; runtime'da para yaratma fonksiyonu bulunmaz.
+Yeni demo başlangıcında constructor sentetik customer listesi Ayşe 50000, Mehmet/Zeynep 0; operatör bakiyeleri, pending ve PTT 0 olarak oluşturur. `initialTotalKurus=50000` sabit kayıt olur. ADR-0016 ile runtime PTT yüklemesi müşteri bakiyesini ve `totalTopUpKurus` değerini artırır. Korunum hesabı başlangıç + toplam yüklemeye göre yapılır. V2 constructor'ı önceki defteri koruyarak da çalışabilir.
 
 Her aşamada şu eşitlik korunur:
 

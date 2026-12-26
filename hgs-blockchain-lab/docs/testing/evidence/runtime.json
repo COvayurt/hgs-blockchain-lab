@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T09:57:04.815Z",
+  "timestamp": "2026-12-22T19:11:54.165Z",
   "result": "PASS",
   "localhostIngressVerified": true,
   "nonRootReadOnlyServices": [
@@ -21,11 +21,11 @@
   ],
   "privateNetworkIsolation": true,
   "bundleAndRuntimeKeyScan": "PASS",
-  "scannedApiRuntimeFiles": 4000,
+  "scannedApiRuntimeFiles": 4001,
   "limitations": [
     "Content scans and container checks are bounded checks, not a security audit.",
     "File-backed development keys are not encrypted at rest."
   ],
   "sourceScope": "e2e",
-  "sourceHash": "1e43f5f9a240c5bcf99c58fe2d97dafa075f43473076cc01b52f31f6ddd07f8d"
+  "sourceHash": "bd98649f7041f1249b4a0512ca7131ca2735656e2472362feea0f4998388c5a7"
 }

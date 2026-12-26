@@ -1,5 +1,9 @@
 # HGS Blockchain Lab ana geliştirme planı
 
+## Bakiye yükleme ve proje kimliği — 2026-12-22
+
+[ADR-0016](../decisions/ADR-0016-balance-top-up.md) ile kullanıcı isteği doğrultusunda PTT imzalı bakiye yükleme, toplam yükleme ile muhasebe korunumu, eski defterin yeni sözleşmeye veri koruyarak geçişi ve arayüz proje kimliği kapsama eklendi. REQ-076–078. Eski zincir geçmişi korunur. Üç adımlı geçiş normal iş akışı sürer. Kabul testleri ve canlı geçiş durumu [progress](../progress.md) kaydında tutulur.
+
 ## Onaylı sekmeli çalışma alanları ve üç işlem — 2026-12-03
 
 [ADR-0015](../decisions/ADR-0015-tabbed-workspaces-and-three-actions.md): register/collect/distribute; dağıtım uygulamada terminal, ayrı onay yazısı yok. Mevcut sözleşmenin ham DISTRIBUTED=3 / eski SETTLED=4 alanları değiştirilmez. Dashboard ve gözlemci görev sekmeleri, bağlamsal panel değişimi, erişilebilirlik/reflow ve taslak/bekleyen işlem korunumu. REQ-071–075 ile toplam 75 gereksinim/15 zorunlu rapor. Önceki dört adım/sekiz business transaction kayıtları tarihsel kabullerdir. Tamamlandı: 72 unit, gerçek üç işlemli API/Besu, Chrome iki geçiş/6 işlem/sekme/320px/source/restart ve runtime/egress kabulü. [Final rapor](../testing/evidence/tabbed-layout-verification.json).

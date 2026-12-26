@@ -20,7 +20,7 @@ Yerelde çalışan üniversite blockchain dersi MVP'si. Dört gerçek Besu valid
 
 - Node 24.22.3/npm 11.19.1 workspaces; TypeScript. Exact sürüm kaynağı package.json/package-lock.json ve Compose image digest'leridir; sürümleri kendiliğinden yükseltmeyin.
 - Besu 26.11.2, London EVM, chainId 6642026, dört QBFT validator: KGM, PTT, Otoyol, ERG. Hardhat 3 yalnız geliştirme/test/deploy; final ağın yerine geçmez.
-- `HGSSettlement.sol`: OpenZeppelin AccessControl, sabit kurum signer eşlemeleri, integer kuruş, %2 komisyon/floor rounding. Normal uygulama akışı REGISTERED → COLLECTED → DISTRIBUTED (terminal). Eski SETTLED/ReceiptConfirmed verisi okunur; ayrı confirm yazısı yoktur (ADR-0015).
+- `HGSSettlementV2.sol` (ADR-0016): OpenZeppelin AccessControl, sabit kurum signer eşlemeleri, integer kuruş, %2 komisyon/floor rounding. PTT imzalı `topUpBalance` ayrı gerçek transaction; korunum başlangıç + toplam yüklenen kuruş. Normal geçiş REGISTERED → COLLECTED → DISTRIBUTED (terminal). Eski HGSSettlement, SETTLED/ReceiptConfirmed ve gerçek işlem geçmişi okunur; ayrı confirm yazısı yoktur. V2 geçişi zincir reseti değildir.
 - Fastify API + ethers; kurum private key'leri yalnız server-side. Admin key runtime API'ye mount edilmez. UI rol seçimi üretim authentication değildir.
 - React/Vite, native CSS/SVG. PostgreSQL, cache, queue veya harici servis yok. Besu kendi kalıcı storage'ını ve named volume'ları kullanır.
 - `http://127.0.0.1:8080` yalnız localhost. API/Besu internal ağlarda. Web guarded edge bridge + IPv4/IPv6 OUTPUT filtresi kullanır. Kullanıcı “dışarı şimdilik çıkmasın” dedi; bu koşulu koruyun. ADR-0009'u okumadan ağ izolasyonunu değiştirmeyin.
@@ -34,6 +34,8 @@ Ayşe başlangıç 50000 kuruş. KGM: 10000 brüt, 200 PTT, 9800 net. Otoyol: 25
 Plaka/gerçek kimlik on-chain tutulmaz. Demo isimleri sunum verisidir. Private key veya `.env` değerlerini loglara, belgelere, browser'a, image'a veya Git'e koymayın. `.local/secrets` ve `.local/network` gizli/üretilmiş yerel verilerdir. Init/deploy sırasında mevcut kimlik/geçmişi otomatik ezmeyin.
 
 ## Onay sınırları
+
+- ADR-0016 kullanıcı bakiye yükleme, BBG664 proje sahibi alt bilgisi ve favicon talebidir. PTT imzalı simüle TL girişi ve korunum hesabı güncellenmiştir. Önceki immutable sözleşme ve zincirdeki kayıtlar korunur; yeni instance legacy defteri taşır. Banka veya reset onayı değildir.
 
 - ADR-0015 ile kullanıcı üç işlemli akışı ve sekmeli dashboard/gözlemci yerleşimini onayladı. Eski sözleşme/muhasebe korunur; distribute uygulamada terminaldir. Ayrı confirm API/yazı yoktur. Dashboard Geçiş/Geçmiş/Mutabakat; gözlemci Özet/İşlemler/Teknik. Bu karar ADR-0014'ün dört adım tercihinin yerini alır; banka/reset/kalıcı kuyruk onayı değildir.
 
@@ -69,7 +71,7 @@ npm run verify:plan -- --full
 ```
 
 - Değişiklikle ilgili anlamlı testleri çalıştırın. Kaynak değişmediğinde bütün suite'leri gereksiz yere tekrarlamayın. Yeni chain/reset sonrası gerçek ağ kanıtlarını yeniden üretin.
-- `verify:all` bütün zorunlu suite'leri sırayla çalıştırır. `verify:plan --full` gerçek testin yerine geçmez; şu an 75 gereksinim/15 zorunlu rapor ve sourceHash denetler. Yeni onaylı gereksinimler eklenirse sayıları ve matrisi birlikte güncelleyin.
+- `verify:all` bütün zorunlu suite'leri sırayla çalıştırır. `verify:plan --full` gerçek testin yerine geçmez; şu an 78 gereksinim/16 zorunlu rapor ve sourceHash denetler. Yeni onaylı gereksinimler eklenirse sayıları ve matrisi birlikte güncelleyin.
 - `scripts/evidence.mjs` test raporlarını kaynak fingerprint'ine bağlar. Eski hash'li sonucu güncelmiş gibi sunmayın. Tooling image kaynak kopyasını da taşır; infrastructure/template değişiminden sonra gerektiğinde yeniden build edin. İçerideki ve host'taki kaynak aynı olmalıdır.
 - Idle-block gözlemini başka işlem gönderen testle paralel koşmayın. Quorum testlerinde ilerleme için pending test transaction gerekir; idle durumda height artmasını beklemeyin.
 - `test:e2e:stack` ayrı contract deploy eder, API instance'ını geçici değiştirir, web'i yeniden başlatır, sonunda önceki demo instance'ına döner. Playwright mevcut Chrome channel'ını kullanır. Kullanıcı demo bakiyesini resetlemeyin.

@@ -1,5 +1,13 @@
 # Gereksinim izlenebilirlik matrisi
 
+2026-12-22 ADR-0016: 78 gereksinim ve 16 zorunlu rapor.
+
+| Requirement | Gereksinim | Implementation | Test / kanıt | Milestone | Status |
+| --- | --- | --- | --- | --- | --- |
+| REQ-076 | PTT imzalı pozitif bakiye yükleme, benzersiz yükleme kimliği, toplam yüklemeyi de içeren muhasebe eşitliği | `HGSSettlementV2.sol`, `gateway.ts`, `server.ts` | Contract unit ve [Chrome/Besu bakiye yükleme](testing/evidence/balance-top-up.json) | M9 | Pass |
+| REQ-077 | Eski zincir ve defter kayıtları korunarak V2 geçişi, eski ve yeni sözleşme kaynağı ile gerçek işlem kanıtı | `deploy.mjs`, `gateway.ts`, `verify-top-up-migration.mjs` | Contract migration unit ve [canlı geçiş karşılaştırması](testing/evidence/top-up-migration.json) | M9 | Pass |
+| REQ-078 | Bakiye yükleme formu ve geçmişi, BBG664 proje sahibi alt bilgisi ve favicon | `TopUpPanel.tsx`, `App.tsx`, `BlockObserver.tsx`, `index.html` | [Chrome/Besu yükleme ve geçiş](testing/evidence/balance-top-up.json) | M9 | Pass |
+
 2026-12-03 ADR-0015: toplam 75 gereksinim/15 zorunlu rapor. 72 unit ve gerçek Besu/Chrome/runtime/egress ile kabul edildi; [final rapor](testing/evidence/tabbed-layout-verification.json).
 
 | Requirement | Gereksinim | Implementation | Test / kanıt | Milestone | Status |

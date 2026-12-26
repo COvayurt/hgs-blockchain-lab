@@ -23,6 +23,8 @@ const scopes = {
   ],
   web: [
     "apps/web/src",
+    "apps/web/index.html",
+    "apps/web/public",
     "apps/web/test",
     "apps/web/vite.config.ts",
     "apps/web/package.json",
@@ -55,6 +57,7 @@ const scopes = {
     "blockchain/hardhat.config.ts",
     "infrastructure/demo.json",
     "scripts/verify-deployment.mjs",
+    "scripts/verify-top-up-migration.mjs",
     "package-lock.json",
   ],
   e2e: [
@@ -62,6 +65,8 @@ const scopes = {
     "scripts/export-contract.mjs",
     "apps/api/src",
     "apps/web/src",
+    "apps/web/index.html",
+    "apps/web/public",
     "tests/e2e",
     "playwright.config.ts",
     "blockchain/contracts",

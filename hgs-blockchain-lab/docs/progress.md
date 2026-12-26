@@ -1,5 +1,15 @@
 # İlerleme kaydı
 
+## HGS bakiye yükleme, alt bilgi ve favicon — 2026-12-22
+
+[ADR-0016](decisions/ADR-0016-balance-top-up.md) kullanıcı talebiyle PTT signer'ına `topUpBalance` ekledi. Geçiş sekmesinde hesap/tutar formu, yükleme event'i ve gözlemci bağlantısı, Mutabakat'ta başlangıç + yükleme toplamı ve geçmiş bulunur. Stable topUpId zincirde çift krediye karşı korunur. BBG664 ortak proje sahipleri iki sayfanın alt bilgisinde ve favicon tarayıcı sekmesindedir.
+
+Son kaynakla 19 contract + 28 API + 27 web = 74 unit/typecheck/build, Chrome iki test 41,3 saniye geçti. Ayrı E2E sözleşmesinde Mehmet 0 → 12550 → 2550 kuruş, bir yükleme ve üç geçiş transaction'ı, yanlış kurum ve farklı yükleme içeriği reddi, aynı hash'li tekrar, gerçek receipt/call, favicon ve alt bilgi doğrulandı. Önceki Chrome koşusunda form etiketinin test seçicisi beklemeye girdi; erişilebilir etiket düzeltilip iki test yeniden başarılı çalıştırıldı. İlk web unit koşusundaki yerel draft kaydetme yarışı testte bekleme ile giderildi.
+
+Canlı geçişte aynı zincirde `demo-v2` deploy edildi ve `demo` ile doğrudan karşılaştırıldı. Üç geçiş, müşteriler, kurumlar, pending, komisyon, toplam, eski transaction'lar ve iki sözleşmenin kaynak doğrulaması aynı/başarılı. Aktif instance `.env` ile `demo-v2`. Zincir reseti yapılmadı. Kabul anındaki değerler [migrasyon raporunda](testing/evidence/top-up-migration.json), yükleme testi [balance-top-up.json](testing/evidence/balance-top-up.json). Gereksinimler 78/16. Canlı işlem sonuçları ve eski testlerin tarih/scope sınırı korunur.
+
+Normal `docker compose up -d --no-build --pull never` yeni instance'ı yeniden kullanır. Runtime, no-egress/restart, eski API integration, V2 deployment journal recovery, format ve plan yapısı geçti. Tam `verify:all` bu değişiklikte yeniden çalıştırılmadı; ağ/contract-smoke kapsamlarının önceki raporları tarihseldir. Açık uygulama işi yok.
+
 ## Sekmeli çalışma alanları ve üç işlem — 2026-12-03 — tamamlandı
 
 [ADR-0015](decisions/ADR-0015-tabbed-workspaces-and-three-actions.md) kullanıcı onaylı uygulandı. Normal yazılar register/collect/distribute; HGS dağıtımı operatör netini ve komisyonu kesinleştirir. Ayrı confirm HTTP eylemi yoktur (404), gateway de kaldırılan action'ı reddeder (410). Mevcut sözleşme/genesis/anahtarlar değişmedi: ham DISTRIBUTED=3 uygulamada terminal; legacy SETTLED=4/ReceiptConfirmed kayıtları okunur. Eski contract fonksiyonu ABI'de kalır; API dışından anahtar kullanımı için onu fiziksel olarak kaldırdığımız iddia edilmez. Reset/yeni demo deploy yapılmadı.

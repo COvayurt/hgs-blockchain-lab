@@ -117,7 +117,7 @@ services:
       context: .
       dockerfile: infrastructure/docker/Tooling.Dockerfile
     user: "${LAB_UID:-1000}:${LAB_GID:-1000}"
-    command: [node, blockchain/scripts/deploy.mjs]
+    command: [node, blockchain/scripts/deploy.mjs, "--instance=${DEMO_INSTANCE:-demo}"]
     networks: [chain]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

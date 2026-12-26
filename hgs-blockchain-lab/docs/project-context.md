@@ -1,6 +1,10 @@
 # HGS Blockchain Lab — kalıcı proje bağlamı
 
-Güncelleme: 2026-12-03. Yeni oturumun geçmiş sohbet olmadan projeye devam edebilmesi için hazırlanmıştır. Bu belge devir özetidir; kapsamın kaynağı [master plan](plans/00-master-plan.md), kararların kaynağı [ADR kayıtları](decisions/), tarihli ilerlemenin kaynağı [progress](progress.md), uygulamanın kanıtı kaynak kod ve [test raporlarıdır](testing/test-results.md). Son uygulama geliştirme kabulü 2026-12-03 (ADR-0015), ayrıca onaylanan yedek/reset 2026-12-02 tarihlidir; canlı servis sağlığı veya bakiyeler her oturumda yeniden kontrol edilir.
+## Güncel teslim — bakiye yükleme (2026-12-22, ADR-0016)
+
+Kullanıcı yetersiz HGS bakiyesi olan kişilerin yeniden para yükleyebilmesini, BBG664 ortak proje sahipleri Abdullah Canberk Ovayurt ve Şeyda Benli'nin alt bilgide yer almasını ve sekme ikonunu istedi. HGSSettlementV2 aynı zincirde eski demo defterinin bakiyelerini ve üç geçmiş geçişini taşıyan yeni sözleşmedir. Önceki `demo` sözleşmesi saklanır; yerel `.env` aktif `demo-v2` seçimini kalıcı tutar. Bakiye yükleme PTT imzalı tek gerçek transaction, simüle TL, pozitif integer kuruş ve benzersiz yükleme kimliği kullanır. Muhasebe eşitliği başlangıç + kümülatif yüklemeye göre kontrol edilir. Geçiş üç adımlı kalır. Eski ve yeni kaynak doğrulaması ayrı bundle ile yapılır. [ADR-0016](decisions/ADR-0016-balance-top-up.md), [yükleme kanıtı](testing/evidence/balance-top-up.json), [canlı migrasyon karşılaştırması](testing/evidence/top-up-migration.json). 74 unit, Chrome/Besu iki test ve mevcut defter karşılaştırması geçti. 78 gereksinim/16 zorunlu rapor. Canlı bakiye ve blok yüksekliği her oturumda tekrar okunmalıdır.
+
+Güncelleme: 2026-12-22. Yeni oturumun geçmiş sohbet olmadan projeye devam edebilmesi için hazırlanmıştır. Bu belge devir özetidir; kapsamın kaynağı [master plan](plans/00-master-plan.md), kararların kaynağı [ADR kayıtları](decisions/), tarihli ilerlemenin kaynağı [progress](progress.md), uygulamanın kanıtı kaynak kod ve [test raporlarıdır](testing/test-results.md). Son uygulama geliştirme kabulü ADR-0016, ayrıca onaylanan yedek/reset 2026-12-02 tarihlidir; canlı servis sağlığı veya bakiyeler her oturumda yeniden kontrol edilir.
 
 ## Güncel teslim — sekmeli çalışma alanları ve üç işlem (ADR-0015)
 

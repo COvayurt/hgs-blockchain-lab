@@ -7,6 +7,7 @@ import {
   id,
   keccak256,
   getCreateAddress,
+  ZeroAddress,
 } from "ethers";
 import {
   CHAIN_ID,
@@ -22,17 +23,26 @@ import {
 const instance =
   process.argv.find((a) => a.startsWith("--instance="))?.split("=")[1] ??
   "demo";
+const migrateFrom = process.argv
+  .find((a) => a.startsWith("--migrate-from="))
+  ?.split("=")[1];
 if (!/^[a-z][a-z0-9-]{0,30}$/.test(instance))
   throw Error("Invalid instance name");
 await waitForNetwork();
 const manifest = await readJSON(resolve(networkDir, "manifest.json"));
 const demo = await readJSON("infrastructure/demo.json");
-const artifact = await readJSON(
-  "blockchain/artifacts/contracts/HGSSettlement.sol/HGSSettlement.json",
+const artifacts = await Promise.all(
+  ["HGSSettlement", "HGSSettlementV2"].map(async (name) => {
+    const artifact = await readJSON(
+      `blockchain/artifacts/contracts/${name}.sol/${name}.json`,
+    );
+    return {
+      artifact,
+      hash: createHash("sha256").update(artifact.bytecode).digest("hex"),
+    };
+  }),
 );
-const artifactHash = createHash("sha256")
-  .update(artifact.bytecode)
-  .digest("hex");
+const [legacy, latest] = artifacts;
 const genesisHash = (await rpc("eth_getBlockByNumber", ["0x0", false])).hash;
 await mkdir(deploymentDir, { recursive: true });
 const path = resolve(deploymentDir, `${instance}.json`);
@@ -46,7 +56,7 @@ if (
   if (
     current.chainId !== String(CHAIN_ID) ||
     current.genesisHash !== genesisHash ||
-    current.artifactHash !== artifactHash ||
+    !artifacts.some((entry) => entry.hash === current.artifactHash) ||
     keccak256(await provider.getCode(current.contractAddress)) !==
       current.runtimeBytecodeHash
   )
@@ -59,6 +69,46 @@ if (
 }
 const admin = await wallet("admin");
 const pendingPath = `${path}.pending.json`;
+const existingJournal = await access(pendingPath).then(
+  () => readJSON(pendingPath),
+  () => null,
+);
+const selected = existingJournal
+  ? artifacts.find((entry) => entry.hash === existingJournal.artifactHash)
+  : latest;
+if (!selected) throw Error("Unknown deployment journal artifact");
+const { artifact, hash: artifactHash } = selected;
+let previous = existingJournal?.previous ?? null;
+let previousPassageIds = existingJournal?.previousPassageIds ?? [];
+if (migrateFrom && !existingJournal) {
+  if (!/^[a-z][a-z0-9-]{0,30}$/.test(migrateFrom) || migrateFrom === instance)
+    throw Error("Invalid previous instance");
+  previous = await readJSON(resolve(deploymentDir, `${migrateFrom}.json`));
+  if (
+    previous.artifactHash !== legacy.hash ||
+    previous.genesisHash !== genesisHash ||
+    previous.chainId !== String(CHAIN_ID) ||
+    keccak256(await provider.getCode(previous.contractAddress)) !==
+      previous.runtimeBytecodeHash
+  )
+    throw Error("Legacy deployment mismatch");
+  const old = new Contract(
+    previous.contractAddress,
+    legacy.artifact.abi,
+    provider,
+  );
+  const head = await provider.getBlockNumber();
+  for (let from = previous.deploymentBlock; from <= head; from += 5000) {
+    const logs = await old.queryFilter(
+      old.filters.PassageRegistered(),
+      from,
+      Math.min(head, from + 4999),
+    );
+    previousPassageIds.push(...logs.map((log) => log.args.passageId));
+  }
+  if (BigInt(previousPassageIds.length) !== (await old.passageCount()))
+    throw Error("Legacy passage history incomplete");
+}
 const customers = demo.customers.map((c) => ({
   id: id(c.id),
   balanceKurus: BigInt(c.initialBalanceKurus),
@@ -80,19 +130,16 @@ const args = [
   operators,
   tariffs,
 ];
+if (selected === latest)
+  args.push(previous?.contractAddress ?? ZeroAddress, previousPassageIds);
 const tx = await factory.getDeployTransaction(...args, {
   type: 0,
   gasPrice: 0,
 });
 const estimate = await admin.estimateGas(tx);
 let journal;
-if (
-  await access(pendingPath).then(
-    () => true,
-    () => false,
-  )
-) {
-  journal = await readJSON(pendingPath);
+if (existingJournal) {
+  journal = existingJournal;
   if (
     journal.artifactHash !== artifactHash ||
     journal.genesisHash !== genesisHash ||
@@ -108,7 +155,7 @@ if (
     throw Error(
       "Another admin transaction is pending. No new deployment was sent.",
     );
-  if (instance === "demo" && nonce !== 0)
+  if (["demo", "demo-v2"].includes(instance) && nonce !== 0 && !previous)
     throw Error(
       "Demo manifest is missing on an existing chain. Recover metadata; automatic redeployment is disabled.",
     );
@@ -124,6 +171,8 @@ if (
     signedTransaction,
     artifactHash,
     genesisHash,
+    previous,
+    previousPassageIds,
   };
   await writeFile(pendingPath, JSON.stringify(journal, null, 2), {
     flag: "wx",
@@ -165,6 +214,17 @@ const result = {
   runtimeBytecodeHash: keccak256(await provider.getCode(address)),
   artifactHash,
   abi: artifact.abi,
+  ...(previous
+    ? {
+        previous: {
+          instance: previous.instance,
+          contractAddress: previous.contractAddress,
+          deploymentBlock: previous.deploymentBlock,
+          runtimeBytecodeHash: previous.runtimeBytecodeHash,
+          lastBlock: receipt.blockNumber - 1,
+        },
+      }
+    : {}),
 };
 await writeFile(`${path}.tmp`, JSON.stringify(result, null, 2));
 await rename(`${path}.tmp`, path);

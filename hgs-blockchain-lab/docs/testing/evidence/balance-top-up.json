@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-12-22T19:10:24.975Z",
+  "result": "PASS",
+  "instance": "e2e-20261222190939",
+  "transaction": {
+    "hash": "0x6757de10a89f9659ea3c59bde2d96cb04174c41aeac95f432309e07457aaafa0",
+    "from": "0x0a79ea98f17362de318506e26a5dd897c52217fb",
+    "to": "0xf5bfc58527a38de6f96d0cbec4145a791454eedb",
+    "institution": "PTT / HGS",
+    "status": "CONFIRMED",
+    "blockNumber": 109,
+    "blockHash": "0x50b7b13896759c4cc6bab3ba1d07f4eae2a6f65b6f4e546ae65a81f821622132",
+    "gasUsed": "124004",
+    "gasPrice": "0",
+    "events": [
+      {
+        "name": "BalanceToppedUp",
+        "args": {
+          "topUpId": "0xfee81420f2c0d9a8b7ca8154c39c6b31e373af42162087e408ab31e74670253b",
+          "customerId": "0xeae7c0d372ba03ffe6269614044e34d3e441dbc21fa8061937258477f2b7b884",
+          "amountKurus": "12550",
+          "newBalanceKurus": "12550"
+        },
+        "transactionHash": "0x6757de10a89f9659ea3c59bde2d96cb04174c41aeac95f432309e07457aaafa0",
+        "blockNumber": 109,
+        "logIndex": 0
+      }
+    ],
+    "input": "0xfea33cc6fee81420f2c0d9a8b7ca8154c39c6b31e373af42162087e408ab31e74670253beae7c0d372ba03ffe6269614044e34d3e441dbc21fa8061937258477f2b7b8840000000000000000000000000000000000000000000000000000000000003106",
+    "valueWei": "0",
+    "nonce": 45,
+    "contractAddress": null,
+    "decodedCall": {
+      "name": "topUpBalance",
+      "signature": "topUpBalance(bytes32,bytes32,uint256)",
+      "args": {
+        "topUpId": "0xfee81420f2c0d9a8b7ca8154c39c6b31e373af42162087e408ab31e74670253b",
+        "customerId": "0xeae7c0d372ba03ffe6269614044e34d3e441dbc21fa8061937258477f2b7b884",
+        "amountKurus": "12550"
+      }
+    }
+  },
+  "previousBalanceKurus": "0",
+  "loadedBalanceKurus": "12550",
+  "finalBalanceKurus": "2550",
+  "topUpKurus": "12550",
+  "conserved": true,
+  "duplicateReusedHash": true,
+  "unauthorizedRejected": true,
+  "conflictRejected": true,
+  "faviconVerified": true,
+  "projectCreditVerified": true,
+  "sourceScope": "e2e",
+  "sourceHash": "bd98649f7041f1249b4a0512ca7131ca2735656e2472362feea0f4998388c5a7"
+}

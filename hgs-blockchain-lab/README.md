@@ -12,6 +12,8 @@ Türkçe HGS eğitim uygulaması: dört gerçek **Hyperledger Besu 26.11.2 QBFT 
 
 **Yerel adres: [http://127.0.0.1:8080](http://127.0.0.1:8080)**
 
+22 Aralık 2026: [ADR-0016](docs/decisions/ADR-0016-balance-top-up.md) ile HGS hesaplarına PTT imzalı bakiye yükleme eklendi. Geçiş sekmesinde **HGS bakiye yükle**, Mutabakat'ta yükleme geçmişi ve toplam yüklenen tutar görünür. Toplam muhasebe başlangıç bakiyesi ile simüle TL yüklemelerini birlikte izler.
+
 27 Kasım 2026: [ADR-0010](docs/decisions/ADR-0010-empty-block-delay.md) ile boş blok beklemesi **24 saat** olarak onaylandı. İşlem geldiğinde normal 2 saniyelik QBFT periyodu kullanılır; önce boş blok gerekmez. Son bloktan itibaren 24 saat işlemsiz kalırsa boş blok üretilebilir. Bu, boş blokları tamamen kapatma değildir. Mevcut zincir config transition ile korunur; kısa idle/işlem/restart testleri test kaydında tutulur. 24 saatlik soak çalıştırılmadı.
 
 Eski 2 saniyelik boş blok ayarıyla kurulmuş ağ için, hazır stack üzerinde bir kez `node scripts/configure-block-timing.mjs` çalıştırılır. Bu onaylı komut kısa validator duruşu, config yedeği ve aynı geçişin dört node'a uygulanmasını yapar; reset veya volume silmez. Sonraki normal açılışlarda tekrar gerekmez. Yeni kurulum template'i doğrudan 86400 saniye kullanır. Davranış testi: `docker compose run --rm --no-deps tooling node scripts/verify-empty-blocks.mjs`. Test sırasında başka transaction göndermeyin.
@@ -43,7 +45,7 @@ npm run verify:all        # Hazır güncel stack üzerinde tüm required suite'l
 npm run reset             # Yalnız DRY RUN; hiçbir veri silmez
 ```
 
-`verify:all`, bütün gerekli suite raporlarının güncel kaynak hash'iyle eşleşmesini ve 75 gereksinim/ADR kabulünü denetler. Idle-block, observer ve contract-inspector dahil 15 zorunlu kanıt raporu vardır. Aktif demo defterini tüketmeden ayrı test sözleşmeleri kullanır; E2E tamamlanınca demo instance'ını geri yükler. Test geçmişi silinmez. Destructive reset ayrı açık onay gerektirir; [reset açıklaması](docs/user-guide/reset.md).
+`verify:all`, bütün gerekli suite raporlarının güncel kaynak hash'iyle eşleşmesini ve 78 gereksinim/ADR kabulünü denetler. Idle-block, observer, contract-inspector ve bakiye yükleme dahil 16 zorunlu kanıt raporu vardır. Aktif demo defterini tüketmeden ayrı test sözleşmeleri kullanır; E2E tamamlanınca demo instance'ını geri yükler. Test geçmişi silinmez. Destructive reset ayrı açık onay gerektirir; [reset açıklaması](docs/user-guide/reset.md).
 
 `verify:unit` kaynak bundle'ını contract test/build'inden sonra otomatik üretir. API testleri tek başına ilk kez çalıştırılacaksa önce `npm run build -w blockchain`, ardından `node scripts/export-contract.mjs` gerekir. Bundle `infrastructure/.generated` altında üretilir; Git'e eklenmez ve Docker içinde yeniden derlenir. Yalnız public source/ABI/code içerir.
 

@@ -31,8 +31,12 @@ Running Mocha tests
     ✔ rejects invalid constructor amounts and duplicate/zero/overlapping identities
     ✔ extends the demo with a funded second customer and an ERG route using configuration alone
 
+  HGSSettlementV2 balance loading
+    ✔ loads a zero balance account once through the PTT signer and conserves funded money through settlement
+    ✔ migrates legacy balances, completed and pending passages without replaying transfers
 
-  17 passing (160ms)
+
+  19 passing (177ms)
 
 
 $ npm run typecheck -w blockchain

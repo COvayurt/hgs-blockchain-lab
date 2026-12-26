@@ -59,6 +59,7 @@ export function expectedRuntime(
   const values: Record<string, string> = {
     pttSigner: zeroPadValue(args[1], 32),
     initialTotalKurus: toBeHex(total, 32),
+    ...(args.length > 5 ? { previousLedger: zeroPadValue(args[5], 32) } : {}),
   };
   const code = getBytes(bundle.runtimeBytecode);
   for (const reference of bundle.immutableReferences) {

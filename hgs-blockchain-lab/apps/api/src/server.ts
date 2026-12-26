@@ -1,6 +1,11 @@
 import Fastify from "fastify";
 import { AppError, normalizeError } from "./gateway.js";
-import type { Gateway, InstitutionKey, Registration } from "./types.js";
+import type {
+  BalanceTopUp,
+  Gateway,
+  InstitutionKey,
+  Registration,
+} from "./types.js";
 
 const hash = { type: "string", pattern: "^0x[0-9a-fA-F]{64}$" };
 const operators = { type: "string", enum: ["kgm", "otoyol", "erg"] };
@@ -130,6 +135,29 @@ export function createApp(
       );
     return expected as InstitutionKey;
   }
+  app.post<{ Body: BalanceTopUp }>(
+    "/api/ptt/top-ups",
+    {
+      schema: {
+        body: params({
+          topUpId: hash,
+          customerId: hash,
+          amountKurus: { type: "string", pattern: "^[1-9][0-9]{0,72}$" },
+        }),
+      },
+    },
+    async (request, reply) => {
+      institution(request.headers, "ptt");
+      if (!gateway.topUp)
+        throw new AppError(
+          409,
+          "TOP_UP_UNAVAILABLE",
+          "Bu defter bakiye yüklemeyi desteklemiyor.",
+        );
+      const result = await gateway.topUp(request.body);
+      return reply.code(result.status === "CONFIRMED" ? 200 : 202).send(result);
+    },
+  );
   app.post<{ Params: { operator: string }; Body: Registration }>(
     "/api/operators/:operator/passages",
     {
